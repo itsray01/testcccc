@@ -6,7 +6,7 @@
     <title>Seah Yi &amp; Charlene | 12 June 2027 · Andaz Singapore</title>
     <meta
       name="description"
-      content="Celebrate the wedding of Seah Yi &amp; Charlene on Saturday, 12 June 2027 at Andaz Singapore, 5 Fraser Street. View the schedule, venue details, general information, and RSVP by 12 March 2027."
+      content="Celebrate the wedding of Seah Yi &amp; Charlene on Saturday, 12 June 2027 at Andaz Singapore, 5 Fraser Street. View the schedule, interactive venue map, general information, RSVP, and wedding wishes wall."
     />
     <meta property="og:title" content="Seah Yi &amp; Charlene — Wedding Celebration" />
     <meta
@@ -16,18 +16,30 @@
     <meta property="og:type" content="website" />
     <meta property="og:image" content="assets/images/couple-hero.jpg" />
 
-    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & Noto Serif SC -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
+    />
+
+    <!-- Leaflet 2D Map & MapLibre GL 3D Map -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+      crossorigin=""
     />
 
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
 
     <!-- Sticky Navigation -->
     <header class="site-header" id="site-header">
@@ -38,42 +50,71 @@
 
         <nav aria-label="Primary Navigation">
           <ul class="nav-links">
-            <li><a href="#welcome" class="nav-link is-active">Welcome</a></li>
-            <li><a href="#couple" class="nav-link">The Couple</a></li>
-            <li><a href="#schedule" class="nav-link">Schedule</a></li>
-            <li><a href="#gallery" class="nav-link">Moments</a></li>
-            <li><a href="#faq" class="nav-link">General Information</a></li>
-            <li><a href="#rsvp" class="btn btn--primary nav-rsvp-btn">RSVP</a></li>
+            <li><a href="#welcome" class="nav-link is-active" data-i18n="nav.welcome">Welcome</a></li>
+            <li><a href="#couple" class="nav-link" data-i18n="nav.couple">The Couple</a></li>
+            <li><a href="#schedule" class="nav-link" data-i18n="nav.schedule">Schedule</a></li>
+            <li><a href="#gallery" class="nav-link" data-i18n="nav.moments">Moments</a></li>
+            <li><a href="#faq" class="nav-link" data-i18n="nav.faq">General Info</a></li>
+            <li><a href="#wishes" class="nav-link" data-i18n="nav.wishes">Wishes</a></li>
           </ul>
         </nav>
 
-        <button
-          type="button"
-          class="nav-toggle"
-          id="nav-toggle"
-          aria-expanded="false"
-          aria-controls="mobile-drawer"
-          aria-label="Toggle navigation menu"
-        >
-          <span class="nav-toggle-lines" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-        </button>
+        <div class="nav-actions">
+          <!-- Bilingual EN / 中文 Switcher -->
+          <div class="lang-toggle" role="group" aria-label="Language switch">
+            <button
+              type="button"
+              class="lang-toggle__btn js-lang-btn"
+              data-lang="en"
+              id="lang-btn-en"
+              aria-pressed="true"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              class="lang-toggle__btn js-lang-btn"
+              data-lang="zh"
+              id="lang-btn-zh"
+              aria-pressed="false"
+            >
+              中文
+            </button>
+          </div>
+
+          <a href="#rsvp" class="btn btn--primary nav-rsvp-btn" data-i18n="nav.rsvp">RSVP</a>
+
+          <button
+            type="button"
+            class="nav-toggle"
+            id="nav-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+            aria-label="Toggle navigation menu"
+          >
+            <span class="nav-toggle-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- Mobile Navigation Drawer -->
     <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
       <ul>
-        <li><a href="#welcome" class="mobile-nav-link">Welcome</a></li>
-        <li><a href="#couple" class="mobile-nav-link">The Couple</a></li>
-        <li><a href="#schedule" class="mobile-nav-link">Schedule</a></li>
-        <li><a href="#gallery" class="mobile-nav-link">Moments</a></li>
-        <li><a href="#faq" class="mobile-nav-link">General Information</a></li>
+        <li><a href="#welcome" class="mobile-nav-link" data-i18n="nav.welcome">Welcome</a></li>
+        <li><a href="#couple" class="mobile-nav-link" data-i18n="nav.couple">The Couple</a></li>
+        <li><a href="#schedule" class="mobile-nav-link" data-i18n="nav.schedule">Schedule</a></li>
+        <li><a href="#gallery" class="mobile-nav-link" data-i18n="nav.moments">Moments</a></li>
+        <li><a href="#faq" class="mobile-nav-link" data-i18n="nav.faqFull">General Information</a></li>
+        <li><a href="#wishes" class="mobile-nav-link" data-i18n="nav.wishes">Wishes</a></li>
         <li>
-          <a href="#rsvp" class="btn btn--primary mobile-nav-link">RSVP by 12 March 2027</a>
+          <a href="#rsvp" class="btn btn--primary mobile-nav-link" data-i18n="nav.mobileRsvp">
+            RSVP by 12 March 2027
+          </a>
         </li>
       </ul>
     </div>
@@ -83,40 +124,46 @@
       <section class="hero" id="welcome">
         <div class="container hero-grid">
           <div class="hero-content">
-            <span class="eyebrow">You Are Warmly Invited</span>
+            <span class="eyebrow" data-i18n="hero.eyebrow">You Are Warmly Invited</span>
             <h1 class="hero-names">
               Seah Yi <span class="hero-amp">&amp;</span> Charlene
             </h1>
 
             <div class="hero-details">
-              <div class="hero-date">Saturday, 12 June 2027</div>
-              <div class="hero-venue">Andaz Singapore &middot; 5 Fraser Street, Singapore 189354</div>
+              <div class="hero-date" data-i18n="hero.date">Saturday, 12 June 2027</div>
+              <div class="hero-venue" data-i18n="hero.venue">
+                Andaz Singapore &middot; 5 Fraser Street, Singapore 189354
+              </div>
             </div>
 
             <div class="countdown" id="countdown" aria-label="Countdown to the wedding">
               <div class="countdown-unit">
                 <span class="countdown-value" id="cd-days">--</span>
-                <span class="countdown-label">Days</span>
+                <span class="countdown-label" data-i18n="countdown.days">Days</span>
               </div>
               <div class="countdown-unit">
                 <span class="countdown-value" id="cd-hours">--</span>
-                <span class="countdown-label">Hours</span>
+                <span class="countdown-label" data-i18n="countdown.hours">Hours</span>
               </div>
               <div class="countdown-unit">
                 <span class="countdown-value" id="cd-mins">--</span>
-                <span class="countdown-label">Mins</span>
+                <span class="countdown-label" data-i18n="countdown.mins">Mins</span>
               </div>
               <div class="countdown-unit">
                 <span class="countdown-value" id="cd-secs">--</span>
-                <span class="countdown-label">Secs</span>
+                <span class="countdown-label" data-i18n="countdown.secs">Secs</span>
               </div>
             </div>
 
             <div class="hero-actions">
-              <a href="#rsvp" class="btn btn--primary" id="hero-rsvp-cta">RSVP Now</a>
-              <a href="#schedule" class="btn btn--outline">View Schedule</a>
+              <a href="#rsvp" class="btn btn--primary" id="hero-rsvp-cta" data-i18n="hero.rsvpCta">
+                RSVP Now
+              </a>
+              <a href="#schedule" class="btn btn--outline" data-i18n="hero.scheduleCta">
+                View Schedule
+              </a>
             </div>
-            <p class="hero-deadline">Kindly respond by 12 March 2027</p>
+            <p class="hero-deadline" data-i18n="hero.deadline">Kindly respond by 12 March 2027</p>
           </div>
 
           <div class="hero-media">
@@ -132,7 +179,7 @@
               </div>
               <figcaption class="editorial-frame__caption">
                 <span>12 &middot; 06 &middot; 2027</span>
-                <span>Andaz Singapore</span>
+                <span data-i18n="hero.captionVenue">Andaz Singapore</span>
               </figcaption>
             </figure>
           </div>
@@ -153,10 +200,10 @@
               <path d="M13 18V2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
             </svg>
           </div>
-          <p class="welcome-quote">
+          <p class="welcome-quote" data-i18n="welcome.quote">
             &ldquo;With joyful hearts, we invite you to celebrate our wedding.&rdquo;
           </p>
-          <p class="welcome-subcopy">
+          <p class="welcome-subcopy" data-i18n="welcome.subcopy">
             Your presence and blessings would mean so much to us as we begin this beautiful journey
             together. We look forward to sharing an unforgettable afternoon with our dearest family
             and friends.
@@ -168,9 +215,9 @@
       <section class="section" id="couple">
         <div class="container">
           <div class="section-header reveal">
-            <span class="eyebrow">The Couple</span>
+            <span class="eyebrow" data-i18n="couple.eyebrow">The Couple</span>
             <h2 class="section-title">Seah Yi &amp; Charlene</h2>
-            <p class="section-subtitle">
+            <p class="section-subtitle" data-i18n="couple.subtitle">
               Two hearts, countless adventures together, and one joyful celebration ahead.
             </p>
           </div>
@@ -184,10 +231,9 @@
                   class="portrait-card__img--groom"
                   width="800"
                   height="800"
-                  loading="lazy"
                 />
               </div>
-              <span class="portrait-card__role">The Groom</span>
+              <span class="portrait-card__role" data-i18n="couple.groomRole">The Groom</span>
               <h3 class="portrait-card__name">Seah Yi</h3>
             </article>
 
@@ -201,44 +247,46 @@
                   height="700"
                 />
               </div>
-              <span class="portrait-card__role">The Bride</span>
+              <span class="portrait-card__role" data-i18n="couple.brideRole">The Bride</span>
               <h3 class="portrait-card__name">Charlene</h3>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- Schedule & Venue Section -->
+      <!-- Schedule, Dress Code Swatches & Dual-Engine Venue Map Section -->
       <section class="section section--alt" id="schedule">
         <div class="container">
           <div class="section-header reveal">
-            <span class="eyebrow">The Wedding Day</span>
-            <h2 class="section-title">Schedule &amp; Venue</h2>
-            <p class="section-subtitle">
+            <span class="eyebrow" data-i18n="schedule.eyebrow">The Wedding Day</span>
+            <h2 class="section-title" data-i18n="schedule.title">Schedule &amp; Venue</h2>
+            <p class="section-subtitle" data-i18n="schedule.subtitle">
               Join us at Andaz Singapore for an afternoon of cocktails, dining, and celebration.
             </p>
           </div>
 
           <div class="schedule-date-banner reveal">
-            <span class="schedule-date-pill">Saturday, 12 June 2027</span>
+            <span class="schedule-date-pill" data-i18n="hero.date">Saturday, 12 June 2027</span>
           </div>
 
           <div class="schedule-grid">
             <!-- Event 1: Cocktail Reception -->
             <article class="event-card reveal">
               <span class="event-time">11:00 &ndash; 12:00</span>
-              <h3 class="event-title">Cocktail Reception</h3>
+              <h3 class="event-title" data-i18n="schedule.cocktailTitle">Cocktail Reception</h3>
               <ul class="event-meta">
                 <li>
-                  <span class="event-meta__label">Venue</span>
-                  <span>Reception Area, Level 3 &middot; Andaz Singapore</span>
+                  <span class="event-meta__label" data-i18n="schedule.labelVenue">Venue</span>
+                  <span data-i18n="schedule.cocktailVenue">
+                    Reception Area, Level 3 &middot; Andaz Singapore
+                  </span>
                 </li>
                 <li>
-                  <span class="event-meta__label">Attire</span>
-                  <span>Formal Attire</span>
+                  <span class="event-meta__label" data-i18n="schedule.labelAttire">Attire</span>
+                  <span data-i18n="schedule.formalAttire">Formal Attire</span>
                 </li>
               </ul>
-              <p class="event-desc">
+              <p class="event-desc" data-i18n="schedule.cocktailDesc">
                 Arrive early to mingle with loved ones, enjoy pre-lunch drinks and light
                 refreshments, and capture photos with us before the ballroom doors open.
               </p>
@@ -248,6 +296,7 @@
                   class="btn btn--outline btn--sm js-download-ics"
                   data-event="cocktail"
                   id="cal-cocktail-btn"
+                  data-i18n="schedule.addIcs"
                 >
                   Add to Calendar (.ics)
                 </button>
@@ -256,6 +305,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn--text"
+                  data-i18n="schedule.googleCal"
                 >
                   Google Calendar
                 </a>
@@ -265,18 +315,20 @@
             <!-- Event 2: Wedding Banquet -->
             <article class="event-card reveal">
               <span class="event-time">12:00 &ndash; 15:30</span>
-              <h3 class="event-title">Wedding Banquet</h3>
+              <h3 class="event-title" data-i18n="schedule.banquetTitle">Wedding Banquet</h3>
               <ul class="event-meta">
                 <li>
-                  <span class="event-meta__label">Venue</span>
-                  <span>The Glasshouse, Level 3 &middot; Andaz Singapore</span>
+                  <span class="event-meta__label" data-i18n="schedule.labelVenue">Venue</span>
+                  <span data-i18n="schedule.banquetVenue">
+                    The Glasshouse, Level 3 &middot; Andaz Singapore
+                  </span>
                 </li>
                 <li>
-                  <span class="event-meta__label">Attire</span>
-                  <span>Formal Attire</span>
+                  <span class="event-meta__label" data-i18n="schedule.labelAttire">Attire</span>
+                  <span data-i18n="schedule.formalAttire">Formal Attire</span>
                 </li>
               </ul>
-              <p class="event-desc">
+              <p class="event-desc" data-i18n="schedule.banquetDesc">
                 Doors to The Glasshouse open at 11:45. Please be seated by 12:00 as we welcome you
                 for our wedding lunch banquet, toasts, and afternoon celebration.
               </p>
@@ -286,6 +338,7 @@
                   class="btn btn--outline btn--sm js-download-ics"
                   data-event="banquet"
                   id="cal-banquet-btn"
+                  data-i18n="schedule.addIcs"
                 >
                   Add to Calendar (.ics)
                 </button>
@@ -294,6 +347,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn--text"
+                  data-i18n="schedule.googleCal"
                 >
                   Google Calendar
                 </a>
@@ -301,34 +355,154 @@
             </article>
           </div>
 
-          <!-- Venue & Map Card -->
-          <div class="venue-card reveal">
-            <div class="venue-map">
-              <iframe
-                title="Map to Andaz Singapore, 5 Fraser Street, Singapore 189354"
-                src="https://maps.google.com/maps?q=Andaz%20Singapore%2C%205%20Fraser%20Street%2C%20Singapore%20189354&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-              ></iframe>
+          <!-- Dress Code Color Palette Swatches -->
+          <div class="attire-palette-card reveal" aria-label="Dress code and suggested colour palette">
+            <div class="attire-palette-copy">
+              <span class="eyebrow" data-i18n="attire.eyebrow">Dress Code Palette</span>
+              <h3 class="attire-palette-title" data-i18n="attire.title">Formal Attire</h3>
+              <p class="attire-palette-desc" data-i18n="attire.desc">
+                Lounge suits, cocktail dresses, or evening gowns. Inspired by soft champagne, sage
+                olive, warm taupe, and classic charcoal tones.
+              </p>
             </div>
+            <div class="swatch-row">
+              <div class="swatch-item">
+                <span class="swatch-dot swatch-dot--champagne" aria-hidden="true"></span>
+                <span class="swatch-label" data-i18n="attire.champagne">Champagne</span>
+              </div>
+              <div class="swatch-item">
+                <span class="swatch-dot swatch-dot--sage" aria-hidden="true"></span>
+                <span class="swatch-label" data-i18n="attire.sage">Sage Olive</span>
+              </div>
+              <div class="swatch-item">
+                <span class="swatch-dot swatch-dot--taupe" aria-hidden="true"></span>
+                <span class="swatch-label" data-i18n="attire.taupe">Warm Taupe</span>
+              </div>
+              <div class="swatch-item">
+                <span class="swatch-dot swatch-dot--charcoal" aria-hidden="true"></span>
+                <span class="swatch-label" data-i18n="attire.charcoal">Charcoal</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Venue & Dual-Engine Interactive Map Card -->
+          <div class="venue-card reveal">
+            <div class="venue-map-panel">
+              <div class="map-toolbar">
+                <div class="map-engine-switch" role="group" aria-label="Map style switcher">
+                  <button
+                    type="button"
+                    class="map-engine-btn js-map-engine"
+                    data-engine="leaflet"
+                    id="map-engine-leaflet"
+                    aria-pressed="true"
+                    data-i18n="map.engine2d"
+                  >
+                    2D Stationery (Leaflet)
+                  </button>
+                  <button
+                    type="button"
+                    class="map-engine-btn js-map-engine"
+                    data-engine="maplibre"
+                    id="map-engine-maplibre"
+                    aria-pressed="false"
+                    data-i18n="map.engine3d"
+                  >
+                    3D City (MapLibre)
+                  </button>
+                </div>
+
+                <div class="map-focus-chips" role="group" aria-label="Jump to landmark">
+                  <button
+                    type="button"
+                    class="map-chip is-active js-map-focus"
+                    data-focus="overview"
+                    data-i18n="map.focusOverview"
+                  >
+                    Overview
+                  </button>
+                  <button
+                    type="button"
+                    class="map-chip js-map-focus"
+                    data-focus="venue"
+                    data-i18n="map.focusVenue"
+                  >
+                    Andaz Lobby
+                  </button>
+                  <button
+                    type="button"
+                    class="map-chip js-map-focus"
+                    data-focus="mrt"
+                    data-i18n="map.focusMrt"
+                  >
+                    Bugis MRT
+                  </button>
+                  <button
+                    type="button"
+                    class="map-chip js-map-focus"
+                    data-focus="parking"
+                    data-i18n="map.focusParking"
+                  >
+                    Car Park
+                  </button>
+                </div>
+              </div>
+
+              <div class="map-stage">
+                <div
+                  id="leaflet-map"
+                  class="map-canvas"
+                  role="region"
+                  aria-label="2D Interactive Venue Map for Andaz Singapore"
+                ></div>
+                <div
+                  id="maplibre-map"
+                  class="map-canvas"
+                  role="region"
+                  aria-label="3D Interactive Venue Map for Andaz Singapore"
+                  hidden
+                ></div>
+              </div>
+
+              <div class="map-legend">
+                <div class="map-legend-items">
+                  <span class="map-legend-item">
+                    <span class="legend-line" aria-hidden="true"></span>
+                    <span data-i18n="map.legendWalk">Sheltered MRT Linkway</span>
+                  </span>
+                  <span class="map-legend-item">
+                    <span class="legend-line legend-line--drive" aria-hidden="true"></span>
+                    <span data-i18n="map.legendDrive">Car Park Approach (Fraser St)</span>
+                  </span>
+                </div>
+                <span data-i18n="map.hint">Click any pin for arrival tips</span>
+              </div>
+            </div>
+
             <div class="venue-info">
-              <span class="eyebrow">Getting There</span>
-              <h3>Andaz Singapore, by Hyatt</h3>
+              <span class="eyebrow" data-i18n="venue.eyebrow">Getting There</span>
+              <h3 data-i18n="venue.name">Andaz Singapore, by Hyatt</h3>
               <p class="venue-address">5 Fraser Street, Singapore 189354</p>
               <ul class="arrival-list">
                 <li>
-                  <strong>By MRT</strong>
-                  Bugis MRT Station (EW12 / DT14), Exit D &mdash; follow the sheltered underground
-                  linkway through DUO Galleria directly to Andaz Singapore.
+                  <strong data-i18n="venue.mrtTitle">By MRT</strong>
+                  <span data-i18n="venue.mrtDesc">
+                    Bugis MRT Station (EW12 / DT14), Exit D &mdash; follow the sheltered underground
+                    linkway through DUO Galleria directly to Andaz Singapore.
+                  </span>
                 </li>
                 <li>
-                  <strong>By Car &amp; Parking</strong>
-                  Turn onto Fraser Street from North Bridge Road near Raffles Hospital and enter
-                  the DUO basement car park via the second entrance for direct lift lobby access.
+                  <strong data-i18n="venue.carTitle">By Car &amp; Parking</strong>
+                  <span data-i18n="venue.carDesc">
+                    Turn onto Fraser Street from North Bridge Road near Raffles Hospital and enter
+                    the DUO basement car park via the second entrance for direct lift lobby access.
+                  </span>
                 </li>
                 <li>
-                  <strong>By Taxi or Grab</strong>
-                  Drop off at Andaz Singapore Main Lobby, 5 Fraser Street.
+                  <strong data-i18n="venue.grabTitle">By Taxi or Grab</strong>
+                  <span data-i18n="venue.grabDesc">
+                    Drop off at Andaz Singapore Main Lobby, 5 Fraser Street.
+                  </span>
                 </li>
               </ul>
               <div>
@@ -337,6 +511,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn--primary btn--sm"
+                  data-i18n="venue.openMaps"
                 >
                   Open in Google Maps
                 </a>
@@ -350,9 +525,9 @@
       <section class="section" id="gallery">
         <div class="container">
           <div class="section-header reveal">
-            <span class="eyebrow">Snapshots</span>
-            <h2 class="section-title">Moments Together</h2>
-            <p class="section-subtitle">
+            <span class="eyebrow" data-i18n="gallery.eyebrow">Snapshots</span>
+            <h2 class="section-title" data-i18n="gallery.title">Moments Together</h2>
+            <p class="section-subtitle" data-i18n="gallery.subtitle">
               A few favourite memories along the way to forever. Click any photograph to enlarge.
             </p>
           </div>
@@ -373,8 +548,8 @@
                 />
               </div>
               <div class="gallery-item__caption">
-                <span>Under the green canopy</span>
-                <span class="gallery-item__zoom">View</span>
+                <span data-i18n="gallery.cap0">Under the green canopy</span>
+                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
               </div>
             </button>
 
@@ -393,8 +568,8 @@
                 />
               </div>
               <div class="gallery-item__caption">
-                <span>Golden evening lights</span>
-                <span class="gallery-item__zoom">View</span>
+                <span data-i18n="gallery.cap1">Golden evening lights</span>
+                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
               </div>
             </button>
 
@@ -413,8 +588,8 @@
                 />
               </div>
               <div class="gallery-item__caption">
-                <span>Off on another adventure</span>
-                <span class="gallery-item__zoom">View</span>
+                <span data-i18n="gallery.cap2">Off on another adventure</span>
+                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
               </div>
             </button>
           </div>
@@ -425,9 +600,9 @@
       <section class="section section--alt" id="faq">
         <div class="container container--narrow">
           <div class="section-header reveal">
-            <span class="eyebrow">Good to Know</span>
-            <h2 class="section-title">General Information</h2>
-            <p class="section-subtitle">
+            <span class="eyebrow" data-i18n="faq.eyebrow">Good to Know</span>
+            <h2 class="section-title" data-i18n="faq.title">General Information</h2>
+            <p class="section-subtitle" data-i18n="faq.subtitle">
               Everything you need to know ahead of Saturday, 12 June 2027.
             </p>
           </div>
@@ -442,15 +617,15 @@
                 aria-controls="faq-panel-1"
                 id="faq-trigger-1"
               >
-                <span class="faq-question">When is the RSVP deadline?</span>
+                <span class="faq-question" data-i18n="faq.q1">When is the RSVP deadline?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </button>
               <div class="faq-panel is-open" id="faq-panel-1" role="region" aria-labelledby="faq-trigger-1">
                 <div class="faq-panel__inner">
                   <div class="faq-answer">
-                    <p>
-                      Please RSVP by <strong>12 March 2027</strong> so we can finalise our headcount,
-                      seating plan, and menu arrangements with the hotel.
+                    <p data-i18n="faq.a1">
+                      Please RSVP by 12 March 2027 so we can finalise our headcount, seating plan,
+                      and menu arrangements with the hotel.
                     </p>
                   </div>
                 </div>
@@ -466,13 +641,13 @@
                 aria-controls="faq-panel-2"
                 id="faq-trigger-2"
               >
-                <span class="faq-question">Can I bring a guest?</span>
+                <span class="faq-question" data-i18n="faq.q2">Can I bring a guest?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </button>
               <div class="faq-panel is-open" id="faq-panel-2" role="region" aria-labelledby="faq-trigger-2">
                 <div class="faq-panel__inner">
                   <div class="faq-answer">
-                    <p>
+                    <p data-i18n="faq.a2">
                       Spouses and partners are warmly welcome! Kindly include their details when
                       submitting your RSVP, and we&rsquo;ll be happy to make the necessary
                       arrangements.
@@ -491,19 +666,19 @@
                 aria-controls="faq-panel-3"
                 id="faq-trigger-3"
               >
-                <span class="faq-question">Where can I park?</span>
+                <span class="faq-question" data-i18n="faq.q3">Where can I park?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </button>
               <div class="faq-panel is-open" id="faq-panel-3" role="region" aria-labelledby="faq-trigger-3">
                 <div class="faq-panel__inner">
                   <div class="faq-answer">
-                    <p>
+                    <p data-i18n="faq.a3a">
                       Parking is available at DUO. To access Fraser Street, turn from North Bridge
                       Road at the corner near Raffles Hospital. Continue along Fraser Street and
                       enter the car park through the second basement entrance, which leads directly
                       to the lift lobby of Andaz Singapore.
                     </p>
-                    <p>
+                    <p data-i18n="faq.a3b">
                       Please check with our reception desk on Level 3 regarding complimentary
                       parking coupons on the day.
                     </p>
@@ -521,20 +696,20 @@
                 aria-controls="faq-panel-4"
                 id="faq-trigger-4"
               >
-                <span class="faq-question">How do I get there by MRT or Grab?</span>
+                <span class="faq-question" data-i18n="faq.q4">How do I get there by MRT or Grab?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </button>
               <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-trigger-4">
                 <div class="faq-panel__inner">
                   <div class="faq-answer">
-                    <p>
-                      <strong>By MRT:</strong> Alight at Bugis MRT Station (East-West Line EW12 /
-                      Downtown Line DT14) and take Exit D. Follow the sheltered underground walkway
-                      through DUO Galleria straight into Andaz Singapore.
+                    <p data-i18n="faq.a4a">
+                      By MRT: Alight at Bugis MRT Station (East-West Line EW12 / Downtown Line DT14)
+                      and take Exit D. Follow the sheltered underground walkway through DUO Galleria
+                      straight into Andaz Singapore.
                     </p>
-                    <p>
-                      <strong>By Taxi or Grab:</strong> Set your destination to
-                      <em>Andaz Singapore, 5 Fraser Street, Singapore 189354</em>.
+                    <p data-i18n="faq.a4b">
+                      By Taxi or Grab: Set your destination to Andaz Singapore, 5 Fraser Street,
+                      Singapore 189354.
                     </p>
                   </div>
                 </div>
@@ -550,17 +725,34 @@
                 aria-controls="faq-panel-5"
                 id="faq-trigger-5"
               >
-                <span class="faq-question">What is the dress code?</span>
+                <span class="faq-question" data-i18n="faq.q5">What is the dress code?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </button>
               <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-trigger-5">
                 <div class="faq-panel__inner">
                   <div class="faq-answer">
-                    <p>
-                      <strong>Formal Attire</strong> &mdash; lounge suits, cocktail dresses, or
-                      evening gowns. As The Glasshouse is air-conditioned, you may wish to bring a
-                      light shawl or jacket for comfort.
+                    <p data-i18n="faq.a5">
+                      Formal Attire &mdash; lounge suits, cocktail dresses, or evening gowns. As The
+                      Glasshouse is air-conditioned, you may wish to bring a light shawl or jacket.
                     </p>
+                    <div class="swatch-row swatch-row--compact" aria-label="Suggested wedding colours">
+                      <div class="swatch-item">
+                        <span class="swatch-dot swatch-dot--champagne" aria-hidden="true"></span>
+                        <span class="swatch-label" data-i18n="attire.champagne">Champagne</span>
+                      </div>
+                      <div class="swatch-item">
+                        <span class="swatch-dot swatch-dot--sage" aria-hidden="true"></span>
+                        <span class="swatch-label" data-i18n="attire.sage">Sage Olive</span>
+                      </div>
+                      <div class="swatch-item">
+                        <span class="swatch-dot swatch-dot--taupe" aria-hidden="true"></span>
+                        <span class="swatch-label" data-i18n="attire.taupe">Warm Taupe</span>
+                      </div>
+                      <div class="swatch-item">
+                        <span class="swatch-dot swatch-dot--charcoal" aria-hidden="true"></span>
+                        <span class="swatch-label" data-i18n="attire.charcoal">Charcoal</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -575,13 +767,13 @@
                 aria-controls="faq-panel-6"
                 id="faq-trigger-6"
               >
-                <span class="faq-question">Are dietary restrictions accommodated?</span>
+                <span class="faq-question" data-i18n="faq.q6">Are dietary restrictions accommodated?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </button>
               <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-trigger-6">
                 <div class="faq-panel__inner">
                   <div class="faq-answer">
-                    <p>
+                    <p data-i18n="faq.a6">
                       Yes, of course. Please indicate any allergies or dietary preferences (such as
                       vegetarian or halal / no pork, no lard menus) in the RSVP form below so we can
                       arrange your meal with the Andaz culinary team.
@@ -600,13 +792,13 @@
                 aria-controls="faq-panel-7"
                 id="faq-trigger-7"
               >
-                <span class="faq-question">Who should I contact if I have questions?</span>
+                <span class="faq-question" data-i18n="faq.q7">Who should I contact if I have questions?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </button>
               <div class="faq-panel" id="faq-panel-7" role="region" aria-labelledby="faq-trigger-7">
                 <div class="faq-panel__inner">
                   <div class="faq-answer">
-                    <p>
+                    <p data-i18n="faq.a7">
                       If your plans change or you have any questions about the celebration, please
                       feel free to reach out directly to Seah Yi or Charlene.
                     </p>
@@ -618,13 +810,13 @@
         </div>
       </section>
 
-      <!-- RSVP Section -->
+      <!-- RSVP Section (Joy link removed) -->
       <section class="section" id="rsvp">
         <div class="container container--narrow">
           <div class="section-header reveal">
-            <span class="eyebrow">Kindly Respond by 12 March 2027</span>
-            <h2 class="section-title">RSVP</h2>
-            <p class="section-subtitle">
+            <span class="eyebrow" data-i18n="rsvp.eyebrow">Kindly Respond by 12 March 2027</span>
+            <h2 class="section-title" data-i18n="rsvp.title">RSVP</h2>
+            <p class="section-subtitle" data-i18n="rsvp.subtitle">
               We would be honoured to celebrate with you on Saturday, 12 June 2027 at Andaz
               Singapore.
             </p>
@@ -634,25 +826,31 @@
             <form class="rsvp-form" id="rsvp-form" novalidate>
               <div class="form-grid">
                 <div class="form-group">
-                  <label class="form-label" for="rsvp-first-name">First Name</label>
+                  <label class="form-label" for="rsvp-first-name" data-i18n="rsvp.firstName">
+                    First Name
+                  </label>
                   <input
                     class="form-input"
                     type="text"
                     id="rsvp-first-name"
                     name="firstName"
                     placeholder="e.g. Wei Lin"
+                    data-i18n-placeholder="rsvp.firstNamePh"
                     autocomplete="given-name"
                     required
                   />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="rsvp-last-name">Last Name</label>
+                  <label class="form-label" for="rsvp-last-name" data-i18n="rsvp.lastName">
+                    Last Name
+                  </label>
                   <input
                     class="form-input"
                     type="text"
                     id="rsvp-last-name"
                     name="lastName"
                     placeholder="e.g. Tan"
+                    data-i18n-placeholder="rsvp.lastNamePh"
                     autocomplete="family-name"
                     required
                   />
@@ -661,20 +859,22 @@
 
               <div class="form-group">
                 <label class="form-label" for="rsvp-contact">
-                  Email or Phone <span class="form-optional">(for wedding updates)</span>
+                  <span data-i18n="rsvp.contact">Phone or Email</span>
+                  <span class="form-optional" data-i18n="rsvp.contactOpt">(for wedding updates)</span>
                 </label>
                 <input
                   class="form-input"
                   type="text"
                   id="rsvp-contact"
                   name="contact"
-                  placeholder="you@example.com or +65 9123 4567"
+                  placeholder="+65 9123 4567 or you@example.com"
+                  data-i18n-placeholder="rsvp.contactPh"
                   autocomplete="email"
                 />
               </div>
 
               <div class="form-group">
-                <span class="form-label">Will you be attending?</span>
+                <span class="form-label" data-i18n="rsvp.attendingQ">Will you be attending?</span>
                 <div class="choice-grid">
                   <label class="choice-card">
                     <input
@@ -685,8 +885,8 @@
                       checked
                     />
                     <span>
-                      <span class="choice-card__title">Joyfully Accepts</span>
-                      <span class="choice-card__sub">Can&rsquo;t wait to celebrate</span>
+                      <span class="choice-card__title" data-i18n="rsvp.acceptTitle">Joyfully Accepts</span>
+                      <span class="choice-card__sub" data-i18n="rsvp.acceptSub">Can&rsquo;t wait to celebrate</span>
                     </span>
                   </label>
                   <label class="choice-card">
@@ -697,8 +897,8 @@
                       id="rsvp-attending-no"
                     />
                     <span>
-                      <span class="choice-card__title">Regretfully Declines</span>
-                      <span class="choice-card__sub">Sending love from afar</span>
+                      <span class="choice-card__title" data-i18n="rsvp.declineTitle">Regretfully Declines</span>
+                      <span class="choice-card__sub" data-i18n="rsvp.declineSub">Sending love from afar</span>
                     </span>
                   </label>
                 </div>
@@ -707,20 +907,24 @@
               <!-- Attendance-only fields -->
               <div id="attending-details">
                 <div class="form-group">
-                  <span class="form-label">Are you bringing a spouse or partner?</span>
+                  <span class="form-label" data-i18n="rsvp.plusOneQ">
+                    Are you bringing a spouse or partner?
+                  </span>
                   <div class="choice-grid">
                     <label class="choice-card">
                       <input type="radio" name="plusOne" value="no" id="plus-one-no" checked />
                       <span>
-                        <span class="choice-card__title">Just Me</span>
-                        <span class="choice-card__sub">1 guest</span>
+                        <span class="choice-card__title" data-i18n="rsvp.justMe">Just Me</span>
+                        <span class="choice-card__sub" data-i18n="rsvp.oneGuest">1 guest</span>
                       </span>
                     </label>
                     <label class="choice-card">
                       <input type="radio" name="plusOne" value="yes" id="plus-one-yes" />
                       <span>
-                        <span class="choice-card__title">Yes, with Spouse / Partner</span>
-                        <span class="choice-card__sub">2 guests</span>
+                        <span class="choice-card__title" data-i18n="rsvp.withPartner">
+                          Yes, with Spouse / Partner
+                        </span>
+                        <span class="choice-card__sub" data-i18n="rsvp.twoGuests">2 guests</span>
                       </span>
                     </label>
                   </div>
@@ -729,67 +933,67 @@
                 <div class="conditional-block" id="partner-block" hidden>
                   <div class="form-grid">
                     <div class="form-group">
-                      <label class="form-label" for="partner-name">Spouse / Partner&rsquo;s Name</label>
+                      <label class="form-label" for="partner-name" data-i18n="rsvp.partnerName">
+                        Spouse / Partner&rsquo;s Name
+                      </label>
                       <input
                         class="form-input"
                         type="text"
                         id="partner-name"
                         name="partnerName"
                         placeholder="Full name"
+                        data-i18n-placeholder="rsvp.partnerNamePh"
                       />
                     </div>
                     <div class="form-group">
-                      <label class="form-label" for="partner-dietary">Partner&rsquo;s Dietary Needs</label>
+                      <label class="form-label" for="partner-dietary" data-i18n="rsvp.partnerDietary">
+                        Partner&rsquo;s Dietary Needs
+                      </label>
                       <select class="form-select" id="partner-dietary" name="partnerDietary">
-                        <option value="No restrictions">No dietary restrictions</option>
-                        <option value="Vegetarian">Vegetarian</option>
-                        <option value="Halal / No Pork, No Lard">Halal / No Pork, No Lard</option>
-                        <option value="Seafood Allergy">Seafood Allergy</option>
-                        <option value="Other">Other (specify in notes below)</option>
+                        <option value="No restrictions" data-i18n="diet.none">No dietary restrictions</option>
+                        <option value="Vegetarian" data-i18n="diet.veg">Vegetarian</option>
+                        <option value="Halal / No Pork, No Lard" data-i18n="diet.halal">Halal / No Pork, No Lard</option>
+                        <option value="Seafood Allergy" data-i18n="diet.seafood">Seafood Allergy</option>
+                        <option value="Other" data-i18n="diet.other">Other (specify in notes below)</option>
                       </select>
                     </div>
                   </div>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="rsvp-dietary">Your Dietary Requirements</label>
+                  <label class="form-label" for="rsvp-dietary" data-i18n="rsvp.yourDietary">
+                    Your Dietary Requirements
+                  </label>
                   <select class="form-select" id="rsvp-dietary" name="dietary">
-                    <option value="No restrictions">No dietary restrictions</option>
-                    <option value="Vegetarian">Vegetarian</option>
-                    <option value="Halal / No Pork, No Lard">Halal / No Pork, No Lard</option>
-                    <option value="Seafood Allergy">Seafood Allergy</option>
-                    <option value="Other">Other (please specify in notes below)</option>
+                    <option value="No restrictions" data-i18n="diet.none">No dietary restrictions</option>
+                    <option value="Vegetarian" data-i18n="diet.veg">Vegetarian</option>
+                    <option value="Halal / No Pork, No Lard" data-i18n="diet.halal">Halal / No Pork, No Lard</option>
+                    <option value="Seafood Allergy" data-i18n="diet.seafood">Seafood Allergy</option>
+                    <option value="Other" data-i18n="diet.other">Other (please specify in notes below)</option>
                   </select>
                 </div>
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="rsvp-note">
-                  Wishes &amp; Notes <span class="form-optional">(optional)</span>
+                  <span data-i18n="rsvp.noteLabel">Notes &amp; Allergies</span>
+                  <span class="form-optional" data-i18n="rsvp.optional">(optional)</span>
                 </label>
                 <textarea
                   class="form-textarea"
                   id="rsvp-note"
                   name="note"
-                  placeholder="Share a note for Seah Yi &amp; Charlene, or list any specific allergies..."
+                  placeholder="Any specific allergies or seating notes for the couple..."
+                  data-i18n-placeholder="rsvp.notePh"
                 ></textarea>
               </div>
 
               <p class="form-error" id="rsvp-error" role="alert"></p>
 
               <div class="rsvp-submit-row">
-                <button type="submit" class="btn btn--primary" id="rsvp-submit-btn">
+                <button type="submit" class="btn btn--primary" id="rsvp-submit-btn" data-i18n="rsvp.submit">
                   Send RSVP
                 </button>
-                <p class="rsvp-joy-note">
-                  Prefer the original Joy guest list?
-                  <a
-                    href="https://withjoy.com/charlene-and-seahyi/rsvp"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >Open Joy RSVP &rarr;</a
-                  >
-                </p>
               </div>
             </form>
 
@@ -819,13 +1023,110 @@
                   class="btn btn--primary btn--sm js-download-ics"
                   data-event="full"
                   id="cal-full-btn"
+                  data-i18n="rsvp.saveDay"
                 >
                   Save Wedding Day (.ics)
                 </button>
-                <button type="button" class="btn btn--outline btn--sm" id="rsvp-edit-btn">
+                <button
+                  type="button"
+                  class="btn btn--outline btn--sm"
+                  id="rsvp-edit-btn"
+                  data-i18n="rsvp.updateBtn"
+                >
                   Update Response
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Public Wishes Wall Section (Anonymous by default) -->
+      <section class="section section--alt" id="wishes">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="eyebrow" data-i18n="wishes.eyebrow">Digital Guestbook</span>
+            <h2 class="section-title" data-i18n="wishes.title">Wishes for the Couple</h2>
+            <p class="section-subtitle" data-i18n="wishes.subtitle">
+              Leave a blessing, toast, or favourite memory for Seah Yi &amp; Charlene. Wishes are
+              anonymous by default, or add your name if you&rsquo;d like.
+            </p>
+          </div>
+
+          <div class="wishes-layout">
+            <!-- Composer Card -->
+            <div class="wish-composer reveal">
+              <h3 class="wish-composer__title" data-i18n="wishes.composerTitle">Leave a Wish</h3>
+              <p class="wish-composer__sub" data-i18n="wishes.composerSub">
+                Share a warm note to brighten their wedding countdown.
+              </p>
+
+              <form id="wish-form" novalidate>
+                <label class="anon-toggle" for="wish-anon-checkbox">
+                  <span class="anon-toggle__text">
+                    <span class="anon-toggle__title" data-i18n="wishes.anonTitle">
+                      Post anonymously
+                    </span>
+                    <span class="anon-toggle__hint" data-i18n="wishes.anonHint">
+                      On by default &mdash; switch off to sign your name
+                    </span>
+                  </span>
+                  <span class="anon-switch">
+                    <input type="checkbox" id="wish-anon-checkbox" checked />
+                    <span class="anon-switch__track" aria-hidden="true"></span>
+                  </span>
+                </label>
+
+                <div class="form-group wish-name-field" id="wish-name-field" hidden>
+                  <label class="form-label" for="wish-author-input" data-i18n="wishes.nameLabel">
+                    Your Name
+                  </label>
+                  <input
+                    class="form-input"
+                    type="text"
+                    id="wish-author-input"
+                    maxlength="60"
+                    placeholder="e.g. Uncle David &amp; Auntie Mei"
+                    data-i18n-placeholder="wishes.namePh"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="wish-message-input" data-i18n="wishes.msgLabel">
+                    Your Blessing
+                  </label>
+                  <textarea
+                    class="form-textarea"
+                    id="wish-message-input"
+                    maxlength="360"
+                    placeholder="Wishing Seah Yi &amp; Charlene a lifetime of laughter, travel, and love..."
+                    data-i18n-placeholder="wishes.msgPh"
+                    required
+                  ></textarea>
+                </div>
+
+                <p class="form-error" id="wish-error" role="alert"></p>
+
+                <button
+                  type="submit"
+                  class="btn btn--primary"
+                  style="width: 100%"
+                  id="wish-submit-btn"
+                  data-i18n="wishes.submit"
+                >
+                  Post Wish
+                </button>
+                <p class="wish-feedback" id="wish-feedback" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <!-- Live Wall -->
+            <div class="reveal">
+              <div class="wishes-wall-header">
+                <span class="eyebrow" data-i18n="wishes.wallHeading">Guestbook Wall</span>
+                <span class="wishes-count" id="wishes-count">3 Wishes</span>
+              </div>
+              <div class="wishes-grid" id="wishes-grid"></div>
             </div>
           </div>
         </div>
@@ -836,14 +1137,17 @@
     <footer class="site-footer">
       <div class="container">
         <div class="footer-monogram">S <span>&amp;</span> C</div>
-        <p class="footer-meta">Seah Yi &amp; Charlene &middot; 12 June 2027 &middot; Andaz Singapore</p>
+        <p class="footer-meta" data-i18n="footer.meta">
+          Seah Yi &amp; Charlene &middot; 12 June 2027 &middot; Andaz Singapore
+        </p>
         <ul class="footer-links">
-          <li><a href="#welcome">Welcome</a></li>
-          <li><a href="#couple">The Couple</a></li>
-          <li><a href="#schedule">Schedule</a></li>
-          <li><a href="#gallery">Moments</a></li>
-          <li><a href="#faq">General Information</a></li>
-          <li><a href="#rsvp">RSVP</a></li>
+          <li><a href="#welcome" data-i18n="nav.welcome">Welcome</a></li>
+          <li><a href="#couple" data-i18n="nav.couple">The Couple</a></li>
+          <li><a href="#schedule" data-i18n="nav.schedule">Schedule</a></li>
+          <li><a href="#gallery" data-i18n="nav.moments">Moments</a></li>
+          <li><a href="#faq" data-i18n="nav.faqFull">General Information</a></li>
+          <li><a href="#rsvp" data-i18n="nav.rsvp">RSVP</a></li>
+          <li><a href="#wishes" data-i18n="nav.wishes">Wishes</a></li>
         </ul>
       </div>
     </footer>
@@ -871,6 +1175,10 @@
         &#8250;
       </button>
     </div>
+
+    <!-- Map Libraries -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="script.js"></script>
   </body>

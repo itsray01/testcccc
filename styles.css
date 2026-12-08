@@ -25,11 +25,11 @@
   --shadow-card: 0 10px 32px -12px rgba(39, 44, 33, 0.10);
 
   /* Typography */
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Spacing & Layout */
-  --container-max: 1140px;
+  --container-max: 1160px;
   --container-narrow: 780px;
   --nav-height: 76px;
   --radius-sm: 4px;
@@ -139,7 +139,7 @@ textarea {
 
 .section-header {
   text-align: center;
-  max-width: 620px;
+  max-width: 640px;
   margin: 0 auto 56px;
 }
 
@@ -147,7 +147,7 @@ textarea {
   font-family: var(--font-serif);
   font-size: clamp(2.25rem, 4.2vw, 3.35rem);
   font-weight: 400;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--ink-primary);
   margin: 12px 0 14px;
@@ -249,7 +249,7 @@ textarea {
 }
 
 /* ==========================================================================
-   Navigation Header
+   Navigation Header & Language Switcher
    ========================================================================== */
 .site-header {
   position: sticky;
@@ -274,7 +274,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 18px;
 }
 
 .brand-monogram {
@@ -298,7 +298,7 @@ textarea {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 22px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -306,12 +306,13 @@ textarea {
 
 .nav-link {
   position: relative;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-secondary);
   padding: 6px 0;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
@@ -338,8 +339,43 @@ textarea {
   transform: scaleX(1);
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Bilingual EN / 中文 Segmented Toggle */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-cream);
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lang-toggle__btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang-toggle__btn[aria-pressed="true"] {
+  background: var(--accent-olive);
+  color: var(--bg-white);
+}
+
 .nav-rsvp-btn {
-  padding: 9px 22px;
+  padding: 9px 20px;
   font-size: 11.5px;
 }
 
@@ -407,7 +443,7 @@ textarea {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .mobile-drawer a:not(.btn) {
@@ -555,6 +591,7 @@ textarea {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
+  margin: 0;
 }
 
 .editorial-frame__photo {
@@ -612,7 +649,7 @@ textarea {
 .welcome-subcopy {
   font-size: 15.5px;
   color: var(--ink-secondary);
-  max-width: 560px;
+  max-width: 580px;
   margin: 0 auto;
 }
 
@@ -674,7 +711,7 @@ textarea {
 }
 
 .portrait-card__img--bride {
-  object-position: center 45%;
+  object-position: center 40%;
 }
 
 .portrait-card__img--groom {
@@ -698,7 +735,7 @@ textarea {
 }
 
 /* ==========================================================================
-   Schedule & Venue Section
+   Schedule, Dress Code Swatches & Interactive Dual-Engine Venue Map
    ========================================================================== */
 .schedule-date-banner {
   text-align: center;
@@ -721,7 +758,7 @@ textarea {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 
 .event-card {
@@ -793,7 +830,101 @@ textarea {
   align-items: center;
 }
 
-/* Venue & Map Split Card */
+/* Dress Code Palette Swatches Band */
+.attire-palette-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 26px 32px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.attire-palette-copy {
+  max-width: 520px;
+}
+
+.attire-palette-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  margin: 4px 0 4px;
+}
+
+.attire-palette-desc {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.swatch-row--compact {
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.swatch-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--bg-white);
+  box-shadow: 0 0 0 1px var(--border-medium), 0 6px 14px -6px rgba(39, 44, 33, 0.35);
+  transition: transform 0.25s var(--ease-editorial);
+}
+
+.swatch-row--compact .swatch-dot {
+  width: 30px;
+  height: 30px;
+}
+
+.swatch-item:hover .swatch-dot {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.swatch-dot--champagne {
+  background-color: #d8c7a8;
+}
+
+.swatch-dot--sage {
+  background-color: #6f7b5e;
+}
+
+.swatch-dot--taupe {
+  background-color: #a79986;
+}
+
+.swatch-dot--charcoal {
+  background-color: #333731;
+}
+
+.swatch-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Venue & Dual Interactive Map Card */
 .venue-card {
   background: var(--bg-white);
   border: 1px solid var(--border-subtle);
@@ -801,24 +932,256 @@ textarea {
   overflow: hidden;
   box-shadow: var(--shadow-card);
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.25fr 0.75fr;
 }
 
-.venue-map {
-  min-height: 340px;
+.venue-map-panel {
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-sand);
+  border-right: 1px solid var(--border-subtle);
 }
 
-.venue-map iframe {
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-cream);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.map-engine-switch {
+  display: inline-flex;
+  background: var(--bg-linen);
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.map-engine-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.map-engine-btn[aria-pressed="true"] {
+  background: var(--accent-olive);
+  color: var(--bg-white);
+}
+
+.map-focus-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.map-chip {
+  border: 1px solid var(--border-medium);
+  background: var(--bg-white);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.map-chip:hover {
+  border-color: var(--accent-olive);
+  color: var(--ink-primary);
+}
+
+.map-chip.is-active {
+  background: rgba(58, 68, 48, 0.12);
+  border-color: var(--accent-olive);
+  color: var(--accent-olive);
+}
+
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 410px;
+  background: #e9e2d2;
+}
+
+.map-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 340px;
-  border: 0;
-  display: block;
+}
+
+.map-canvas[hidden] {
+  display: none;
+}
+
+/* Warm editorial stationery tint on Leaflet tiles */
+#leaflet-map .leaflet-tile-pane {
+  filter: grayscale(0.72) sepia(0.32) saturate(0.78) hue-rotate(-10deg) brightness(1.03) contrast(0.96);
+}
+
+/* Custom Editorial Map Pins (Shared by Leaflet & MapLibre) */
+.wedding-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.wedding-pin__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -4px rgba(39, 44, 33, 0.35);
+  border: 1.5px solid var(--bg-white);
+  transition: transform 0.2s ease;
+}
+
+.wedding-pin:hover .wedding-pin__badge {
+  transform: translateY(-2px);
+}
+
+.wedding-pin--venue .wedding-pin__badge {
+  background: var(--accent-olive);
+  color: var(--bg-white);
+}
+
+.wedding-pin--mrt .wedding-pin__badge {
+  background: #fbf9f4;
+  color: #2f5b43;
+  border-color: #2f5b43;
+}
+
+.wedding-pin--parking .wedding-pin__badge {
+  background: #fbf9f4;
+  color: #7c6438;
+  border-color: #a38a5e;
+}
+
+.wedding-pin--landmark .wedding-pin__badge {
+  background: #fbf9f4;
+  color: #4a513f;
+  border-color: #888f79;
+}
+
+.wedding-pin__stem {
+  width: 2px;
+  height: 8px;
+  background: var(--accent-olive);
+}
+
+.wedding-pin__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  border: 2px solid var(--bg-white);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Editorial Map Popups */
+.leaflet-popup-content-wrapper,
+.maplibregl-popup-content {
+  background: var(--bg-white) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-soft) !important;
+  font-family: var(--font-sans) !important;
+  padding: 12px 14px !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+}
+
+.map-popup-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0 0 4px;
+}
+
+.map-popup-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--bg-cream);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.map-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px dashed var(--accent-olive);
+}
+
+.legend-line--drive {
+  border-top: 2.5px solid var(--accent-gold);
+}
+
+.map-fallback-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  background: var(--bg-cream);
 }
 
 .venue-info {
-  padding: 36px 34px;
+  padding: 34px 30px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1060,7 +1423,6 @@ textarea {
   position: relative;
 }
 
-/* Subtle inner stationery border */
 .rsvp-card::before {
   content: "";
   position: absolute;
@@ -1216,7 +1578,7 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   margin-top: 8px;
 }
 
@@ -1224,19 +1586,6 @@ textarea {
   width: 100%;
   max-width: 320px;
   padding: 15px 32px;
-}
-
-.rsvp-joy-note {
-  font-size: 13px;
-  color: var(--ink-muted);
-  text-align: center;
-  margin: 0;
-}
-
-.rsvp-joy-note a {
-  color: var(--accent-olive);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* RSVP Confirmation State */
@@ -1295,6 +1644,197 @@ textarea {
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
+}
+
+/* ==========================================================================
+   Public Wishes Wall Section
+   ========================================================================== */
+.wishes-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.wish-composer {
+  background: var(--bg-white);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  padding: 32px 28px;
+  box-shadow: var(--shadow-card);
+  position: sticky;
+  top: calc(var(--nav-height) + 24px);
+}
+
+.wish-composer__title {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  margin: 0 0 8px;
+  color: var(--ink-primary);
+}
+
+.wish-composer__sub {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  margin: 0 0 22px;
+}
+
+.anon-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-cream);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.anon-toggle__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.anon-toggle__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.anon-toggle__hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.anon-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.anon-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.anon-switch__track {
+  position: absolute;
+  inset: 0;
+  background: #c7c0ae;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.anon-switch__track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-white);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.22s var(--ease-editorial);
+}
+
+.anon-switch input:checked + .anon-switch__track {
+  background: var(--accent-olive);
+}
+
+.anon-switch input:checked + .anon-switch__track::after {
+  transform: translateX(20px);
+}
+
+.anon-switch input:focus-visible + .anon-switch__track {
+  outline: 2px solid var(--accent-olive);
+  outline-offset: 2px;
+}
+
+.wish-name-field[hidden] {
+  display: none;
+}
+
+.wish-feedback {
+  font-size: 13px;
+  color: var(--accent-olive);
+  margin: 12px 0 0;
+  min-height: 20px;
+}
+
+.wishes-wall-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wishes-count {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.wishes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.wish-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  animation: wishFadeIn 0.45s var(--ease-editorial);
+}
+
+@keyframes wishFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wish-card__quote {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  margin: 0 0 14px;
+  white-space: pre-line;
+}
+
+.wish-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.wish-card__author {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-olive);
 }
 
 /* ==========================================================================
@@ -1462,8 +2002,12 @@ textarea {
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .nav-links {
+    display: none;
+  }
+
+  .nav-rsvp-btn {
     display: none;
   }
 
@@ -1503,8 +2047,18 @@ textarea {
   }
 
   .schedule-grid,
-  .venue-card {
+  .venue-card,
+  .wishes-layout {
     grid-template-columns: 1fr;
+  }
+
+  .venue-map-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .wish-composer {
+    position: static;
   }
 
   .gallery-grid {
@@ -1544,8 +2098,13 @@ textarea {
   }
 
   .event-card,
-  .venue-info {
-    padding: 28px 22px;
+  .venue-info,
+  .attire-palette-card {
+    padding: 26px 20px;
+  }
+
+  .map-stage {
+    min-height: 360px;
   }
 
   .rsvp-card::before {
