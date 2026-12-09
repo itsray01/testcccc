@@ -2935,7 +2935,7 @@
   // 9. Interactive Consolidated Group / Party RSVP Form (Supabase + Admin Sync)
   // --------------------------------------------------------------------------
   const RSVP_STORAGE_KEY = "seahyi_charlene_rsvp_v2";
-  const ADMIN_GROUPS_KEY = "seahyi_charlene_groups_v3";
+  const ADMIN_GROUPS_KEY = "seahyi_charlene_groups_v4";
   const rsvpForm = document.getElementById("rsvp-form");
   const rsvpConfirmation = document.getElementById("rsvp-confirmation");
   const confirmationHeading = document.getElementById("confirmation-heading");

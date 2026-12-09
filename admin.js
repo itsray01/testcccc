@@ -12,7 +12,7 @@
   const ADMIN_PASSCODE = String(CONFIG.ADMIN_PASSCODE || "120627");
   const IS_SUPABASE_LIVE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-  const LOCAL_GROUPS_KEY = "seahyi_charlene_groups_v3";
+  const LOCAL_GROUPS_KEY = "seahyi_charlene_groups_v4";
   const LOCAL_LABELS_KEY = "seahyi_charlene_table_labels_v2";
   const SESSION_UNLOCK_KEY = "seahyi_charlene_admin_unlocked";
 
@@ -50,43 +50,81 @@
   function getDefaultTableLabels() {
     return {
       VIP1: "Groom's Family (Seah)",
-      VIP2: "Bride's Family (Tan)",
+      VIP2: "Bride's Family (VIP)",
     };
   }
 
   function createInitialGroups() {
     return [
       {
-        id: "grp-bride-immediate",
-        group_name: "Tan Family (Bride's Immediate)",
+        id: "grp-bride-ng",
+        group_name: "Bride's Family (Emilin Ng & Relatives)",
         primary_contact: "",
         attending: true,
-        notes: "Bride's immediate family — VIP Table",
+        notes: "Emilin Ng is Bride's Mother (VIP)",
         created_at: "2026-12-09T06:00:00Z",
         guests: [
-          { id: "g-mummy", full_name: "Mummy", is_primary: true, dietary: "none", table_id: "VIP2" },
-          { id: "g-uncle-zatt", full_name: "Uncle Zatt", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "g-ray-tan", full_name: "Ray Tan", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "g-ryan-tan", full_name: "Ryan Tan", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "g-renee-tan", full_name: "Renee Tan", is_primary: false, dietary: "none", table_id: "VIP2" },
-        ],
-      },
-      {
-        id: "grp-bride-extended",
-        group_name: "Bride's Family (Ng & Relatives)",
-        primary_contact: "",
-        attending: true,
-        notes: "Bride's side relatives",
-        created_at: "2026-12-09T06:05:00Z",
-        guests: [
-          { id: "g-xian", full_name: "Xian", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-emilin-ng", full_name: "Emilin Ng (Bride's Mother)", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-xian", full_name: "Xian", is_primary: false, dietary: "none", table_id: null },
           { id: "g-april-ng", full_name: "April Ng", is_primary: false, dietary: "none", table_id: null },
           { id: "g-dean-ng", full_name: "Dean Ng", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-emilin-ng", full_name: "Emilin Ng", is_primary: false, dietary: "none", table_id: null },
           { id: "g-teresa-ng", full_name: "Teresa Ng", is_primary: false, dietary: "none", table_id: null },
           { id: "g-benjamin", full_name: "Benjamin Bryant", is_primary: false, dietary: "none", table_id: null },
           { id: "g-athena", full_name: "Athena", is_primary: false, dietary: "none", table_id: null },
           { id: "g-joey", full_name: "Joey", is_primary: false, dietary: "none", table_id: null },
+        ],
+      },
+      {
+        id: "grp-tan-family",
+        group_name: "Tan Family",
+        primary_contact: "",
+        attending: true,
+        notes: "Bride's side family",
+        created_at: "2026-12-09T06:05:00Z",
+        guests: [
+          { id: "g-mummy", full_name: "Mummy", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-uncle-zatt", full_name: "Uncle Zatt", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-ray-tan", full_name: "Ray Tan", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-ryan-tan", full_name: "Ryan Tan", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-renee-tan", full_name: "Renee Tan", is_primary: false, dietary: "none", table_id: null },
+        ],
+      },
+      {
+        id: "grp-bff-wenhui",
+        group_name: "Toh Wen Hui & +1 (Bride's BFF)",
+        primary_contact: "",
+        attending: true,
+        notes: "Bride's BFFs — seat together with Yi Zhen & Qian Ping",
+        created_at: "2026-12-09T06:10:00Z",
+        guests: [
+          { id: "g-wen-hui", full_name: "Toh Wen Hui", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-wen-hui-p1", full_name: "Toh Wen Hui's +1", is_primary: false, dietary: "none", table_id: null },
+        ],
+      },
+      {
+        id: "grp-bff-yizhen",
+        group_name: "Tan Yi Zhen & Family (Bride's BFF)",
+        primary_contact: "",
+        attending: true,
+        notes: "Bride's BFFs — seat together with Wen Hui & Qian Ping",
+        created_at: "2026-12-09T06:12:00Z",
+        guests: [
+          { id: "g-yi-zhen", full_name: "Tan Yi Zhen", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-yi-zhen-hub", full_name: "Tan Yi Zhen's Husband", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-yi-zhen-son", full_name: "Tan Yi Zhen's Son", is_primary: false, dietary: "kids", table_id: null },
+        ],
+      },
+      {
+        id: "grp-bff-qianping",
+        group_name: "Tan Qian Ping & Bryan Quak Family (Bride's BFF)",
+        primary_contact: "",
+        attending: true,
+        notes: "Bride's BFFs — seat together with Wen Hui & Yi Zhen",
+        created_at: "2026-12-09T06:14:00Z",
+        guests: [
+          { id: "g-qian-ping", full_name: "Tan Qian Ping", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-bryan-quak", full_name: "Bryan Quak", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-qian-ping-son", full_name: "Tan Qian Ping & Bryan's Son", is_primary: false, dietary: "kids", table_id: null },
         ],
       },
     ];
@@ -201,7 +239,7 @@
   }
 
   function loadLocalData() {
-    const SEEDED_KEY = "seahyi_charlene_seeded_v3";
+    const SEEDED_KEY = "seahyi_charlene_seeded_v4";
     try {
       const rawGroups = localStorage.getItem(LOCAL_GROUPS_KEY);
       const hasSeeded = localStorage.getItem(SEEDED_KEY) === "1";
