@@ -131,8 +131,9 @@
 
             <div class="hero-details">
               <div class="hero-date" data-i18n="hero.date">Saturday, 12 June 2027</div>
-              <div class="hero-venue" data-i18n="hero.venue">
-                Andaz Singapore &middot; 5 Fraser Street, Singapore 189354
+              <div class="hero-venue">
+                <span data-i18n="hero.venuePrefix">Andaz Singapore</span> &middot;
+                <strong class="address-strong">5 Fraser Street, Singapore 189354</strong>
               </div>
             </div>
 
@@ -385,75 +386,98 @@
             </div>
           </div>
 
-          <!-- Venue & Dual-Engine Interactive Map Card -->
+          <!-- Venue & Satellite / 3D Interactive Map Card -->
           <div class="venue-card reveal">
             <div class="venue-map-panel">
-              <div class="map-toolbar">
-                <div class="map-engine-switch" role="group" aria-label="Map style switcher">
-                  <button
-                    type="button"
-                    class="map-engine-btn js-map-engine"
-                    data-engine="leaflet"
-                    id="map-engine-leaflet"
-                    aria-pressed="true"
-                    data-i18n="map.engine2d"
-                  >
-                    2D Stationery (Leaflet)
-                  </button>
-                  <button
-                    type="button"
-                    class="map-engine-btn js-map-engine"
-                    data-engine="maplibre"
-                    id="map-engine-maplibre"
-                    aria-pressed="false"
-                    data-i18n="map.engine3d"
-                  >
-                    3D City (MapLibre)
-                  </button>
-                </div>
-
-                <div class="map-focus-chips" role="group" aria-label="Jump to landmark">
-                  <button
-                    type="button"
-                    class="map-chip is-active js-map-focus"
-                    data-focus="overview"
-                    data-i18n="map.focusOverview"
-                  >
-                    Overview
-                  </button>
-                  <button
-                    type="button"
-                    class="map-chip js-map-focus"
-                    data-focus="venue"
-                    data-i18n="map.focusVenue"
-                  >
-                    Andaz Lobby
-                  </button>
-                  <button
-                    type="button"
-                    class="map-chip js-map-focus"
-                    data-focus="mrt"
-                    data-i18n="map.focusMrt"
-                  >
-                    Bugis MRT
-                  </button>
-                  <button
-                    type="button"
-                    class="map-chip js-map-focus"
-                    data-focus="parking"
-                    data-i18n="map.focusParking"
-                  >
-                    Car Park
-                  </button>
-                </div>
-              </div>
-
               <div class="map-stage">
+                <!-- Floating Top-Left: Get Directions by Postal Code -->
+                <div class="map-directions-box">
+                  <span class="map-directions-box__eyebrow" data-i18n="map.getDirections">
+                    Get Directions
+                  </span>
+                  <form class="map-directions-form" id="map-directions-form">
+                    <div class="map-postal-wrap">
+                      <span class="map-postal-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                          />
+                          <circle cx="12" cy="9.8" r="2.3" stroke="currentColor" stroke-width="1.8" />
+                        </svg>
+                      </span>
+                      <input
+                        type="text"
+                        class="map-postal-input"
+                        id="map-postal-input"
+                        placeholder="Your postal code"
+                        data-i18n-placeholder="map.postalPh"
+                        aria-label="Your postal code or starting address"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      class="map-route-btn"
+                      id="map-route-btn"
+                      data-i18n="map.routeBtn"
+                    >
+                      Route
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Floating Top-Right: Satellite / 3D Toggle + Zoom Controls -->
+                <div class="map-top-right-controls">
+                  <div class="map-engine-switch" role="group" aria-label="Map style switcher">
+                    <button
+                      type="button"
+                      class="map-engine-btn js-map-engine"
+                      data-engine="leaflet"
+                      id="map-engine-leaflet"
+                      aria-pressed="true"
+                      data-i18n="map.engine2d"
+                    >
+                      Satellite
+                    </button>
+                    <button
+                      type="button"
+                      class="map-engine-btn js-map-engine"
+                      data-engine="maplibre"
+                      id="map-engine-maplibre"
+                      aria-pressed="false"
+                      data-i18n="map.engine3d"
+                    >
+                      3D City
+                    </button>
+                  </div>
+
+                  <div class="map-zoom-stack" role="group" aria-label="Map zoom controls">
+                    <button
+                      type="button"
+                      class="map-zoom-btn"
+                      id="map-zoom-in"
+                      aria-label="Zoom in"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      class="map-zoom-btn"
+                      id="map-zoom-out"
+                      aria-label="Zoom out"
+                    >
+                      &minus;
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Map Canvases -->
                 <div
                   id="leaflet-map"
                   class="map-canvas"
                   role="region"
-                  aria-label="2D Interactive Venue Map for Andaz Singapore"
+                  aria-label="Satellite Venue Map for Andaz Singapore"
                 ></div>
                 <div
                   id="maplibre-map"
@@ -462,9 +486,65 @@
                   aria-label="3D Interactive Venue Map for Andaz Singapore"
                   hidden
                 ></div>
+
+                <!-- Floating Bottom Bar: Venue Pill & Open in Maps -->
+                <div class="map-bottom-bar">
+                  <span class="map-floating-pill" data-i18n="map.venuePill">
+                    Andaz Singapore &middot; Bugis
+                  </span>
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Andaz+Singapore,+5+Fraser+Street,+Singapore+189354"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="map-floating-pill"
+                    data-i18n="map.openMapsPill"
+                  >
+                    Open in Maps &#8599;
+                  </a>
+                </div>
               </div>
 
-              <div class="map-legend">
+              <!-- Quick Landmark Focus Strip -->
+              <div class="map-focus-strip">
+                <div class="map-focus-chips" role="group" aria-label="Jump to landmark">
+                  <button
+                    type="button"
+                    class="map-chip is-active js-map-focus"
+                    data-focus="overview"
+                    aria-pressed="true"
+                    data-i18n="map.focusOverview"
+                  >
+                    Overview
+                  </button>
+                  <button
+                    type="button"
+                    class="map-chip js-map-focus"
+                    data-focus="venue"
+                    aria-pressed="false"
+                    data-i18n="map.focusVenue"
+                  >
+                    Andaz Lobby
+                  </button>
+                  <button
+                    type="button"
+                    class="map-chip js-map-focus"
+                    data-focus="mrt"
+                    aria-pressed="false"
+                    data-i18n="map.focusMrt"
+                  >
+                    Bugis MRT
+                  </button>
+                  <button
+                    type="button"
+                    class="map-chip js-map-focus"
+                    data-focus="parking"
+                    aria-pressed="false"
+                    data-i18n="map.focusParking"
+                  >
+                    Car Park
+                  </button>
+                </div>
+
                 <div class="map-legend-items">
                   <span class="map-legend-item">
                     <span class="legend-line" aria-hidden="true"></span>
@@ -472,17 +552,18 @@
                   </span>
                   <span class="map-legend-item">
                     <span class="legend-line legend-line--drive" aria-hidden="true"></span>
-                    <span data-i18n="map.legendDrive">Car Park Approach (Fraser St)</span>
+                    <span data-i18n="map.legendDrive">Car Park Approach</span>
                   </span>
                 </div>
-                <span data-i18n="map.hint">Click any pin for arrival tips</span>
               </div>
             </div>
 
             <div class="venue-info">
               <span class="eyebrow" data-i18n="venue.eyebrow">Getting There</span>
               <h3 data-i18n="venue.name">Andaz Singapore, by Hyatt</h3>
-              <p class="venue-address">5 Fraser Street, Singapore 189354</p>
+              <p class="venue-address">
+                <strong class="address-strong">5 Fraser Street, Singapore 189354</strong>
+              </p>
               <ul class="arrival-list">
                 <li>
                   <strong data-i18n="venue.mrtTitle">By MRT</strong>
@@ -500,8 +581,9 @@
                 </li>
                 <li>
                   <strong data-i18n="venue.grabTitle">By Taxi or Grab</strong>
-                  <span data-i18n="venue.grabDesc">
-                    Drop off at Andaz Singapore Main Lobby, 5 Fraser Street.
+                  <span>
+                    <span data-i18n="venue.grabPrefix">Drop off at Andaz Singapore Main Lobby,</span>
+                    <strong class="address-strong">5 Fraser Street, Singapore 189354</strong>.
                   </span>
                 </li>
               </ul>
@@ -515,6 +597,131 @@
                 >
                   Open in Google Maps
                 </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- By Public Transport Step-by-Step Visual Guide -->
+          <div class="transit-card reveal" aria-label="Public transport step-by-step directions">
+            <div class="transit-header">
+              <div>
+                <span class="transit-eyebrow" data-i18n="transit.eyebrow">By Public Transport</span>
+                <h3 class="transit-title" data-i18n="transit.title">
+                  Getting here from Bugis MRT
+                </h3>
+              </div>
+              <div class="transit-summary">
+                <div class="transit-duration">
+                  3 <span data-i18n="transit.minUnit">min</span>
+                </div>
+                <div class="transit-meta" data-i18n="transit.meta">
+                  Direct Linkway &middot; Sheltered Walk
+                </div>
+              </div>
+            </div>
+
+            <div class="transit-steps">
+              <!-- Step 1: Bugis MRT -->
+              <div class="transit-step">
+                <div class="transit-step__top">
+                  <span class="transit-icon transit-icon--mrt" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <rect x="5" y="3" width="14" height="15" rx="3" stroke="currentColor" stroke-width="1.8" />
+                      <path d="M5 12h14M9 18l-2 3M15 18l2 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                      <circle cx="9" cy="15" r="1" fill="currentColor" />
+                      <circle cx="15" cy="15" r="1" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <div class="transit-badges">
+                    <span class="mrt-pill mrt-pill--ew">EW12</span>
+                    <span class="mrt-pill mrt-pill--dt">DT14</span>
+                  </div>
+                </div>
+                <h4 class="transit-step__name" data-i18n="transit.step1Title">Bugis MRT</h4>
+                <p class="transit-step__desc" data-i18n="transit.step1Desc">
+                  Alight at Bugis Station and follow signs toward Exit D.
+                </p>
+                <div class="transit-step__foot" data-i18n="transit.step1Foot">
+                  East-West Line &middot; Downtown Line
+                </div>
+              </div>
+
+              <!-- Connector 1 -->
+              <div class="transit-connector">
+                <div class="transit-connector__line" aria-hidden="true"></div>
+                <span class="transit-connector__pill" data-i18n="transit.conn1Pill">
+                  Exit D &middot; 1 min
+                </span>
+                <span class="transit-connector__sub" data-i18n="transit.conn1Sub">
+                  To DUO Galleria
+                </span>
+              </div>
+
+              <!-- Step 2: DUO Galleria Underground Linkway -->
+              <div class="transit-step">
+                <div class="transit-step__top">
+                  <span class="transit-icon transit-icon--walk" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 18h16M7 18V9l5-4 5 4v9" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                      <path d="M10 18v-5h4v5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <div class="transit-badges">
+                    <span class="mrt-pill mrt-pill--link" data-i18n="transit.step2Badge">
+                      B3 Linkway
+                    </span>
+                  </div>
+                </div>
+                <h4 class="transit-step__name" data-i18n="transit.step2Title">DUO Galleria</h4>
+                <p class="transit-step__desc" data-i18n="transit.step2Desc">
+                  Walk straight through the air-conditioned underground linkway following hotel
+                  signs.
+                </p>
+                <div class="transit-step__foot" data-i18n="transit.step2Foot">
+                  Fully Sheltered &middot; Rain or Shine
+                </div>
+              </div>
+
+              <!-- Connector 2 -->
+              <div class="transit-connector">
+                <div class="transit-connector__line transit-connector__line--solid" aria-hidden="true"></div>
+                <span class="transit-connector__pill transit-connector__pill--gold" data-i18n="transit.conn2Pill">
+                  Walk ~2 min
+                </span>
+                <span class="transit-connector__sub" data-i18n="transit.conn2Sub">
+                  Direct Lift Access
+                </span>
+              </div>
+
+              <!-- Step 3: Andaz Singapore -->
+              <div class="transit-step">
+                <div class="transit-step__top">
+                  <span class="transit-icon transit-icon--dest" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                      />
+                      <circle cx="12" cy="9.8" r="2.2" stroke="currentColor" stroke-width="1.8" />
+                    </svg>
+                  </span>
+                  <div class="transit-badges">
+                    <span class="mrt-pill mrt-pill--dest" data-i18n="transit.step3Badge">
+                      Level 3
+                    </span>
+                  </div>
+                </div>
+                <h4 class="transit-step__name" data-i18n="transit.step3Title">Andaz Singapore</h4>
+                <p class="transit-step__desc">
+                  <strong class="address-strong">5 Fraser Street, Singapore 189354</strong><br />
+                  <span data-i18n="transit.step3Desc">
+                    Take the lifts up to Level 3 for the Reception Area &amp; The Glasshouse.
+                  </span>
+                </p>
+                <div class="transit-step__foot" data-i18n="transit.step3Foot">
+                  Reception Area &middot; The Glasshouse
+                </div>
               </div>
             </div>
           </div>
@@ -707,9 +914,11 @@
                       and take Exit D. Follow the sheltered underground walkway through DUO Galleria
                       straight into Andaz Singapore.
                     </p>
-                    <p data-i18n="faq.a4b">
-                      By Taxi or Grab: Set your destination to Andaz Singapore, 5 Fraser Street,
-                      Singapore 189354.
+                    <p>
+                      <span data-i18n="faq.a4bPrefix">
+                        By Taxi or Grab: Set your destination to Andaz Singapore,
+                      </span>
+                      <strong class="address-strong">5 Fraser Street, Singapore 189354</strong>.
                     </p>
                   </div>
                 </div>

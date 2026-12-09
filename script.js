@@ -31,7 +31,7 @@
       "nav.mobileRsvp": "RSVP by 12 March 2027",
       "hero.eyebrow": "You Are Warmly Invited",
       "hero.date": "Saturday, 12 June 2027",
-      "hero.venue": "Andaz Singapore · 5 Fraser Street, Singapore 189354",
+      "hero.venuePrefix": "Andaz Singapore",
       "hero.rsvpCta": "RSVP Now",
       "hero.scheduleCta": "View Schedule",
       "hero.deadline": "Kindly respond by 12 March 2027",
@@ -71,15 +71,19 @@
       "attire.sage": "Sage Olive",
       "attire.taupe": "Warm Taupe",
       "attire.charcoal": "Charcoal",
-      "map.engine2d": "2D Stationery (Leaflet)",
-      "map.engine3d": "3D City (MapLibre)",
+      "map.getDirections": "Get Directions",
+      "map.postalPh": "Your postal code",
+      "map.routeBtn": "Route",
+      "map.engine2d": "Satellite",
+      "map.engine3d": "3D City",
+      "map.venuePill": "Andaz Singapore · Bugis",
+      "map.openMapsPill": "Open in Maps ↗",
       "map.focusOverview": "Overview",
       "map.focusVenue": "Andaz Lobby",
       "map.focusMrt": "Bugis MRT",
       "map.focusParking": "Car Park",
       "map.legendWalk": "Sheltered MRT Linkway",
-      "map.legendDrive": "Car Park Approach (Fraser St)",
-      "map.hint": "Click any pin for arrival tips",
+      "map.legendDrive": "Car Park Approach",
       "map.pinVenue": "Andaz Singapore",
       "map.pinVenueDesc":
         "5 Fraser Street, Singapore 189354 · Main Lobby drop-off. Take the lifts to Level 3 for the Reception Area & The Glasshouse.",
@@ -101,8 +105,28 @@
       "venue.carDesc":
         "Turn onto Fraser Street from North Bridge Road near Raffles Hospital and enter the DUO basement car park via the second entrance for direct lift lobby access.",
       "venue.grabTitle": "By Taxi or Grab",
-      "venue.grabDesc": "Drop off at Andaz Singapore Main Lobby, 5 Fraser Street.",
+      "venue.grabPrefix": "Drop off at Andaz Singapore Main Lobby,",
       "venue.openMaps": "Open in Google Maps",
+      "transit.eyebrow": "By Public Transport",
+      "transit.title": "Getting here from Bugis MRT",
+      "transit.minUnit": "min",
+      "transit.meta": "Direct Linkway · Sheltered Walk",
+      "transit.step1Title": "Bugis MRT",
+      "transit.step1Desc": "Alight at Bugis Station and follow signs toward Exit D.",
+      "transit.step1Foot": "East-West Line · Downtown Line",
+      "transit.conn1Pill": "Exit D · 1 min",
+      "transit.conn1Sub": "To DUO Galleria",
+      "transit.step2Badge": "B3 Linkway",
+      "transit.step2Title": "DUO Galleria",
+      "transit.step2Desc":
+        "Walk straight through the air-conditioned underground linkway following hotel signs.",
+      "transit.step2Foot": "Fully Sheltered · Rain or Shine",
+      "transit.conn2Pill": "Walk ~2 min",
+      "transit.conn2Sub": "Direct Lift Access",
+      "transit.step3Badge": "Level 3",
+      "transit.step3Title": "Andaz Singapore",
+      "transit.step3Desc": "Take the lifts up to Level 3 for the Reception Area & The Glasshouse.",
+      "transit.step3Foot": "Reception Area · The Glasshouse",
       "gallery.eyebrow": "Snapshots",
       "gallery.title": "Moments Together",
       "gallery.subtitle": "A few favourite memories along the way to forever. Click any photograph to enlarge.",
@@ -127,8 +151,7 @@
       "faq.q4": "How do I get there by MRT or Grab?",
       "faq.a4a":
         "By MRT: Alight at Bugis MRT Station (East-West Line EW12 / Downtown Line DT14) and take Exit D. Follow the sheltered underground walkway through DUO Galleria straight into Andaz Singapore.",
-      "faq.a4b":
-        "By Taxi or Grab: Set your destination to Andaz Singapore, 5 Fraser Street, Singapore 189354.",
+      "faq.a4bPrefix": "By Taxi or Grab: Set your destination to Andaz Singapore,",
       "faq.q5": "What is the dress code?",
       "faq.a5":
         "Formal Attire — lounge suits, cocktail dresses, or evening gowns. As The Glasshouse is air-conditioned, you may wish to bring a light shawl or jacket.",
@@ -221,7 +244,7 @@
       "nav.mobileRsvp": "立即回复出席 · RSVP",
       "hero.eyebrow": "诚挚邀请您见证我们的幸福",
       "hero.date": "2027年6月12日（星期六）",
-      "hero.venue": "新加坡安达仕酒店 Andaz Singapore · 5 Fraser Street, Singapore 189354",
+      "hero.venuePrefix": "新加坡安达仕酒店 Andaz Singapore",
       "hero.rsvpCta": "立即回复出席",
       "hero.scheduleCta": "查看婚礼流程",
       "hero.deadline": "敬请于 2027年3月12日 前回复",
@@ -261,15 +284,19 @@
       "attire.sage": "鼠尾草绿",
       "attire.taupe": "暖灰褐",
       "attire.charcoal": "深炭灰",
-      "map.engine2d": "2D 典雅地图 (Leaflet)",
-      "map.engine3d": "3D 城市地图 (MapLibre)",
+      "map.getDirections": "路线导航",
+      "map.postalPh": "输入您的新加坡邮编",
+      "map.routeBtn": "导航",
+      "map.engine2d": "卫星地图",
+      "map.engine3d": "3D 城市",
+      "map.venuePill": "新加坡安达仕酒店 · 武吉士",
+      "map.openMapsPill": "在地图中打开 ↗",
       "map.focusOverview": "全景",
       "map.focusVenue": "安达仕大堂",
       "map.focusMrt": "武吉士地铁站",
       "map.focusParking": "停车场入口",
       "map.legendWalk": "有盖地铁连道",
-      "map.legendDrive": "驾车入口（Fraser St）",
-      "map.hint": "点击任意地标查看指引",
+      "map.legendDrive": "驾车入口",
       "map.pinVenue": "新加坡安达仕酒店",
       "map.pinVenueDesc":
         "5 Fraser Street, Singapore 189354 · 酒店正门落客区。乘电梯至 3楼 即可抵达迎宾区与 The Glasshouse。",
@@ -291,8 +318,27 @@
       "venue.carDesc":
         "沿桥北路（North Bridge Road）行至莱佛士医院（Raffles Hospital）转角处转入 Fraser Street，继续前行并由第二个地下入口驶入 DUO 停车场，电梯可直达酒店大堂。",
       "venue.grabTitle": "德士或 Grab",
-      "venue.grabDesc": "目的地设为 Andaz Singapore Main Lobby（5 Fraser Street）。",
+      "venue.grabPrefix": "请于新加坡安达仕酒店正门大堂下车，地址：",
       "venue.openMaps": "在 Google 地图中打开",
+      "transit.eyebrow": "公共交通指引",
+      "transit.title": "从武吉士地铁站（Bugis MRT）前往酒店",
+      "transit.minUnit": "分钟",
+      "transit.meta": "全程有盖通道 · 无需换乘",
+      "transit.step1Title": "武吉士地铁站",
+      "transit.step1Desc": "乘搭地铁于武吉士站下车，依指示牌前往 D 出口。",
+      "transit.step1Foot": "东西线（绿线） · 市区线（蓝线）",
+      "transit.conn1Pill": "D 出口 · 1 分钟",
+      "transit.conn1Sub": "前往 DUO Galleria",
+      "transit.step2Badge": "B3 地下连道",
+      "transit.step2Title": "DUO Galleria",
+      "transit.step2Desc": "沿有盖冷气地下通道直行，跟随安达仕酒店指示牌前进。",
+      "transit.step2Foot": "全程有盖 · 风雨无阻",
+      "transit.conn2Pill": "步行约 2 分钟",
+      "transit.conn2Sub": "电梯直达酒店",
+      "transit.step3Badge": "3 楼",
+      "transit.step3Title": "新加坡安达仕酒店",
+      "transit.step3Desc": "乘搭电梯至 3 楼，即可抵达迎宾区与 The Glasshouse 宴会厅。",
+      "transit.step3Foot": "3楼迎宾区 · The Glasshouse",
       "gallery.eyebrow": "光影记忆",
       "gallery.title": "甜蜜瞬间",
       "gallery.subtitle": "记录我们一路走来的点滴回忆。点击任意照片可放大欣赏。",
@@ -316,8 +362,7 @@
       "faq.q4": "乘搭地铁或 Grab 怎么去最方便？",
       "faq.a4a":
         "地铁（MRT）：乘搭东西线（EW12）或市区线（DT14）至武吉士站（Bugis MRT），从 D 出口经 DUO Galleria 室内有盖连道直达安达仕酒店，风雨无阻。",
-      "faq.a4b":
-        "德士 / Grab：请将下车点设为 Andaz Singapore，地址为 5 Fraser Street, Singapore 189354。",
+      "faq.a4bPrefix": "德士 / Grab：请将下车点设为新加坡安达仕酒店（Andaz Singapore），地址：",
       "faq.q5": "婚礼着装要求是什么？",
       "faq.a5":
         "正式礼服（Formal Attire）—— 西装套装、鸡尾酒裙或优雅晚礼服皆宜。The Glasshouse 室内冷气较足，建议准备一件轻便披肩或外套。",
@@ -630,7 +675,23 @@
   let maplibreMarkers = {};
   let maplibreReady = false;
 
+  function buildGoldVenuePinHtml() {
+    return (
+      '<div class="gold-venue-pin" aria-label="Andaz Singapore">' +
+      '<span class="gold-venue-pin__halo"></span>' +
+      '<svg class="gold-venue-pin__svg" width="44" height="56" viewBox="0 0 44 56" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M22 2C11.506 2 3 10.506 3 21c0 13.5 19 32 19 32s19-18.5 19-32C41 10.506 32.494 2 22 2Z" fill="#DFC388" stroke="#FFFFFF" stroke-width="2.6"/>' +
+      '<circle cx="22" cy="21" r="12.5" fill="#FBF8F1"/>' +
+      '<text x="22" y="25" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="11.5" font-weight="600" fill="#7D6231">S&amp;C</text>' +
+      "</svg>" +
+      "</div>"
+    );
+  }
+
   function buildPinHtml(lm) {
+    if (lm.type === "venue") {
+      return buildGoldVenuePinHtml();
+    }
     return (
       '<div class="wedding-pin wedding-pin--' +
       lm.type +
@@ -638,7 +699,6 @@
       '<span class="wedding-pin__badge">' +
       t(lm.titleKey) +
       "</span>" +
-      '<span class="wedding-pin__stem"></span>' +
       '<span class="wedding-pin__dot"></span>' +
       "</div>"
     );
@@ -654,46 +714,74 @@
     );
   }
 
+  function createLeafletMarkerIcon(lm) {
+    if (lm.type === "venue") {
+      return L.divIcon({
+        className: "wedding-leaflet-icon",
+        html: buildGoldVenuePinHtml(),
+        iconSize: [56, 66],
+        iconAnchor: [28, 62],
+        popupAnchor: [0, -56],
+      });
+    }
+    return L.divIcon({
+      className: "wedding-leaflet-icon",
+      html: buildPinHtml(lm),
+      iconSize: [148, 38],
+      iconAnchor: [74, 36],
+      popupAnchor: [0, -32],
+    });
+  }
+
   function initLeafletMap() {
     if (leafletMap || typeof L === "undefined") return;
 
     leafletMap = L.map("leaflet-map", {
-      center: [1.30015, 103.85755],
+      center: [1.30015, 103.85765],
       zoom: 17,
       zoomSnap: 1,
+      zoomControl: false,
       scrollWheelZoom: false,
     });
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
-    }).addTo(leafletMap);
+    // Crisp Esri World Imagery (Satellite) + clean road labels overlay (free, no API key)
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
+        maxZoom: 19,
+      }
+    ).addTo(leafletMap);
 
-    // Walking & Driving routes
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19,
+        opacity: 0.92,
+      }
+    ).addTo(leafletMap);
+
+    // High-visibility walking & driving routes over satellite imagery
     L.polyline(WALK_ROUTE, {
-      color: "#3a4430",
-      weight: 3,
-      opacity: 0.85,
-      dashArray: "6, 7",
+      color: "#4ade80",
+      weight: 3.5,
+      opacity: 0.95,
+      dashArray: "7, 7",
     }).addTo(leafletMap);
 
     L.polyline(DRIVE_ROUTE, {
-      color: "#a38a5e",
-      weight: 3.5,
-      opacity: 0.9,
+      color: "#e5c47b",
+      weight: 4,
+      opacity: 0.95,
     }).addTo(leafletMap);
 
     Object.keys(LANDMARKS).forEach(function (key) {
       const lm = LANDMARKS[key];
-      const icon = L.divIcon({
-        className: "wedding-leaflet-icon",
-        html: buildPinHtml(lm),
-        iconSize: [140, 42],
-        iconAnchor: [70, 40],
-        popupAnchor: [0, -36],
-      });
-      const marker = L.marker([lm.lat, lm.lng], { icon: icon }).addTo(leafletMap);
-      marker.bindPopup(buildPopupHtml(lm), { maxWidth: 250 });
+      const marker = L.marker([lm.lat, lm.lng], {
+        icon: createLeafletMarkerIcon(lm),
+        zIndexOffset: lm.type === "venue" ? 500 : 100,
+      }).addTo(leafletMap);
+      marker.bindPopup(buildPopupHtml(lm), { maxWidth: 255 });
       leafletMarkers[key] = marker;
     });
 
@@ -703,7 +791,7 @@
   function fitLeafletOverview(animate) {
     if (!leafletMap) return;
     if (leafletContainer && leafletContainer.clientWidth >= 520) {
-      leafletMap.setView([1.30022, 103.85742], 17, { animate: animate !== false });
+      leafletMap.setView([1.30052, 103.85735], 17, { animate: animate !== false });
       return;
     }
     const bounds = L.latLngBounds(
@@ -711,14 +799,19 @@
         return [LANDMARKS[k].lat, LANDMARKS[k].lng];
       })
     );
-    leafletMap.fitBounds(bounds, { padding: [64, 72], animate: animate !== false, maxZoom: 16 });
+    leafletMap.fitBounds(bounds, {
+      paddingTopLeft: [46, 138],
+      paddingBottomRight: [46, 86],
+      animate: animate !== false,
+      maxZoom: 16,
+    });
   }
 
   function initMapLibreMap() {
     if (maplibreMap) return;
     if (typeof maplibregl === "undefined") {
       maplibreContainer.innerHTML =
-        '<div class="map-fallback-msg">3D Map library is loading or unavailable. Switch back to 2D Stationery (Leaflet) above.</div>';
+        '<div class="map-fallback-msg">3D Map library is loading or unavailable. Switch back to Satellite above.</div>';
       return;
     }
 
@@ -726,32 +819,29 @@
       maplibreMap = new maplibregl.Map({
         container: "maplibre-map",
         style: "https://tiles.openfreemap.org/styles/liberty",
-        center: [103.85755, 1.30015],
-        zoom: 16.4,
+        center: [103.85768, 1.30005],
+        zoom: 16.5,
         pitch: 52,
         bearing: -22,
         antialias: true,
       });
 
-      maplibreMap.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-
       maplibreMap.on("load", function () {
         maplibreReady = true;
 
-        // Add subtle warm tint to 3D buildings if layer exists in liberty style
+        // Clean ivory architectural tone for 3D buildings (not muddy sepia)
         const layers = maplibreMap.getStyle().layers || [];
         layers.forEach(function (layer) {
           if (layer.type === "fill-extrusion") {
             try {
-              maplibreMap.setPaintProperty(layer.id, "fill-extrusion-color", "#d8cfbe");
-              maplibreMap.setPaintProperty(layer.id, "fill-extrusion-opacity", 0.88);
+              maplibreMap.setPaintProperty(layer.id, "fill-extrusion-color", "#edeae3");
+              maplibreMap.setPaintProperty(layer.id, "fill-extrusion-opacity", 0.9);
             } catch (e) {
               // ignore if style expression differs
             }
           }
         });
 
-        // Add walking & driving route lines
         maplibreMap.addSource("wedding-routes", {
           type: "geojson",
           data: {
@@ -787,7 +877,7 @@
           source: "wedding-routes",
           filter: ["==", ["get", "kind"], "walk"],
           paint: {
-            "line-color": "#3a4430",
+            "line-color": "#009645",
             "line-width": 3.5,
             "line-dasharray": [2, 2],
           },
@@ -799,19 +889,19 @@
           source: "wedding-routes",
           filter: ["==", ["get", "kind"], "drive"],
           paint: {
-            "line-color": "#a38a5e",
+            "line-color": "#c9a15a",
             "line-width": 4,
           },
         });
 
-        // Custom HTML markers
         Object.keys(LANDMARKS).forEach(function (key) {
           const lm = LANDMARKS[key];
           const el = document.createElement("div");
           el.innerHTML = buildPinHtml(lm);
-          const popup = new maplibregl.Popup({ offset: 34, maxWidth: "250px" }).setHTML(
-            buildPopupHtml(lm)
-          );
+          const popup = new maplibregl.Popup({
+            offset: lm.type === "venue" ? 56 : 32,
+            maxWidth: "255px",
+          }).setHTML(buildPopupHtml(lm));
           const marker = new maplibregl.Marker({ element: el.firstElementChild, anchor: "bottom" })
             .setLngLat([lm.lng, lm.lat])
             .setPopup(popup)
@@ -825,7 +915,7 @@
       });
     } catch (err) {
       maplibreContainer.innerHTML =
-        '<div class="map-fallback-msg">WebGL 3D view is not supported in this browser. Switch to 2D Stationery (Leaflet) above.</div>';
+        '<div class="map-fallback-msg">WebGL 3D view is not supported in this browser. Switch to Satellite above.</div>';
     }
   }
 
@@ -835,15 +925,7 @@
         const lm = LANDMARKS[key];
         const marker = leafletMarkers[key];
         if (!marker) return;
-        marker.setIcon(
-          L.divIcon({
-            className: "wedding-leaflet-icon",
-            html: buildPinHtml(lm),
-            iconSize: [140, 42],
-            iconAnchor: [70, 40],
-            popupAnchor: [0, -36],
-          })
-        );
+        marker.setIcon(createLeafletMarkerIcon(lm));
         marker.setPopupContent(buildPopupHtml(lm));
       });
     }
@@ -858,6 +940,37 @@
         if (marker.getPopup()) marker.getPopup().setHTML(buildPopupHtml(lm));
       });
     }
+  }
+
+  // Floating Get Directions by Postal Code Form
+  const mapDirectionsForm = document.getElementById("map-directions-form");
+  const mapPostalInput = document.getElementById("map-postal-input");
+  if (mapDirectionsForm && mapPostalInput) {
+    mapDirectionsForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const raw = mapPostalInput.value.trim();
+      const dest = encodeURIComponent("Andaz Singapore, 5 Fraser Street, Singapore 189354");
+      let url = "https://www.google.com/maps/dir/?api=1&destination=" + dest;
+      if (raw) {
+        const originText = /^\d{6}$/.test(raw) ? "Singapore " + raw : raw;
+        url += "&origin=" + encodeURIComponent(originText);
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  // Unified Floating + / - Zoom Buttons for Both Map Engines
+  const mapZoomInBtn = document.getElementById("map-zoom-in");
+  const mapZoomOutBtn = document.getElementById("map-zoom-out");
+  if (mapZoomInBtn && mapZoomOutBtn) {
+    mapZoomInBtn.addEventListener("click", function () {
+      if (activeMapEngine === "leaflet" && leafletMap) leafletMap.zoomIn();
+      else if (activeMapEngine === "maplibre" && maplibreMap) maplibreMap.zoomIn();
+    });
+    mapZoomOutBtn.addEventListener("click", function () {
+      if (activeMapEngine === "leaflet" && leafletMap) leafletMap.zoomOut();
+      else if (activeMapEngine === "maplibre" && maplibreMap) maplibreMap.zoomOut();
+    });
   }
 
   function focusLandmark(target) {
