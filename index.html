@@ -14,7 +14,7 @@
       content="Saturday, 12 June 2027 · Andaz Singapore. Kindly RSVP by 12 March 2027."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="assets/images/couple-hero.jpg" />
+    <meta property="og:image" content="assets/images/hero-veil-kiss.jpg" />
 
     <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & Noto Serif SC -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -117,64 +117,65 @@
     <main id="main-content">
       <!-- Hero Section -->
       <section class="hero" id="welcome">
-        <div class="container hero-grid">
+        <div class="hero-grid">
           <div class="hero-content">
-            <span class="eyebrow" data-i18n="hero.eyebrow">You Are Warmly Invited</span>
-            <h1 class="hero-names">
-              Seah Yi <span class="hero-amp">&amp;</span> Charlene
-            </h1>
+            <div class="hero-content__inner">
+              <span class="eyebrow" data-i18n="hero.eyebrow">You Are Warmly Invited</span>
+              <h1 class="hero-names">
+                Seah Yi <span class="hero-amp">&amp;</span> Charlene
+              </h1>
 
-            <div class="hero-details">
-              <div class="hero-date" data-i18n="hero.date">Saturday, 12 June 2027</div>
-              <div class="hero-venue">
-                <span data-i18n="hero.venuePrefix">Andaz Singapore</span> &middot;
-                <strong class="address-strong">5 Fraser Street, Singapore 189354</strong>
+              <div class="hero-details">
+                <div class="hero-date" data-i18n="hero.date">Saturday, 12 June 2027</div>
+                <div class="hero-venue">
+                  <span data-i18n="hero.venuePrefix">Andaz Singapore</span> &middot;
+                  <strong class="address-strong">5 Fraser Street, Singapore 189354</strong>
+                </div>
               </div>
-            </div>
 
-            <div class="countdown" id="countdown" aria-label="Countdown to the wedding">
-              <div class="countdown-unit">
-                <span class="countdown-value" id="cd-days">--</span>
-                <span class="countdown-label" data-i18n="countdown.days">Days</span>
+              <div class="countdown" id="countdown" aria-label="Countdown to the wedding">
+                <div class="countdown-unit">
+                  <span class="countdown-value" id="cd-days">--</span>
+                  <span class="countdown-label" data-i18n="countdown.days">Days</span>
+                </div>
+                <div class="countdown-unit">
+                  <span class="countdown-value" id="cd-hours">--</span>
+                  <span class="countdown-label" data-i18n="countdown.hours">Hours</span>
+                </div>
+                <div class="countdown-unit">
+                  <span class="countdown-value" id="cd-mins">--</span>
+                  <span class="countdown-label" data-i18n="countdown.mins">Mins</span>
+                </div>
+                <div class="countdown-unit">
+                  <span class="countdown-value" id="cd-secs">--</span>
+                  <span class="countdown-label" data-i18n="countdown.secs">Secs</span>
+                </div>
               </div>
-              <div class="countdown-unit">
-                <span class="countdown-value" id="cd-hours">--</span>
-                <span class="countdown-label" data-i18n="countdown.hours">Hours</span>
-              </div>
-              <div class="countdown-unit">
-                <span class="countdown-value" id="cd-mins">--</span>
-                <span class="countdown-label" data-i18n="countdown.mins">Mins</span>
-              </div>
-              <div class="countdown-unit">
-                <span class="countdown-value" id="cd-secs">--</span>
-                <span class="countdown-label" data-i18n="countdown.secs">Secs</span>
-              </div>
-            </div>
 
-            <div class="hero-actions">
-              <a href="#rsvp" class="btn btn--primary" id="hero-rsvp-cta" data-i18n="hero.rsvpCta">
-                RSVP Now
-              </a>
-              <a href="#schedule" class="btn btn--outline" data-i18n="hero.scheduleCta">
-                View Schedule
-              </a>
+              <div class="hero-actions">
+                <a href="#rsvp" class="btn btn--primary" id="hero-rsvp-cta" data-i18n="hero.rsvpCta">
+                  RSVP Now
+                </a>
+                <a href="#schedule" class="btn btn--outline" data-i18n="hero.scheduleCta">
+                  View Schedule
+                </a>
+              </div>
+              <p class="hero-deadline" data-i18n="hero.deadline">Kindly respond by 12 March 2027</p>
             </div>
-            <p class="hero-deadline" data-i18n="hero.deadline">Kindly respond by 12 March 2027</p>
           </div>
 
           <div class="hero-media">
-            <figure class="editorial-frame">
-              <div class="editorial-frame__photo">
-                <img
-                  src="assets/images/couple-hero.jpg"
-                  alt="Seah Yi and Charlene smiling together beneath a flowing veil against snow-capped mountains"
-                  width="682"
-                  height="1024"
-                  fetchpriority="high"
-                />
-              </div>
-              <figcaption class="editorial-frame__caption">
+            <figure class="hero-showcase">
+              <img
+                src="assets/images/hero-veil-kiss.jpg"
+                alt="Seah Yi and Charlene sharing a kiss beneath a billowing veil against snow-capped mountains"
+                width="1024"
+                height="682"
+                fetchpriority="high"
+              />
+              <figcaption class="hero-showcase__badge">
                 <span>12 &middot; 06 &middot; 2027</span>
+                <span class="hero-showcase__sep" aria-hidden="true">&bull;</span>
                 <span data-i18n="hero.captionVenue">Andaz Singapore</span>
               </figcaption>
             </figure>
@@ -222,7 +223,7 @@
             <article class="portrait-card reveal">
               <div class="portrait-card__image">
                 <img
-                  src="assets/images/groom-seahyi.jpg"
+                  src="assets/images/groom-mountain.jpg"
                   alt="Editorial pre-wedding portrait of Seah Yi in a black suit on horseback in the mountains"
                   class="portrait-card__img--groom"
                   width="682"
@@ -236,7 +237,7 @@
             <article class="portrait-card reveal">
               <div class="portrait-card__image">
                 <img
-                  src="assets/images/bride-charlene.jpg"
+                  src="assets/images/bride-mountain.jpg"
                   alt="Editorial pre-wedding portrait of Charlene in her white wedding gown with flowing veil against a blue mountain sky"
                   class="portrait-card__img--bride"
                   width="682"
@@ -725,135 +726,217 @@
       </section>
 
       <!-- Moments / Photo Gallery Section -->
-      <section class="section" id="gallery">
-        <div class="container">
+      <section class="section section--gallery" id="gallery">
+        <div class="container container--wide">
           <div class="section-header reveal">
-            <span class="eyebrow" data-i18n="gallery.eyebrow">Snapshots</span>
+            <span class="eyebrow" data-i18n="gallery.eyebrow">Pre-Wedding &amp; Proposal</span>
             <h2 class="section-title" data-i18n="gallery.title">Moments Together</h2>
             <p class="section-subtitle" data-i18n="gallery.subtitle">
-              A few favourite memories along the way to forever. Click any photograph to enlarge.
+              From sunrise proposal to alpine meadows. Click any photograph to view full screen.
             </p>
           </div>
 
-          <div class="gallery-grid">
+          <div class="gallery-bento">
+            <!-- Row 1: Mountain Bridal Cinema (7 + 5) -->
             <button
               type="button"
-              class="gallery-item gallery-item--wide gallery-item--kiss reveal js-lightbox-trigger"
+              class="gallery-tile gallery-tile--span7 gallery-tile--tall gallery-tile--meadow reveal js-lightbox-trigger"
               data-index="0"
-              aria-label="Open photo: Beneath the billowing veil"
-            >
-              <div class="gallery-item__media">
-                <img
-                  src="assets/images/moment-kiss.jpg"
-                  alt="Seah Yi and Charlene sharing a kiss beneath a billowing veil with snow-capped mountains behind"
-                  width="1024"
-                  height="682"
-                />
-              </div>
-              <div class="gallery-item__caption">
-                <span data-i18n="gallery.cap0">Beneath the billowing veil</span>
-                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              class="gallery-item gallery-item--wide gallery-item--meadow reveal js-lightbox-trigger"
-              data-index="1"
               aria-label="Open photo: Across the golden meadow"
             >
-              <div class="gallery-item__media">
-                <img
-                  src="assets/images/moment-meadow.jpg"
-                  alt="Seah Yi walking across the golden alpine meadow toward Charlene on horseback beneath the mountain range"
-                  width="1024"
-                  height="682"
-                />
-              </div>
-              <div class="gallery-item__caption">
-                <span data-i18n="gallery.cap1">Across the golden meadow</span>
-                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
-              </div>
+              <img
+                src="assets/images/gal-meadow-walk.jpg"
+                alt="Seah Yi walking across the golden alpine meadow toward Charlene on horseback beneath snow-capped mountains"
+                width="1024"
+                height="682"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap0">Across the golden meadow</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
             </button>
 
             <button
               type="button"
-              class="gallery-item gallery-item--wide gallery-item--breeze reveal js-lightbox-trigger"
-              data-index="2"
-              aria-label="Open photo: Carried by the mountain wind"
+              class="gallery-tile gallery-tile--span5 gallery-tile--tall gallery-tile--veil-smile reveal js-lightbox-trigger"
+              data-index="1"
+              aria-label="Open photo: Beneath the mountain veil"
             >
-              <div class="gallery-item__media">
-                <img
-                  src="assets/images/moment-breeze.jpg"
-                  alt="Charlene in her sweeping white wedding gown and veil on horseback beside Seah Yi in the mountains"
-                  width="1024"
-                  height="682"
-                />
-              </div>
-              <div class="gallery-item__caption">
-                <span data-i18n="gallery.cap2">Carried by the mountain wind</span>
-                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
-              </div>
+              <img
+                src="assets/images/gal-veil-smile.jpg"
+                alt="Seah Yi and Charlene smiling warmly beneath a floating bridal veil in the mountains"
+                width="682"
+                height="1024"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap1">Beneath the mountain veil</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
+            </button>
+
+            <!-- Row 2: The Sunrise Proposal Story (4 + 4 + 4) -->
+            <button
+              type="button"
+              class="gallery-tile gallery-tile--span4 gallery-tile--med gallery-tile--proposal reveal js-lightbox-trigger"
+              data-index="2"
+              aria-label="Open photo: The proposal at sunrise"
+            >
+              <img
+                src="assets/images/gal-proposal.jpg"
+                alt="Seah Yi proposing on one knee to Charlene at sunrise in the mountains"
+                width="682"
+                height="1024"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap2">The proposal at sunrise</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
             </button>
 
             <button
               type="button"
-              class="gallery-item gallery-item--portrait gallery-item--joy reveal js-lightbox-trigger"
+              class="gallery-tile gallery-tile--span4 gallery-tile--med gallery-tile--ring reveal js-lightbox-trigger"
               data-index="3"
+              aria-label="Open photo: Forever begins"
+            >
+              <img
+                src="assets/images/gal-ring.jpg"
+                alt="Close-up of Seah Yi slipping the engagement ring onto Charlene's finger in warm sunlight"
+                width="682"
+                height="1024"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap3">Forever begins</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="gallery-tile gallery-tile--span4 gallery-tile--med gallery-tile--hug reveal js-lightbox-trigger"
+              data-index="4"
+              aria-label="Open photo: She said yes"
+            >
+              <img
+                src="assets/images/gal-lift-hug.jpg"
+                alt="Seah Yi lifting Charlene in a joyful embrace in the sunlit mountain field"
+                width="682"
+                height="1024"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap4">She said yes</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
+            </button>
+
+            <!-- Row 3: Highland Couture Portraits (4 + 4 + 4) -->
+            <button
+              type="button"
+              class="gallery-tile gallery-tile--span4 gallery-tile--portrait-row gallery-tile--joy reveal js-lightbox-trigger"
+              data-index="5"
               aria-label="Open photo: Joy beneath the peaks"
             >
-              <div class="gallery-item__media">
-                <img
-                  src="assets/images/moment-joy.jpg"
-                  alt="Seah Yi lifting Charlene's flowing veil in the sunlit mountain field as they laugh together"
-                  width="682"
-                  height="1024"
-                />
-              </div>
-              <div class="gallery-item__caption">
-                <span data-i18n="gallery.cap3">Joy beneath the peaks</span>
-                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
-              </div>
+              <img
+                src="assets/images/gal-veil-joy.jpg"
+                alt="Seah Yi lifting Charlene's flowing veil in the sunlit mountain field as they laugh together"
+                width="682"
+                height="1024"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap5">Joy beneath the peaks</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
             </button>
 
             <button
               type="button"
-              class="gallery-item gallery-item--portrait gallery-item--editorial reveal js-lightbox-trigger"
-              data-index="4"
+              class="gallery-tile gallery-tile--span4 gallery-tile--portrait-row gallery-tile--editorial reveal js-lightbox-trigger"
+              data-index="6"
               aria-label="Open photo: Highland editorial"
             >
-              <div class="gallery-item__media">
-                <img
-                  src="assets/images/moment-editorial.jpg"
-                  alt="High-fashion pre-wedding portrait of Seah Yi and Charlene in sunglasses against the blue mountain sky"
-                  width="682"
-                  height="1024"
-                />
-              </div>
-              <div class="gallery-item__caption">
-                <span data-i18n="gallery.cap4">Highland editorial</span>
-                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
-              </div>
+              <img
+                src="assets/images/gal-editorial.jpg"
+                alt="High-fashion pre-wedding portrait of Seah Yi and Charlene in sunglasses against the blue mountain sky"
+                width="682"
+                height="1024"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap6">Highland editorial</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
             </button>
 
             <button
               type="button"
-              class="gallery-item gallery-item--portrait gallery-item--candid reveal js-lightbox-trigger"
-              data-index="5"
+              class="gallery-tile gallery-tile--span4 gallery-tile--portrait-row gallery-tile--candid reveal js-lightbox-trigger"
+              data-index="7"
               aria-label="Open photo: Sunlit laughter"
             >
-              <div class="gallery-item__media">
-                <img
-                  src="assets/images/moment-candid.jpg"
-                  alt="Candid sunlit portrait of Seah Yi and Charlene laughing in sunglasses in the golden meadow"
-                  width="682"
-                  height="1024"
-                />
-              </div>
-              <div class="gallery-item__caption">
-                <span data-i18n="gallery.cap5">Sunlit laughter</span>
-                <span class="gallery-item__zoom" data-i18n="gallery.view">View</span>
-              </div>
+              <img
+                src="assets/images/gal-candid.jpg"
+                alt="Candid sunlit portrait of Seah Yi and Charlene laughing in sunglasses in the golden meadow"
+                width="682"
+                height="1024"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap7">Sunlit laughter</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
+            </button>
+
+            <!-- Row 4: Wide Landscapes — Denim Meadow, Golden Hour & Mountain Wind (4 + 4 + 4) -->
+            <button
+              type="button"
+              class="gallery-tile gallery-tile--span4 gallery-tile--landscape-row gallery-tile--denim reveal js-lightbox-trigger"
+              data-index="8"
+              aria-label="Open photo: Quiet meadow afternoon"
+            >
+              <img
+                src="assets/images/gal-denim.jpg"
+                alt="Seah Yi and Charlene laughing together in matching denim jackets on a sunlit green meadow"
+                width="1024"
+                height="682"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap8">Quiet meadow afternoon</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="gallery-tile gallery-tile--span4 gallery-tile--landscape-row gallery-tile--golden-kiss reveal js-lightbox-trigger"
+              data-index="9"
+              aria-label="Open photo: Golden hour"
+            >
+              <img
+                src="assets/images/gal-golden-kiss.jpg"
+                alt="Seah Yi and Charlene sharing a sunlit kiss in golden hour flare in the mountains"
+                width="1024"
+                height="682"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap9">Golden hour</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="gallery-tile gallery-tile--span4 gallery-tile--landscape-row gallery-tile--breeze reveal js-lightbox-trigger"
+              data-index="10"
+              aria-label="Open photo: Carried by the mountain wind"
+            >
+              <img
+                src="assets/images/gal-breeze.jpg"
+                alt="Charlene in her sweeping white wedding gown and veil on horseback beside Seah Yi in the mountains"
+                width="1024"
+                height="682"
+              />
+              <span class="gallery-tile__overlay">
+                <span class="gallery-tile__title" data-i18n="gallery.cap10">Carried by the mountain wind</span>
+                <span class="gallery-tile__zoom" data-i18n="gallery.view">View</span>
+              </span>
             </button>
           </div>
         </div>
