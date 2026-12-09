@@ -100,7 +100,7 @@
       "map.stopSingular": "1 stop",
       "map.stopPlural": "{n} stops",
       "map.transitFallbackNotice":
-        "Live Google MRT & Bus steps load right here once a Google Maps API key is added. Tap below for live transit directions now.",
+        "Live Google MRT & Bus steps load directly here once a Google Maps API key is added.",
       "map.transitApprox": "Est. Public Transport",
       "map.transitStartStep": "Depart from {origin}",
       "map.transitStartMeta": "Take nearest MRT or Bus toward Bugis MRT (EW12 / DT14)",
@@ -337,7 +337,7 @@
       "map.stopSingular": "1 站",
       "map.stopPlural": "{n} 站",
       "map.transitFallbackNotice":
-        "配置 Google Maps API Key 后，此处将直接显示实时地铁与巴士换乘步骤。您也可点击下方立即查看 Google 地图公交导航。",
+        "配置 Google Maps API Key 后，此处将直接显示实时地铁与巴士换乘步骤。",
       "map.transitApprox": "预估公共交通",
       "map.transitStartStep": "从 {origin} 出发",
       "map.transitStartMeta": "搭乘附近地铁或巴士前往武吉士地铁站（EW12 / DT14）",
