@@ -1678,7 +1678,11 @@
     if (autoRefreshTimer) clearInterval(autoRefreshTimer);
     if (IS_SUPABASE_LIVE) {
       autoRefreshTimer = setInterval(function () {
-        if (!document.hidden && !adminApp.hidden && !dragPayload) {
+        const modalOpen =
+          !addPartyModal.hidden ||
+          !supabaseModal.hidden ||
+          (sheetsModal && !sheetsModal.hidden);
+        if (!document.hidden && !adminApp.hidden && !dragPayload && !modalOpen) {
           loadAllData();
         }
       }, 30000);
@@ -1787,8 +1791,42 @@
     dragPayload = null;
   });
 
+  // Prevent parent draggable="true" cards/rows from hijacking clicks on buttons
+  function suppressDragForButton(event) {
+    const btn = event.target.closest("button, select, input, a");
+    if (!btn) return;
+    const draggables = [];
+    let el = btn.parentElement;
+    while (el && el !== partyListEl) {
+      if (el.getAttribute("draggable") === "true") {
+        el.setAttribute("draggable", "false");
+        draggables.push(el);
+      }
+      el = el.parentElement;
+    }
+    if (!draggables.length) return;
+    const restore = function () {
+      draggables.forEach(function (node) {
+        node.setAttribute("draggable", "true");
+      });
+      window.removeEventListener("pointerup", restore);
+      window.removeEventListener("mouseup", restore);
+      window.removeEventListener("pointercancel", restore);
+    };
+    window.addEventListener("pointerup", restore, { once: true });
+    window.addEventListener("mouseup", restore, { once: true });
+    window.addEventListener("pointercancel", restore, { once: true });
+  }
+
+  partyListEl.addEventListener("pointerdown", suppressDragForButton);
+  partyListEl.addEventListener("mousedown", suppressDragForButton);
+
   // Party Sidebar Drag Start + 1-Click Seat Buttons
   partyListEl.addEventListener("dragstart", function (event) {
+    if (event.target.closest("button, select, input, a")) {
+      event.preventDefault();
+      return;
+    }
     const guestEl = event.target.closest("[data-drag-kind='guest']");
     const groupEl = event.target.closest("[data-drag-kind='group']");
     if (guestEl) {
@@ -1819,6 +1857,12 @@
   });
 
   partyListEl.addEventListener("click", function (event) {
+    const editBtn = event.target.closest(".js-edit-party");
+    if (editBtn) {
+      event.stopPropagation();
+      openEditPartyModal(editBtn.getAttribute("data-group-id"));
+      return;
+    }
     const seatPartyBtn = event.target.closest(".js-seat-party");
     if (seatPartyBtn) {
       assignWholePartyToTable(seatPartyBtn.getAttribute("data-group-id"), selectedTableId);

@@ -671,8 +671,27 @@ a {
 .party-card__head-right {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.js-edit-party {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-medium);
+  background: #ffffff;
+  color: var(--accent-olive);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.js-edit-party:hover {
+  background: var(--bg-sand);
+  border-color: var(--accent-olive);
 }
 
 .party-card__name {
