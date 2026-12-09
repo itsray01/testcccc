@@ -74,7 +74,7 @@
       "map.getDirections": "Get Directions",
       "map.postalPh": "Your postal code",
       "map.routeBtn": "Route",
-      "map.engine2d": "3D Satellite",
+      "map.engine2d": "Satellite",
       "map.engine3d": "3D City",
       "map.venuePill": "Andaz Singapore · Bugis",
       "map.openMapsPill": "Open in Maps ↗",
@@ -287,7 +287,7 @@
       "map.getDirections": "路线导航",
       "map.postalPh": "输入您的新加坡邮编",
       "map.routeBtn": "导航",
-      "map.engine2d": "3D 卫星",
+      "map.engine2d": "卫星",
       "map.engine3d": "3D 城市",
       "map.venuePill": "新加坡安达仕酒店 · 武吉士",
       "map.openMapsPill": "在地图中打开 ↗",
@@ -667,12 +667,13 @@
 
   const maplibreContainer = document.getElementById("maplibre-map");
 
-  let activeMapMode = "satellite"; // "satellite" (tilted 3D satellite hybrid) | "city" (tilted 3D ivory city)
+  let activeMapMode = "satellite"; // "satellite" (clean angled aerial + road labels) | "city" (clean 3D ivory city)
   let maplibreMap = null;
-  let maplibreMarkers = {};
+  let venueMarker = null;
   let maplibreReady = false;
   let vectorBaseLayerIds = [];
-  let symbolLayerDefaults = [];
+  let roadLabelLayers = [];
+  let noisySymbolLayerIds = [];
   let extrusionLayerIds = [];
 
   function buildVenuePinHtml() {
@@ -698,45 +699,28 @@
     );
   }
 
-  function buildPinHtml(lm) {
-    if (lm.type === "venue") {
-      return buildVenuePinHtml();
-    }
-    const shortCode = lm.type === "mrt" ? "M" : lm.type === "parking" ? "P" : "H";
-    return (
-      '<div class="landmark-dot landmark-dot--' +
-      lm.type +
-      '" title="' +
-      escapeHtml(t(lm.titleKey)) +
-      '" aria-label="' +
-      escapeHtml(t(lm.titleKey)) +
-      '">' +
-      shortCode +
-      "</div>"
-    );
-  }
-
-  function buildPopupHtml(lm) {
+  function buildVenuePopupHtml() {
     return (
       '<div class="map-popup-title">' +
-      t(lm.titleKey) +
+      t("map.pinVenue") +
       '</div><p class="map-popup-desc">' +
-      t(lm.descKey) +
+      t("map.pinVenueDesc") +
       "</p>"
     );
   }
 
-  function getOverviewCamera() {
+  function getOverviewCamera(mode) {
+    const isCity = (mode || activeMapMode) === "city";
     const isNarrow = maplibreContainer && maplibreContainer.clientWidth < 520;
     return {
-      center: isNarrow ? [103.85765, 1.30025] : [103.85755, 1.30025],
-      zoom: isNarrow ? 16.2 : 16.8,
-      pitch: 56,
-      bearing: -24,
+      center: [LANDMARKS.venue.lng, LANDMARKS.venue.lat],
+      zoom: isNarrow ? 16.4 : isCity ? 16.8 : 17.2,
+      pitch: isCity ? 52 : 36,
+      bearing: -16,
     };
   }
 
-  function applyMapMode(mode) {
+  function applyMapMode(mode, animateCamera) {
     activeMapMode = mode === "city" ? "city" : "satellite";
 
     document.querySelectorAll(".js-map-mode").forEach(function (btn) {
@@ -747,12 +731,12 @@
 
     const isSat = activeMapMode === "satellite";
 
-    // Show/hide Esri Satellite raster layer
+    // Show pure crisp satellite imagery in Satellite mode; hide in 3D City mode
     if (maplibreMap.getLayer("satellite-basemap")) {
       maplibreMap.setLayoutProperty("satellite-basemap", "visibility", isSat ? "visible" : "none");
     }
 
-    // Hide flat vector land/road/water layers in Satellite mode so tilted aerial imagery shines cleanly
+    // Hide vector base fills/lines in Satellite mode
     vectorBaseLayerIds.forEach(function (id) {
       try {
         maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
@@ -761,23 +745,36 @@
       }
     });
 
-    // Style 3D building extrusions: subtle translucent 3D depth over satellite, solid ivory in 3D City
+    // COMPLETELY hide 3D polygon extrusions over satellite (no glitchy blobs + 60fps smooth!)
+    // Show clean ivory 3D buildings in 3D City mode only
     extrusionLayerIds.forEach(function (id) {
       try {
-        maplibreMap.setPaintProperty(id, "fill-extrusion-color", isSat ? "#f4efe4" : "#edeae3");
-        maplibreMap.setPaintProperty(id, "fill-extrusion-opacity", isSat ? 0.24 : 0.9);
+        maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
+        if (!isSat) {
+          maplibreMap.setPaintProperty(id, "fill-extrusion-color", "#edeae3");
+          maplibreMap.setPaintProperty(id, "fill-extrusion-opacity", 0.92);
+        }
       } catch (e) {
         // ignore
       }
     });
 
-    // Crisp white road & place labels with dark halo over Satellite; restore original dark labels in 3D City
-    symbolLayerDefaults.forEach(function (item) {
+    // Hide noisy shop/clinic/bus-stop POIs over Satellite so only crisp street names show
+    noisySymbolLayerIds.forEach(function (id) {
+      try {
+        maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
+      } catch (e) {
+        // ignore
+      }
+    });
+
+    // Crisp white street labels with dark halo over Satellite; original dark labels in 3D City
+    roadLabelLayers.forEach(function (item) {
       try {
         if (isSat) {
           maplibreMap.setPaintProperty(item.id, "text-color", "#ffffff");
-          maplibreMap.setPaintProperty(item.id, "text-halo-color", "rgba(16, 20, 14, 0.88)");
-          maplibreMap.setPaintProperty(item.id, "text-halo-width", 1.6);
+          maplibreMap.setPaintProperty(item.id, "text-halo-color", "rgba(12, 16, 10, 0.9)");
+          maplibreMap.setPaintProperty(item.id, "text-halo-width", 1.8);
         } else {
           if (item.textColor !== undefined) {
             maplibreMap.setPaintProperty(item.id, "text-color", item.textColor);
@@ -794,12 +791,13 @@
       }
     });
 
-    // Route line contrast tailored to each backdrop
-    if (maplibreMap.getLayer("route-walk")) {
-      maplibreMap.setPaintProperty("route-walk", "line-color", isSat ? "#4ade80" : "#009645");
-    }
-    if (maplibreMap.getLayer("route-drive")) {
-      maplibreMap.setPaintProperty("route-drive", "line-color", isSat ? "#e5c47b" : "#c9a15a");
+    if (animateCamera) {
+      const cam = getOverviewCamera(activeMapMode);
+      maplibreMap.easeTo({
+        pitch: cam.pitch,
+        zoom: cam.zoom,
+        duration: 500,
+      });
     }
   }
 
@@ -807,12 +805,12 @@
     if (maplibreMap || !maplibreContainer) return;
     if (typeof maplibregl === "undefined") {
       maplibreContainer.innerHTML =
-        '<div class="map-fallback-msg">3D Map library is loading or unavailable. Click "Open in Maps" below for directions.</div>';
+        '<div class="map-fallback-msg">Map is loading or unavailable. Click "Open in Maps" below for directions.</div>';
       return;
     }
 
     try {
-      const cam = getOverviewCamera();
+      const cam = getOverviewCamera("satellite");
       maplibreMap = new maplibregl.Map({
         container: "maplibre-map",
         style: "https://tiles.openfreemap.org/styles/liberty",
@@ -820,10 +818,10 @@
         zoom: cam.zoom,
         pitch: cam.pitch,
         bearing: cam.bearing,
-        minPitch: 25,
-        maxPitch: 68,
+        minPitch: 0,
+        maxPitch: 60,
         attributionControl: false,
-        antialias: true,
+        antialias: false, // faster GPU compositing, zero drag lag
       });
 
       maplibreMap.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
@@ -832,21 +830,36 @@
         maplibreReady = true;
 
         const styleLayers = maplibreMap.getStyle().layers || [];
-        let firstOverlayId = null;
+        let firstLabelId = null;
 
         styleLayers.forEach(function (layer) {
+          const idLower = layer.id.toLowerCase();
           if (layer.type === "fill-extrusion") {
             extrusionLayerIds.push(layer.id);
-            if (!firstOverlayId) firstOverlayId = layer.id;
           } else if (layer.type === "symbol") {
-            if (!firstOverlayId) firstOverlayId = layer.id;
-            const paint = layer.paint || {};
-            symbolLayerDefaults.push({
-              id: layer.id,
-              textColor: paint["text-color"],
-              haloColor: paint["text-halo-color"],
-              haloWidth: paint["text-halo-width"],
-            });
+            const isCleanLabel =
+              idLower.indexOf("road") !== -1 ||
+              idLower.indexOf("street") !== -1 ||
+              idLower.indexOf("highway") !== -1 ||
+              idLower.indexOf("motorway") !== -1 ||
+              idLower.indexOf("label_city") !== -1 ||
+              idLower.indexOf("label_town") !== -1 ||
+              idLower.indexOf("label_village") !== -1 ||
+              idLower.indexOf("place") !== -1 ||
+              idLower.indexOf("water") !== -1;
+
+            if (isCleanLabel && idLower.indexOf("poi") === -1 && idLower.indexOf("transit") === -1) {
+              if (!firstLabelId) firstLabelId = layer.id;
+              const paint = layer.paint || {};
+              roadLabelLayers.push({
+                id: layer.id,
+                textColor: paint["text-color"],
+                haloColor: paint["text-halo-color"],
+                haloWidth: paint["text-halo-width"],
+              });
+            } else {
+              noisySymbolLayerIds.push(layer.id);
+            }
           } else if (
             layer.type === "background" ||
             layer.type === "fill" ||
@@ -857,7 +870,7 @@
           }
         });
 
-        // Add Esri World Imagery satellite raster tiles draped in 3D beneath buildings & street labels
+        // Crisp Esri World Imagery satellite raster layer right below clean road names
         maplibreMap.addSource("esri-satellite", {
           type: "raster",
           tiles: [
@@ -874,93 +887,28 @@
             type: "raster",
             source: "esri-satellite",
             paint: {
-              "raster-contrast": 0.06,
-              "raster-saturation": -0.06,
+              "raster-contrast": 0.05,
+              "raster-saturation": -0.05,
             },
           },
-          firstOverlayId || undefined
+          firstLabelId || undefined
         );
 
-        // Add sheltered MRT walking link & Fraser St car park route lines
-        maplibreMap.addSource("wedding-routes", {
-          type: "geojson",
-          data: {
-            type: "FeatureCollection",
-            features: [
-              {
-                type: "Feature",
-                properties: { kind: "walk" },
-                geometry: {
-                  type: "LineString",
-                  coordinates: WALK_ROUTE.map(function (p) {
-                    return [p[1], p[0]];
-                  }),
-                },
-              },
-              {
-                type: "Feature",
-                properties: { kind: "drive" },
-                geometry: {
-                  type: "LineString",
-                  coordinates: DRIVE_ROUTE.map(function (p) {
-                    return [p[1], p[0]];
-                  }),
-                },
-              },
-            ],
-          },
-        });
-
-        maplibreMap.addLayer(
-          {
-            id: "route-walk",
-            type: "line",
-            source: "wedding-routes",
-            filter: ["==", ["get", "kind"], "walk"],
-            paint: {
-              "line-color": "#4ade80",
-              "line-width": 3.5,
-              "line-dasharray": [2, 2],
-            },
-          },
-          firstOverlayId || undefined
+        // Single iconic cream-gold S&C teardrop pin centered cleanly on Andaz Singapore
+        const pinWrap = document.createElement("div");
+        pinWrap.innerHTML = buildVenuePinHtml();
+        const popup = new maplibregl.Popup({ offset: 64, maxWidth: "255px" }).setHTML(
+          buildVenuePopupHtml()
         );
+        venueMarker = new maplibregl.Marker({
+          element: pinWrap.firstElementChild,
+          anchor: "bottom",
+        })
+          .setLngLat([LANDMARKS.venue.lng, LANDMARKS.venue.lat])
+          .setPopup(popup)
+          .addTo(maplibreMap);
 
-        maplibreMap.addLayer(
-          {
-            id: "route-drive",
-            type: "line",
-            source: "wedding-routes",
-            filter: ["==", ["get", "kind"], "drive"],
-            paint: {
-              "line-color": "#e5c47b",
-              "line-width": 4,
-            },
-          },
-          firstOverlayId || undefined
-        );
-
-        // Add custom cream-gold venue pin + compact circular arrival landmark dots
-        Object.keys(LANDMARKS).forEach(function (key) {
-          const lm = LANDMARKS[key];
-          const el = document.createElement("div");
-          el.innerHTML = buildPinHtml(lm);
-          const popup = new maplibregl.Popup({
-            offset: lm.type === "venue" ? 64 : 18,
-            maxWidth: "255px",
-          }).setHTML(buildPopupHtml(lm));
-          const marker = new maplibregl.Marker({
-            element: el.firstElementChild,
-            anchor: lm.type === "venue" ? "bottom" : "center",
-          })
-            .setLngLat([lm.lng, lm.lat])
-            .setPopup(popup)
-            .addTo(maplibreMap);
-          maplibreMarkers[key] = marker;
-        });
-
-        // Apply initial 3D Satellite Hybrid mode
-        applyMapMode(activeMapMode);
+        applyMapMode(activeMapMode, false);
       });
 
       maplibreMap.on("error", function () {
@@ -968,23 +916,13 @@
       });
     } catch (err) {
       maplibreContainer.innerHTML =
-        '<div class="map-fallback-msg">WebGL 3D map is not supported in this browser. Click "Open in Maps" below for directions.</div>';
+        '<div class="map-fallback-msg">Interactive map unavailable in this browser. Click "Open in Maps" below for directions.</div>';
     }
   }
 
   function refreshMapLanguage() {
-    if (maplibreMap && maplibreReady) {
-      Object.keys(LANDMARKS).forEach(function (key) {
-        const lm = LANDMARKS[key];
-        const marker = maplibreMarkers[key];
-        if (!marker) return;
-        const el = marker.getElement();
-        if (lm.type !== "venue" && el) {
-          el.setAttribute("title", t(lm.titleKey));
-          el.setAttribute("aria-label", t(lm.titleKey));
-        }
-        if (marker.getPopup()) marker.getPopup().setHTML(buildPopupHtml(lm));
-      });
+    if (venueMarker && venueMarker.getPopup()) {
+      venueMarker.getPopup().setHTML(buildVenuePopupHtml());
     }
   }
 
@@ -1005,73 +943,39 @@
     });
   }
 
-  // Unified Floating + / - / Reset Angle Controls
+  // Unified Floating + / - / Reset Controls
   const mapZoomInBtn = document.getElementById("map-zoom-in");
   const mapZoomOutBtn = document.getElementById("map-zoom-out");
   const mapResetAngleBtn = document.getElementById("map-reset-angle");
   if (mapZoomInBtn && mapZoomOutBtn) {
     mapZoomInBtn.addEventListener("click", function () {
-      if (maplibreMap) maplibreMap.zoomIn({ duration: 300 });
+      if (maplibreMap) maplibreMap.zoomIn({ duration: 250 });
     });
     mapZoomOutBtn.addEventListener("click", function () {
-      if (maplibreMap) maplibreMap.zoomOut({ duration: 300 });
+      if (maplibreMap) maplibreMap.zoomOut({ duration: 250 });
     });
   }
   if (mapResetAngleBtn) {
     mapResetAngleBtn.addEventListener("click", function () {
-      focusLandmark("overview");
-    });
-  }
-
-  function focusLandmark(target) {
-    document.querySelectorAll(".js-map-focus").forEach(function (chip) {
-      const isActive = chip.getAttribute("data-focus") === target;
-      chip.classList.toggle("is-active", isActive);
-      chip.setAttribute("aria-pressed", String(isActive));
-    });
-
-    if (!maplibreMap) return;
-
-    Object.keys(maplibreMarkers).forEach(function (k) {
-      const p = maplibreMarkers[k].getPopup();
-      if (p && p.isOpen()) p.remove();
-    });
-
-    if (target === "overview") {
-      const cam = getOverviewCamera();
+      if (!maplibreMap) return;
+      const cam = getOverviewCamera(activeMapMode);
       maplibreMap.flyTo({
         center: cam.center,
         zoom: cam.zoom,
         pitch: cam.pitch,
         bearing: cam.bearing,
-        duration: 850,
+        duration: 600,
       });
-    } else if (LANDMARKS[target]) {
-      const lm = LANDMARKS[target];
-      maplibreMap.flyTo({
-        center: [lm.lng, lm.lat],
-        zoom: 17.7,
-        pitch: 60,
-        bearing: target === "parking" ? -38 : target === "mrt" ? -12 : -22,
-        duration: 850,
-      });
-      if (maplibreMarkers[target]) maplibreMarkers[target].togglePopup();
-    }
+    });
   }
 
   document.querySelectorAll(".js-map-mode").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      applyMapMode(btn.getAttribute("data-mode"));
+      applyMapMode(btn.getAttribute("data-mode"), true);
     });
   });
 
-  document.querySelectorAll(".js-map-focus").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      focusLandmark(chip.getAttribute("data-focus"));
-    });
-  });
-
-  // Initialize tilted 3D Satellite Hybrid map immediately
+  // Initialize crisp angled Satellite map immediately
   initMapLibreMap();
 
   // --------------------------------------------------------------------------
