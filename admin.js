@@ -51,8 +51,8 @@
 
   function getDefaultTableLabels() {
     return {
-      VIP1: "Groom's Family (Seah)",
-      VIP2: "Bride's Family (VIP)",
+      VIP1: "",
+      VIP2: "",
     };
   }
 
@@ -1076,9 +1076,9 @@
           escapeHtml(g.full_name) +
           "</span>" +
           '<div class="seated-guest-item__sub">' +
-          "<span>" +
-          escapeHtml(grp.group_name) +
-          "</span>" +
+          ((grp.group_name || "").trim() && (grp.group_name || "").trim() !== (g.full_name || "").trim()
+            ? "<span>Party: " + escapeHtml(grp.group_name) + "</span>"
+            : "") +
           dietBadge +
           "</div></div>" +
           '<div class="seated-guest-item__controls">' +
