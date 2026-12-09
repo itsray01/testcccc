@@ -2881,57 +2881,57 @@
   // --------------------------------------------------------------------------
   const galleryPhotos = [
     {
-      src: "assets/images/gal-meadow-walk.jpg",
+      src: "assets/images/gal-meadow-walk.jpg?v=2",
       alt: "Seah Yi walking across the golden alpine meadow toward Charlene on horseback beneath snow-capped mountains",
       captionKey: "gallery.cap0",
     },
     {
-      src: "assets/images/gal-veil-smile.jpg",
+      src: "assets/images/gal-veil-smile.jpg?v=2",
       alt: "Seah Yi and Charlene smiling warmly beneath a floating bridal veil in the mountains",
       captionKey: "gallery.cap1",
     },
     {
-      src: "assets/images/gal-proposal.jpg",
+      src: "assets/images/gal-proposal.jpg?v=2",
       alt: "Seah Yi proposing on one knee to Charlene at sunrise in the mountains",
       captionKey: "gallery.cap2",
     },
     {
-      src: "assets/images/gal-ring.jpg",
+      src: "assets/images/gal-ring.jpg?v=2",
       alt: "Close-up of Seah Yi slipping the engagement ring onto Charlene's finger in warm sunlight",
       captionKey: "gallery.cap3",
     },
     {
-      src: "assets/images/gal-lift-hug.jpg",
+      src: "assets/images/gal-lift-hug.jpg?v=2",
       alt: "Seah Yi lifting Charlene in a joyful embrace in the sunlit mountain field",
       captionKey: "gallery.cap4",
     },
     {
-      src: "assets/images/gal-veil-joy.jpg",
+      src: "assets/images/gal-veil-joy.jpg?v=2",
       alt: "Seah Yi lifting Charlene's flowing veil in the sunlit mountain field as they laugh together",
       captionKey: "gallery.cap5",
     },
     {
-      src: "assets/images/gal-editorial.jpg",
+      src: "assets/images/gal-editorial.jpg?v=2",
       alt: "High-fashion pre-wedding portrait of Seah Yi and Charlene in sunglasses against the blue mountain sky",
       captionKey: "gallery.cap6",
     },
     {
-      src: "assets/images/gal-candid.jpg",
+      src: "assets/images/gal-candid.jpg?v=2",
       alt: "Candid sunlit portrait of Seah Yi and Charlene laughing in sunglasses in the golden meadow",
       captionKey: "gallery.cap7",
     },
     {
-      src: "assets/images/gal-denim.jpg",
+      src: "assets/images/gal-denim.jpg?v=2",
       alt: "Seah Yi and Charlene laughing together in matching denim jackets on a sunlit green meadow",
       captionKey: "gallery.cap8",
     },
     {
-      src: "assets/images/gal-golden-kiss.jpg",
+      src: "assets/images/gal-golden-kiss.jpg?v=2",
       alt: "Seah Yi and Charlene sharing a sunlit kiss in golden hour flare in the mountains",
       captionKey: "gallery.cap9",
     },
     {
-      src: "assets/images/gal-breeze.jpg",
+      src: "assets/images/gal-breeze.jpg?v=2",
       alt: "Charlene in her sweeping white wedding gown and veil on horseback beside Seah Yi in the mountains",
       captionKey: "gallery.cap10",
     },

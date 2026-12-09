@@ -760,7 +760,7 @@ textarea {
 }
 
 .portrait-card__img--groom {
-  object-position: center 14%;
+  object-position: center top;
 }
 
 .portrait-card__role {
@@ -2818,10 +2818,10 @@ textarea {
 }
 
 .lightbox-img {
-  height: 84vh;
-  max-height: 86vh;
-  max-width: 90vw;
   width: auto;
+  height: auto;
+  max-height: 86vh;
+  max-width: min(90vw, 1280px);
   object-fit: contain;
   border-radius: 6px;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58);
