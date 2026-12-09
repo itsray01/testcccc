@@ -145,6 +145,7 @@
   let dragPayload = null; // { kind: "group" | "guest", groupId, guestId }
   let toastTimer = null;
   let autoRefreshTimer = null;
+  let editingGroupId = null;
 
   // DOM References
   const adminGate = document.getElementById("admin-gate");
@@ -183,6 +184,10 @@
   const trackerContentEl = document.getElementById("tracker-content");
 
   const addPartyModal = document.getElementById("add-party-modal");
+  const addPartyEyebrow = document.getElementById("add-party-eyebrow");
+  const addPartyTitle = document.getElementById("add-party-title");
+  const addPartySubmitBtn = document.getElementById("add-party-submit-btn");
+  const mpTableLabel = document.getElementById("mp-table-label");
   const addPartyForm = document.getElementById("add-party-form");
   const mpGroupName = document.getElementById("mp-group-name");
   const mpContact = document.getElementById("mp-contact");
@@ -561,6 +566,130 @@
     showToast("Added " + payload.group_name);
   }
 
+  async function updateExistingParty(groupId, payload) {
+    const grp = groups.find(function (g) {
+      return g.id === groupId;
+    });
+    if (!grp) return;
+
+    const existingGuests = Array.isArray(grp.guests) ? grp.guests : [];
+    const submittedIds = new Set(
+      payload.guests
+        .map(function (g) {
+          return g.id;
+        })
+        .filter(Boolean)
+    );
+    const removedIds = existingGuests
+      .map(function (g) {
+        return g.id;
+      })
+      .filter(function (id) {
+        return !submittedIds.has(id);
+      });
+
+    if (IS_SUPABASE_LIVE) {
+      try {
+        await supabaseFetch("rsvp_groups?id=eq." + encodeURIComponent(groupId), {
+          method: "PATCH",
+          body: {
+            group_name: payload.group_name,
+            primary_contact: payload.primary_contact,
+            attending: payload.attending,
+            notes: payload.notes,
+          },
+        });
+
+        // Remove deleted guests
+        if (removedIds.length) {
+          const idList = removedIds.map(encodeURIComponent).join(",");
+          await supabaseFetch("rsvp_guests?id=in.(" + idList + ")", {
+            method: "DELETE",
+          });
+        }
+
+        // Update existing guests & collect newly added ones
+        const updatedList = [];
+        const newRowsToInsert = [];
+
+        for (let i = 0; i < payload.guests.length; i += 1) {
+          const item = payload.guests[i];
+          const resolvedTable = payload.attending ? item.table_id || null : null;
+          if (item.id) {
+            await supabaseFetch("rsvp_guests?id=eq." + encodeURIComponent(item.id), {
+              method: "PATCH",
+              body: {
+                full_name: item.full_name,
+                is_primary: i === 0,
+                dietary: item.dietary || "none",
+                table_id: resolvedTable,
+              },
+            });
+            updatedList.push({
+              id: item.id,
+              group_id: groupId,
+              full_name: item.full_name,
+              is_primary: i === 0,
+              dietary: item.dietary || "none",
+              table_id: resolvedTable,
+            });
+          } else {
+            newRowsToInsert.push({
+              group_id: groupId,
+              full_name: item.full_name,
+              is_primary: i === 0,
+              dietary: item.dietary || "none",
+              table_id: resolvedTable,
+            });
+          }
+        }
+
+        if (newRowsToInsert.length) {
+          const inserted = await supabaseFetch("rsvp_guests", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: newRowsToInsert,
+          });
+          if (Array.isArray(inserted)) {
+            inserted.forEach(function (row) {
+              updatedList.push(row);
+            });
+          }
+        }
+
+        grp.group_name = payload.group_name;
+        grp.primary_contact = payload.primary_contact;
+        grp.attending = payload.attending;
+        grp.notes = payload.notes;
+        grp.guests = updatedList;
+        renderAll();
+        showToast("Updated " + payload.group_name + " in Supabase.");
+        return;
+      } catch (err) {
+        showToast("Could not update party in Supabase.");
+        return;
+      }
+    }
+
+    grp.group_name = payload.group_name;
+    grp.primary_contact = payload.primary_contact;
+    grp.attending = payload.attending;
+    grp.notes = payload.notes;
+    grp.guests = payload.guests.map(function (g, idx) {
+      return {
+        id: g.id || makeId("gst"),
+        group_id: groupId,
+        full_name: g.full_name,
+        is_primary: idx === 0,
+        dietary: g.dietary || "none",
+        table_id: payload.attending ? g.table_id || null : null,
+      };
+    });
+    saveLocalData();
+    renderAll();
+    showToast("Updated " + payload.group_name + ".");
+  }
+
   async function deleteParty(groupId) {
     const grp = groups.find(function (g) {
       return g.id === groupId;
@@ -819,7 +948,12 @@
           '<span class="party-card__name">' +
           escapeHtml(grp.group_name) +
           "</span>" +
+          '<div class="party-card__head-right">' +
+          '<button type="button" class="btn-link js-edit-party" data-group-id="' +
+          escapeHtml(grp.id) +
+          '" title="Edit party name, guests, dietary &amp; notes">Edit</button>' +
           statusTag +
+          "</div>" +
           "</div>" +
           '<div class="party-card__meta">' +
           '<span class="tag">' +
@@ -1082,9 +1216,14 @@
               '<span class="tracker-group-card__contact">RSVP&rsquo;d ' +
               escapeHtml(formatSgtDate(grp.created_at)) +
               "</span>" +
+              '<div class="party-card__head-right">' +
+              '<button type="button" class="btn-link js-edit-party" data-group-id="' +
+              escapeHtml(grp.id) +
+              '">Edit Party</button>' +
               '<button type="button" class="btn-link btn-link--danger js-delete-party" data-group-id="' +
               escapeHtml(grp.id) +
               '">Remove Party</button>' +
+              "</div>" +
               "</div>" +
               "</article>"
             );
@@ -1433,11 +1572,13 @@
   }
 
   // --------------------------------------------------------------------------
-  // Add Party Modal Helpers
+  // Add / Edit Party Modal Helpers
   // --------------------------------------------------------------------------
-  function appendManualGuestRow(nameVal) {
+  function appendManualGuestRow(nameVal, dietaryVal, guestId, tableId) {
     const row = document.createElement("div");
     row.className = "mp-guest-row";
+    if (guestId) row.setAttribute("data-guest-id", guestId);
+    if (tableId) row.setAttribute("data-table-id", tableId);
     row.innerHTML =
       '<input type="text" class="mp-guest-name" required placeholder="Guest full name" value="' +
       escapeHtml(nameVal || "") +
@@ -1451,18 +1592,59 @@
       '<option value="other">Other</option>' +
       "</select>" +
       '<button type="button" class="unseat-btn js-remove-mp-row" aria-label="Remove guest">&times;</button>';
+    const dietSelect = row.querySelector(".mp-guest-diet");
+    if (dietSelect && dietaryVal) {
+      dietSelect.value = dietaryVal;
+    }
     mpGuestRows.appendChild(row);
   }
 
   function openAddPartyModal() {
+    editingGroupId = null;
+    if (addPartyEyebrow) addPartyEyebrow.textContent = "Manual Entry";
+    if (addPartyTitle) addPartyTitle.textContent = "Add Party / Household";
+    if (addPartySubmitBtn) addPartySubmitBtn.textContent = "Save Party";
+    if (mpTableLabel) mpTableLabel.textContent = "Assign to Table (optional)";
     mpGroupName.value = "";
     mpContact.value = "";
     mpStatus.value = "yes";
     mpNotes.value = "";
     mpTable.innerHTML = buildTableOptionsHtml("");
     mpGuestRows.innerHTML = "";
-    appendManualGuestRow("");
-    appendManualGuestRow("");
+    appendManualGuestRow("", "none", "", "");
+    appendManualGuestRow("", "none", "", "");
+    addPartyModal.hidden = false;
+    mpGroupName.focus();
+  }
+
+  function openEditPartyModal(groupId) {
+    const grp = groups.find(function (g) {
+      return g.id === groupId;
+    });
+    if (!grp) return;
+
+    editingGroupId = grp.id;
+    if (addPartyEyebrow) addPartyEyebrow.textContent = "Edit Party & Guests";
+    if (addPartyTitle) addPartyTitle.textContent = "Edit " + (grp.group_name || "Party");
+    if (addPartySubmitBtn) addPartySubmitBtn.textContent = "Save Changes";
+    if (mpTableLabel) mpTableLabel.textContent = "Default Table for Newly Added Guests";
+
+    mpGroupName.value = grp.group_name || "";
+    mpContact.value = grp.primary_contact || "";
+    mpStatus.value = grp.attending ? "yes" : "no";
+    mpNotes.value = grp.notes || "";
+
+    const firstSeatedTable = (grp.guests || []).find(function (g) {
+      return Boolean(g.table_id);
+    });
+    mpTable.innerHTML = buildTableOptionsHtml(firstSeatedTable ? firstSeatedTable.table_id : "");
+
+    mpGuestRows.innerHTML = "";
+    const members = Array.isArray(grp.guests) && grp.guests.length ? grp.guests : [{ full_name: "", dietary: "none" }];
+    members.forEach(function (g) {
+      appendManualGuestRow(g.full_name || "", g.dietary || "none", g.id || "", g.table_id || "");
+    });
+
     addPartyModal.hidden = false;
     mpGroupName.focus();
   }
@@ -1679,6 +1861,11 @@
       assignGuestsToTable([unseatBtn.getAttribute("data-guest-id")], null);
       return;
     }
+    const editPartyBtn = event.target.closest(".js-edit-party");
+    if (editPartyBtn) {
+      openEditPartyModal(editPartyBtn.getAttribute("data-group-id"));
+      return;
+    }
     const delPartyBtn = event.target.closest(".js-delete-party");
     if (delPartyBtn) {
       deleteParty(delPartyBtn.getAttribute("data-group-id"));
@@ -1761,7 +1948,7 @@
   });
 
   mpAddGuestRowBtn.addEventListener("click", function () {
-    appendManualGuestRow("");
+    appendManualGuestRow("", "none", "", "");
   });
 
   mpGuestRows.addEventListener("click", function (event) {
@@ -1775,28 +1962,40 @@
     event.preventDefault();
     const gName = mpGroupName.value.trim();
     const guestNodes = Array.from(mpGuestRows.querySelectorAll(".mp-guest-row"));
+    const isEdit = Boolean(editingGroupId);
     const guestList = guestNodes
       .map(function (row) {
         const nm = row.querySelector(".mp-guest-name").value.trim();
         const dt = row.querySelector(".mp-guest-diet").value;
-        return nm ? { full_name: nm, dietary: dt, table_id: mpTable.value || null } : null;
+        const existingId = row.getAttribute("data-guest-id") || "";
+        const existingTable = row.getAttribute("data-table-id") || "";
+        const resolvedTable = existingId ? existingTable || null : mpTable.value || null;
+        return nm ? { id: existingId || null, full_name: nm, dietary: dt, table_id: resolvedTable } : null;
       })
       .filter(Boolean);
 
     if (!gName || !guestList.length) return;
 
-    await createNewParty({
+    const payload = {
       group_name: gName,
       primary_contact: mpContact.value.trim(),
       attending: mpStatus.value === "yes",
       notes: mpNotes.value.trim(),
       guests: guestList,
-    });
+    };
+
+    if (isEdit) {
+      await updateExistingParty(editingGroupId, payload);
+    } else {
+      await createNewParty(payload);
+    }
+    editingGroupId = null;
     addPartyModal.hidden = true;
   });
 
   document.querySelectorAll(".js-close-modal").forEach(function (btn) {
     btn.addEventListener("click", function () {
+      editingGroupId = null;
       addPartyModal.hidden = true;
       supabaseModal.hidden = true;
       if (sheetsModal) sheetsModal.hidden = true;
@@ -1805,7 +2004,10 @@
 
   [addPartyModal, supabaseModal, sheetsModal].filter(Boolean).forEach(function (modal) {
     modal.addEventListener("click", function (event) {
-      if (event.target === modal) modal.hidden = true;
+      if (event.target === modal) {
+        editingGroupId = null;
+        modal.hidden = true;
+      }
     });
   });
 

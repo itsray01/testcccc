@@ -668,6 +668,13 @@ a {
   margin-bottom: 6px;
 }
 
+.party-card__head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .party-card__name {
   font-size: 13.5px;
   font-weight: 700;
