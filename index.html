@@ -24,12 +24,7 @@
       rel="stylesheet"
     />
 
-    <!-- Leaflet 2D Map & MapLibre GL 3D Map -->
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      crossorigin=""
-    />
+    <!-- MapLibre GL 3D Map -->
     <link
       rel="stylesheet"
       href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
@@ -427,24 +422,24 @@
                   </form>
                 </div>
 
-                <!-- Floating Top-Right: Satellite / 3D Toggle + Zoom Controls -->
+                <!-- Floating Top-Right: 3D Satellite / 3D City Toggle + Zoom & Tilt Controls -->
                 <div class="map-top-right-controls">
-                  <div class="map-engine-switch" role="group" aria-label="Map style switcher">
+                  <div class="map-engine-switch" role="group" aria-label="3D Map style switcher">
                     <button
                       type="button"
-                      class="map-engine-btn js-map-engine"
-                      data-engine="leaflet"
-                      id="map-engine-leaflet"
+                      class="map-engine-btn js-map-mode"
+                      data-mode="satellite"
+                      id="map-mode-satellite"
                       aria-pressed="true"
                       data-i18n="map.engine2d"
                     >
-                      Satellite
+                      3D Satellite
                     </button>
                     <button
                       type="button"
-                      class="map-engine-btn js-map-engine"
-                      data-engine="maplibre"
-                      id="map-engine-maplibre"
+                      class="map-engine-btn js-map-mode"
+                      data-mode="city"
+                      id="map-mode-city"
                       aria-pressed="false"
                       data-i18n="map.engine3d"
                     >
@@ -452,7 +447,7 @@
                     </button>
                   </div>
 
-                  <div class="map-zoom-stack" role="group" aria-label="Map zoom controls">
+                  <div class="map-zoom-stack" role="group" aria-label="Map zoom and angle controls">
                     <button
                       type="button"
                       class="map-zoom-btn"
@@ -469,22 +464,24 @@
                     >
                       &minus;
                     </button>
+                    <button
+                      type="button"
+                      class="map-zoom-btn"
+                      id="map-reset-angle"
+                      aria-label="Reset 3D camera angle"
+                      title="Reset 3D view"
+                    >
+                      &#8635;
+                    </button>
                   </div>
                 </div>
 
-                <!-- Map Canvases -->
-                <div
-                  id="leaflet-map"
-                  class="map-canvas"
-                  role="region"
-                  aria-label="Satellite Venue Map for Andaz Singapore"
-                ></div>
+                <!-- Unified Tilted 3D Map Canvas -->
                 <div
                   id="maplibre-map"
                   class="map-canvas"
                   role="region"
-                  aria-label="3D Interactive Venue Map for Andaz Singapore"
-                  hidden
+                  aria-label="Tilted 3D Venue Map for Andaz Singapore"
                 ></div>
 
                 <!-- Floating Bottom Bar: Venue Pill & Open in Maps -->
@@ -1385,8 +1382,7 @@
       </button>
     </div>
 
-    <!-- Map Libraries -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <!-- MapLibre GL 3D Map -->
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="script.js"></script>

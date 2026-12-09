@@ -970,17 +970,7 @@ textarea {
   display: none;
 }
 
-/* Crisp natural satellite look (no muddy sepia) */
-#leaflet-map .leaflet-tile-pane {
-  filter: contrast(1.04) saturate(0.92);
-}
-
-/* Hide default Leaflet top-left zoom so our custom top-right zoom controls match reference */
-#leaflet-map .leaflet-top.leaflet-left {
-  display: none;
-}
-
-#leaflet-map .leaflet-control-attribution,
+/* MapLibre attribution compact styling */
 #maplibre-map .maplibregl-ctrl-attrib {
   font-size: 10px;
   background: rgba(255, 255, 255, 0.78) !important;
@@ -995,7 +985,7 @@ textarea {
   left: 16px;
   z-index: 420;
   width: min(330px, calc(100% - 32px));
-  background: rgba(248, 245, 239, 0.96);
+  background: rgba(248, 245, 239, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(39, 44, 33, 0.12);
@@ -1139,7 +1129,7 @@ textarea {
   border: 0;
   background: transparent;
   color: #272c21;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -1148,7 +1138,7 @@ textarea {
   transition: background-color 0.18s ease;
 }
 
-.map-zoom-btn:first-child {
+.map-zoom-btn:not(:last-child) {
   border-bottom: 1px solid rgba(39, 44, 33, 0.1);
 }
 
@@ -1160,8 +1150,8 @@ textarea {
 .map-bottom-bar {
   position: absolute;
   left: 16px;
-  right: 16px;
-  bottom: 24px;
+  right: 52px;
+  bottom: 16px;
   z-index: 420;
   display: flex;
   align-items: center;
@@ -1262,111 +1252,117 @@ a.map-floating-pill:hover {
   border-top: 2.5px solid #e5c47b;
 }
 
-/* Luxury Golden Teardrop Hero Venue Pin (matches reference screenshot!) */
-.gold-venue-pin {
+/* Luxury Cream & Antique Gold Double-Bordered Teardrop Pin with Triple Ping */
+.venue-pin {
   position: relative;
-  width: 56px;
-  height: 66px;
+  width: 52px;
+  height: 72px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   cursor: pointer;
 }
 
-.gold-venue-pin__halo {
+.venue-pin__glow {
   position: absolute;
-  bottom: -10px;
+  bottom: -14px;
   left: 50%;
   width: 44px;
-  height: 44px;
+  height: 28px;
   transform: translateX(-50%);
   border-radius: 50%;
-  border: 2px solid rgba(226, 193, 122, 0.85);
-  background: rgba(226, 193, 122, 0.22);
-  box-shadow: 0 0 0 8px rgba(226, 193, 122, 0.18);
-  animation: pinPulse 2.6s ease-out infinite;
+  background: radial-gradient(
+    circle,
+    rgba(202, 162, 86, 0.55) 0%,
+    rgba(202, 162, 86, 0.22) 55%,
+    rgba(202, 162, 86, 0) 100%
+  );
+  pointer-events: none;
 }
 
-@keyframes pinPulse {
+.venue-pin__ping {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 42px;
+  height: 26px;
+  transform: translateX(-50%) scale(0.55);
+  border-radius: 50%;
+  border: 1.8px solid rgba(202, 162, 86, 0.85);
+  pointer-events: none;
+  animation: venuePinPing 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.venue-pin__ping--b {
+  animation-delay: 1s;
+}
+
+.venue-pin__ping--c {
+  animation-delay: 2s;
+}
+
+@keyframes venuePinPing {
   0% {
-    box-shadow: 0 0 0 2px rgba(226, 193, 122, 0.35);
-  }
-  70% {
-    box-shadow: 0 0 0 14px rgba(226, 193, 122, 0);
+    transform: translateX(-50%) scale(0.55);
+    opacity: 0.9;
   }
   100% {
-    box-shadow: 0 0 0 2px rgba(226, 193, 122, 0);
+    transform: translateX(-50%) scale(2.15);
+    opacity: 0;
   }
 }
 
-.gold-venue-pin__svg {
+.venue-pin__svg {
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 10px 18px rgba(15, 18, 12, 0.45));
   transition: transform 0.25s var(--ease-editorial);
 }
 
-.gold-venue-pin:hover .gold-venue-pin__svg {
-  transform: translateY(-3px) scale(1.04);
+.venue-pin:hover .venue-pin__svg {
+  transform: translateY(-4px) scale(1.04);
 }
 
-/* Subtle Secondary Landmark Pills over Satellite / 3D Map */
-.wedding-pin {
+/* Compact Circular Secondary Landmark Pins (keeps S&C pin clean & unobstructed) */
+.landmark-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  cursor: pointer;
-}
-
-.wedding-pin__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
+  justify-content: center;
   font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  background: rgba(251, 249, 244, 0.95);
-  color: var(--ink-primary);
-  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.45);
-  border: 1.5px solid #ffffff;
-  transition: transform 0.2s ease;
-}
-
-.wedding-pin:hover .wedding-pin__badge {
-  transform: translateY(-2px);
-}
-
-.wedding-pin--mrt .wedding-pin__badge {
-  border-color: #009645;
-  color: #14532d;
-}
-
-.wedding-pin--parking .wedding-pin__badge {
-  border-color: #c9a15a;
-  color: #6b4f1d;
-}
-
-.wedding-pin--landmark .wedding-pin__badge {
-  border-color: #8c9184;
-  color: #3a3f34;
-}
-
-.wedding-pin__dot {
-  width: 9px;
-  height: 9px;
-  margin-top: 3px;
-  border-radius: 50%;
-  background: #e5c47b;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(251, 249, 244, 0.96);
   border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-editorial), box-shadow 0.2s ease;
+}
+
+.landmark-dot:hover {
+  transform: scale(1.14);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+}
+
+.landmark-dot--mrt {
+  background: #009645;
+  color: #ffffff;
+}
+
+.landmark-dot--parking {
+  background: #b0883c;
+  color: #ffffff;
+}
+
+.landmark-dot--landmark {
+  background: #3a4430;
+  color: #ffffff;
 }
 
 /* Editorial Map Popups */
-.leaflet-popup-content-wrapper,
 .maplibregl-popup-content {
   background: var(--bg-white) !important;
   color: var(--ink-primary) !important;
@@ -1375,10 +1371,6 @@ a.map-floating-pill:hover {
   box-shadow: var(--shadow-soft) !important;
   font-family: var(--font-sans) !important;
   padding: 13px 15px !important;
-}
-
-.leaflet-popup-content {
-  margin: 0 !important;
 }
 
 .map-popup-title {

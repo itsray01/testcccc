@@ -74,7 +74,7 @@
       "map.getDirections": "Get Directions",
       "map.postalPh": "Your postal code",
       "map.routeBtn": "Route",
-      "map.engine2d": "Satellite",
+      "map.engine2d": "3D Satellite",
       "map.engine3d": "3D City",
       "map.venuePill": "Andaz Singapore · Bugis",
       "map.openMapsPill": "Open in Maps ↗",
@@ -287,7 +287,7 @@
       "map.getDirections": "路线导航",
       "map.postalPh": "输入您的新加坡邮编",
       "map.routeBtn": "导航",
-      "map.engine2d": "卫星地图",
+      "map.engine2d": "3D 卫星",
       "map.engine3d": "3D 城市",
       "map.venuePill": "新加坡安达仕酒店 · 武吉士",
       "map.openMapsPill": "在地图中打开 ↗",
@@ -665,24 +665,34 @@
     [1.29995, 103.85818],
   ];
 
-  const leafletContainer = document.getElementById("leaflet-map");
   const maplibreContainer = document.getElementById("maplibre-map");
 
-  let activeMapEngine = "leaflet";
-  let leafletMap = null;
-  let leafletMarkers = {};
+  let activeMapMode = "satellite"; // "satellite" (tilted 3D satellite hybrid) | "city" (tilted 3D ivory city)
   let maplibreMap = null;
   let maplibreMarkers = {};
   let maplibreReady = false;
+  let vectorBaseLayerIds = [];
+  let symbolLayerDefaults = [];
+  let extrusionLayerIds = [];
 
-  function buildGoldVenuePinHtml() {
+  function buildVenuePinHtml() {
     return (
-      '<div class="gold-venue-pin" aria-label="Andaz Singapore">' +
-      '<span class="gold-venue-pin__halo"></span>' +
-      '<svg class="gold-venue-pin__svg" width="44" height="56" viewBox="0 0 44 56" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M22 2C11.506 2 3 10.506 3 21c0 13.5 19 32 19 32s19-18.5 19-32C41 10.506 32.494 2 22 2Z" fill="#DFC388" stroke="#FFFFFF" stroke-width="2.6"/>' +
-      '<circle cx="22" cy="21" r="12.5" fill="#FBF8F1"/>' +
-      '<text x="22" y="25" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="11.5" font-weight="600" fill="#7D6231">S&amp;C</text>' +
+      '<div class="venue-pin" aria-label="Andaz Singapore">' +
+      '<span class="venue-pin__glow"></span>' +
+      '<span class="venue-pin__ping"></span>' +
+      '<span class="venue-pin__ping venue-pin__ping--b"></span>' +
+      '<span class="venue-pin__ping venue-pin__ping--c"></span>' +
+      '<svg class="venue-pin__svg" viewBox="0 0 52 72" width="52" height="72" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      "<defs>" +
+      '<linearGradient id="sc-pin-body" x1="26" y1="3.2" x2="26" y2="68.6" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0" stop-color="#ffffff"></stop>' +
+      '<stop offset="0.58" stop-color="#fcfaf6"></stop>' +
+      '<stop offset="1" stop-color="#f0e9dd"></stop>' +
+      "</linearGradient>" +
+      "</defs>" +
+      '<path d="M26 3.2 C14.6 3.2 5.4 12.6 5.4 24.2 C5.4 38.6 26 68.6 26 68.6 C26 68.6 46.6 38.6 46.6 24.2 C46.6 12.6 37.4 3.2 26 3.2 Z" fill="url(#sc-pin-body)" stroke="rgb(176,136,60)" stroke-width="2.1" stroke-linejoin="round"></path>' +
+      '<path d="M26 3.2 C14.6 3.2 5.4 12.6 5.4 24.2 C5.4 38.6 26 68.6 26 68.6 C26 68.6 46.6 38.6 46.6 24.2 C46.6 12.6 37.4 3.2 26 3.2 Z" transform="translate(26 24.2) scale(0.875) translate(-26 -24.2)" fill="none" stroke="rgb(176,136,60)" stroke-opacity="0.42" stroke-width="1.5" stroke-linejoin="round"></path>' +
+      '<text x="26" y="29" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="14" font-weight="600" letter-spacing="0.4" fill="rgb(160,120,48)">S&amp;C</text>' +
       "</svg>" +
       "</div>"
     );
@@ -690,16 +700,18 @@
 
   function buildPinHtml(lm) {
     if (lm.type === "venue") {
-      return buildGoldVenuePinHtml();
+      return buildVenuePinHtml();
     }
+    const shortCode = lm.type === "mrt" ? "M" : lm.type === "parking" ? "P" : "H";
     return (
-      '<div class="wedding-pin wedding-pin--' +
+      '<div class="landmark-dot landmark-dot--' +
       lm.type +
+      '" title="' +
+      escapeHtml(t(lm.titleKey)) +
+      '" aria-label="' +
+      escapeHtml(t(lm.titleKey)) +
       '">' +
-      '<span class="wedding-pin__badge">' +
-      t(lm.titleKey) +
-      "</span>" +
-      '<span class="wedding-pin__dot"></span>' +
+      shortCode +
       "</div>"
     );
   }
@@ -714,134 +726,162 @@
     );
   }
 
-  function createLeafletMarkerIcon(lm) {
-    if (lm.type === "venue") {
-      return L.divIcon({
-        className: "wedding-leaflet-icon",
-        html: buildGoldVenuePinHtml(),
-        iconSize: [56, 66],
-        iconAnchor: [28, 62],
-        popupAnchor: [0, -56],
-      });
-    }
-    return L.divIcon({
-      className: "wedding-leaflet-icon",
-      html: buildPinHtml(lm),
-      iconSize: [148, 38],
-      iconAnchor: [74, 36],
-      popupAnchor: [0, -32],
-    });
+  function getOverviewCamera() {
+    const isNarrow = maplibreContainer && maplibreContainer.clientWidth < 520;
+    return {
+      center: isNarrow ? [103.85765, 1.30025] : [103.85755, 1.30025],
+      zoom: isNarrow ? 16.2 : 16.8,
+      pitch: 56,
+      bearing: -24,
+    };
   }
 
-  function initLeafletMap() {
-    if (leafletMap || typeof L === "undefined") return;
+  function applyMapMode(mode) {
+    activeMapMode = mode === "city" ? "city" : "satellite";
 
-    leafletMap = L.map("leaflet-map", {
-      center: [1.30015, 103.85765],
-      zoom: 17,
-      zoomSnap: 1,
-      zoomControl: false,
-      scrollWheelZoom: false,
+    document.querySelectorAll(".js-map-mode").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-mode") === activeMapMode));
     });
 
-    // Crisp Esri World Imagery (Satellite) + clean road labels overlay (free, no API key)
-    L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {
-        attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
-        maxZoom: 19,
-      }
-    ).addTo(leafletMap);
+    if (!maplibreMap || !maplibreReady) return;
 
-    L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
-      {
-        maxZoom: 19,
-        opacity: 0.92,
-      }
-    ).addTo(leafletMap);
+    const isSat = activeMapMode === "satellite";
 
-    // High-visibility walking & driving routes over satellite imagery
-    L.polyline(WALK_ROUTE, {
-      color: "#4ade80",
-      weight: 3.5,
-      opacity: 0.95,
-      dashArray: "7, 7",
-    }).addTo(leafletMap);
-
-    L.polyline(DRIVE_ROUTE, {
-      color: "#e5c47b",
-      weight: 4,
-      opacity: 0.95,
-    }).addTo(leafletMap);
-
-    Object.keys(LANDMARKS).forEach(function (key) {
-      const lm = LANDMARKS[key];
-      const marker = L.marker([lm.lat, lm.lng], {
-        icon: createLeafletMarkerIcon(lm),
-        zIndexOffset: lm.type === "venue" ? 500 : 100,
-      }).addTo(leafletMap);
-      marker.bindPopup(buildPopupHtml(lm), { maxWidth: 255 });
-      leafletMarkers[key] = marker;
-    });
-
-    fitLeafletOverview(false);
-  }
-
-  function fitLeafletOverview(animate) {
-    if (!leafletMap) return;
-    if (leafletContainer && leafletContainer.clientWidth >= 520) {
-      leafletMap.setView([1.30052, 103.85735], 17, { animate: animate !== false });
-      return;
+    // Show/hide Esri Satellite raster layer
+    if (maplibreMap.getLayer("satellite-basemap")) {
+      maplibreMap.setLayoutProperty("satellite-basemap", "visibility", isSat ? "visible" : "none");
     }
-    const bounds = L.latLngBounds(
-      Object.keys(LANDMARKS).map(function (k) {
-        return [LANDMARKS[k].lat, LANDMARKS[k].lng];
-      })
-    );
-    leafletMap.fitBounds(bounds, {
-      paddingTopLeft: [46, 138],
-      paddingBottomRight: [46, 86],
-      animate: animate !== false,
-      maxZoom: 16,
+
+    // Hide flat vector land/road/water layers in Satellite mode so tilted aerial imagery shines cleanly
+    vectorBaseLayerIds.forEach(function (id) {
+      try {
+        maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
+      } catch (e) {
+        // ignore
+      }
     });
+
+    // Style 3D building extrusions: subtle translucent 3D depth over satellite, solid ivory in 3D City
+    extrusionLayerIds.forEach(function (id) {
+      try {
+        maplibreMap.setPaintProperty(id, "fill-extrusion-color", isSat ? "#f4efe4" : "#edeae3");
+        maplibreMap.setPaintProperty(id, "fill-extrusion-opacity", isSat ? 0.24 : 0.9);
+      } catch (e) {
+        // ignore
+      }
+    });
+
+    // Crisp white road & place labels with dark halo over Satellite; restore original dark labels in 3D City
+    symbolLayerDefaults.forEach(function (item) {
+      try {
+        if (isSat) {
+          maplibreMap.setPaintProperty(item.id, "text-color", "#ffffff");
+          maplibreMap.setPaintProperty(item.id, "text-halo-color", "rgba(16, 20, 14, 0.88)");
+          maplibreMap.setPaintProperty(item.id, "text-halo-width", 1.6);
+        } else {
+          if (item.textColor !== undefined) {
+            maplibreMap.setPaintProperty(item.id, "text-color", item.textColor);
+          }
+          if (item.haloColor !== undefined) {
+            maplibreMap.setPaintProperty(item.id, "text-halo-color", item.haloColor);
+          }
+          if (item.haloWidth !== undefined) {
+            maplibreMap.setPaintProperty(item.id, "text-halo-width", item.haloWidth);
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+    });
+
+    // Route line contrast tailored to each backdrop
+    if (maplibreMap.getLayer("route-walk")) {
+      maplibreMap.setPaintProperty("route-walk", "line-color", isSat ? "#4ade80" : "#009645");
+    }
+    if (maplibreMap.getLayer("route-drive")) {
+      maplibreMap.setPaintProperty("route-drive", "line-color", isSat ? "#e5c47b" : "#c9a15a");
+    }
   }
 
   function initMapLibreMap() {
-    if (maplibreMap) return;
+    if (maplibreMap || !maplibreContainer) return;
     if (typeof maplibregl === "undefined") {
       maplibreContainer.innerHTML =
-        '<div class="map-fallback-msg">3D Map library is loading or unavailable. Switch back to Satellite above.</div>';
+        '<div class="map-fallback-msg">3D Map library is loading or unavailable. Click "Open in Maps" below for directions.</div>';
       return;
     }
 
     try {
+      const cam = getOverviewCamera();
       maplibreMap = new maplibregl.Map({
         container: "maplibre-map",
         style: "https://tiles.openfreemap.org/styles/liberty",
-        center: [103.85768, 1.30005],
-        zoom: 16.5,
-        pitch: 52,
-        bearing: -22,
+        center: cam.center,
+        zoom: cam.zoom,
+        pitch: cam.pitch,
+        bearing: cam.bearing,
+        minPitch: 25,
+        maxPitch: 68,
+        attributionControl: false,
         antialias: true,
       });
+
+      maplibreMap.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
       maplibreMap.on("load", function () {
         maplibreReady = true;
 
-        // Clean ivory architectural tone for 3D buildings (not muddy sepia)
-        const layers = maplibreMap.getStyle().layers || [];
-        layers.forEach(function (layer) {
+        const styleLayers = maplibreMap.getStyle().layers || [];
+        let firstOverlayId = null;
+
+        styleLayers.forEach(function (layer) {
           if (layer.type === "fill-extrusion") {
-            try {
-              maplibreMap.setPaintProperty(layer.id, "fill-extrusion-color", "#edeae3");
-              maplibreMap.setPaintProperty(layer.id, "fill-extrusion-opacity", 0.9);
-            } catch (e) {
-              // ignore if style expression differs
-            }
+            extrusionLayerIds.push(layer.id);
+            if (!firstOverlayId) firstOverlayId = layer.id;
+          } else if (layer.type === "symbol") {
+            if (!firstOverlayId) firstOverlayId = layer.id;
+            const paint = layer.paint || {};
+            symbolLayerDefaults.push({
+              id: layer.id,
+              textColor: paint["text-color"],
+              haloColor: paint["text-halo-color"],
+              haloWidth: paint["text-halo-width"],
+            });
+          } else if (
+            layer.type === "background" ||
+            layer.type === "fill" ||
+            layer.type === "line" ||
+            layer.type === "hillshade"
+          ) {
+            vectorBaseLayerIds.push(layer.id);
           }
         });
 
+        // Add Esri World Imagery satellite raster tiles draped in 3D beneath buildings & street labels
+        maplibreMap.addSource("esri-satellite", {
+          type: "raster",
+          tiles: [
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          ],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics",
+        });
+
+        maplibreMap.addLayer(
+          {
+            id: "satellite-basemap",
+            type: "raster",
+            source: "esri-satellite",
+            paint: {
+              "raster-contrast": 0.06,
+              "raster-saturation": -0.06,
+            },
+          },
+          firstOverlayId || undefined
+        );
+
+        // Add sheltered MRT walking link & Fraser St car park route lines
         maplibreMap.addSource("wedding-routes", {
           type: "geojson",
           data: {
@@ -871,43 +911,56 @@
           },
         });
 
-        maplibreMap.addLayer({
-          id: "route-walk",
-          type: "line",
-          source: "wedding-routes",
-          filter: ["==", ["get", "kind"], "walk"],
-          paint: {
-            "line-color": "#009645",
-            "line-width": 3.5,
-            "line-dasharray": [2, 2],
+        maplibreMap.addLayer(
+          {
+            id: "route-walk",
+            type: "line",
+            source: "wedding-routes",
+            filter: ["==", ["get", "kind"], "walk"],
+            paint: {
+              "line-color": "#4ade80",
+              "line-width": 3.5,
+              "line-dasharray": [2, 2],
+            },
           },
-        });
+          firstOverlayId || undefined
+        );
 
-        maplibreMap.addLayer({
-          id: "route-drive",
-          type: "line",
-          source: "wedding-routes",
-          filter: ["==", ["get", "kind"], "drive"],
-          paint: {
-            "line-color": "#c9a15a",
-            "line-width": 4,
+        maplibreMap.addLayer(
+          {
+            id: "route-drive",
+            type: "line",
+            source: "wedding-routes",
+            filter: ["==", ["get", "kind"], "drive"],
+            paint: {
+              "line-color": "#e5c47b",
+              "line-width": 4,
+            },
           },
-        });
+          firstOverlayId || undefined
+        );
 
+        // Add custom cream-gold venue pin + compact circular arrival landmark dots
         Object.keys(LANDMARKS).forEach(function (key) {
           const lm = LANDMARKS[key];
           const el = document.createElement("div");
           el.innerHTML = buildPinHtml(lm);
           const popup = new maplibregl.Popup({
-            offset: lm.type === "venue" ? 56 : 32,
+            offset: lm.type === "venue" ? 64 : 18,
             maxWidth: "255px",
           }).setHTML(buildPopupHtml(lm));
-          const marker = new maplibregl.Marker({ element: el.firstElementChild, anchor: "bottom" })
+          const marker = new maplibregl.Marker({
+            element: el.firstElementChild,
+            anchor: lm.type === "venue" ? "bottom" : "center",
+          })
             .setLngLat([lm.lng, lm.lat])
             .setPopup(popup)
             .addTo(maplibreMap);
           maplibreMarkers[key] = marker;
         });
+
+        // Apply initial 3D Satellite Hybrid mode
+        applyMapMode(activeMapMode);
       });
 
       maplibreMap.on("error", function () {
@@ -915,28 +968,21 @@
       });
     } catch (err) {
       maplibreContainer.innerHTML =
-        '<div class="map-fallback-msg">WebGL 3D view is not supported in this browser. Switch to Satellite above.</div>';
+        '<div class="map-fallback-msg">WebGL 3D map is not supported in this browser. Click "Open in Maps" below for directions.</div>';
     }
   }
 
   function refreshMapLanguage() {
-    if (leafletMap) {
-      Object.keys(LANDMARKS).forEach(function (key) {
-        const lm = LANDMARKS[key];
-        const marker = leafletMarkers[key];
-        if (!marker) return;
-        marker.setIcon(createLeafletMarkerIcon(lm));
-        marker.setPopupContent(buildPopupHtml(lm));
-      });
-    }
-
     if (maplibreMap && maplibreReady) {
       Object.keys(LANDMARKS).forEach(function (key) {
         const lm = LANDMARKS[key];
         const marker = maplibreMarkers[key];
         if (!marker) return;
-        const badge = marker.getElement().querySelector(".wedding-pin__badge");
-        if (badge) badge.textContent = t(lm.titleKey);
+        const el = marker.getElement();
+        if (lm.type !== "venue" && el) {
+          el.setAttribute("title", t(lm.titleKey));
+          el.setAttribute("aria-label", t(lm.titleKey));
+        }
         if (marker.getPopup()) marker.getPopup().setHTML(buildPopupHtml(lm));
       });
     }
@@ -959,17 +1005,21 @@
     });
   }
 
-  // Unified Floating + / - Zoom Buttons for Both Map Engines
+  // Unified Floating + / - / Reset Angle Controls
   const mapZoomInBtn = document.getElementById("map-zoom-in");
   const mapZoomOutBtn = document.getElementById("map-zoom-out");
+  const mapResetAngleBtn = document.getElementById("map-reset-angle");
   if (mapZoomInBtn && mapZoomOutBtn) {
     mapZoomInBtn.addEventListener("click", function () {
-      if (activeMapEngine === "leaflet" && leafletMap) leafletMap.zoomIn();
-      else if (activeMapEngine === "maplibre" && maplibreMap) maplibreMap.zoomIn();
+      if (maplibreMap) maplibreMap.zoomIn({ duration: 300 });
     });
     mapZoomOutBtn.addEventListener("click", function () {
-      if (activeMapEngine === "leaflet" && leafletMap) leafletMap.zoomOut();
-      else if (activeMapEngine === "maplibre" && maplibreMap) maplibreMap.zoomOut();
+      if (maplibreMap) maplibreMap.zoomOut({ duration: 300 });
+    });
+  }
+  if (mapResetAngleBtn) {
+    mapResetAngleBtn.addEventListener("click", function () {
+      focusLandmark("overview");
     });
   }
 
@@ -980,70 +1030,38 @@
       chip.setAttribute("aria-pressed", String(isActive));
     });
 
-    if (activeMapEngine === "leaflet" && leafletMap) {
-      if (target === "overview") {
-        leafletMap.closePopup();
-        fitLeafletOverview(true);
-      } else if (LANDMARKS[target]) {
-        const lm = LANDMARKS[target];
-        leafletMap.flyTo([lm.lat, lm.lng], 17.5, { duration: 0.7 });
-        if (leafletMarkers[target]) leafletMarkers[target].openPopup();
-      }
-    } else if (activeMapEngine === "maplibre" && maplibreMap) {
-      Object.keys(maplibreMarkers).forEach(function (k) {
-        const p = maplibreMarkers[k].getPopup();
-        if (p && p.isOpen()) p.remove();
+    if (!maplibreMap) return;
+
+    Object.keys(maplibreMarkers).forEach(function (k) {
+      const p = maplibreMarkers[k].getPopup();
+      if (p && p.isOpen()) p.remove();
+    });
+
+    if (target === "overview") {
+      const cam = getOverviewCamera();
+      maplibreMap.flyTo({
+        center: cam.center,
+        zoom: cam.zoom,
+        pitch: cam.pitch,
+        bearing: cam.bearing,
+        duration: 850,
       });
-      if (target === "overview") {
-        maplibreMap.flyTo({
-          center: [103.85755, 1.30015],
-          zoom: 16.4,
-          pitch: 52,
-          bearing: -22,
-          duration: 850,
-        });
-      } else if (LANDMARKS[target]) {
-        const lm = LANDMARKS[target];
-        maplibreMap.flyTo({
-          center: [lm.lng, lm.lat],
-          zoom: 17.6,
-          pitch: 58,
-          bearing: target === "parking" ? -35 : -18,
-          duration: 850,
-        });
-        if (maplibreMarkers[target]) maplibreMarkers[target].togglePopup();
-      }
+    } else if (LANDMARKS[target]) {
+      const lm = LANDMARKS[target];
+      maplibreMap.flyTo({
+        center: [lm.lng, lm.lat],
+        zoom: 17.7,
+        pitch: 60,
+        bearing: target === "parking" ? -38 : target === "mrt" ? -12 : -22,
+        duration: 850,
+      });
+      if (maplibreMarkers[target]) maplibreMarkers[target].togglePopup();
     }
   }
 
-  document.querySelectorAll(".js-map-engine").forEach(function (btn) {
+  document.querySelectorAll(".js-map-mode").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      const nextEngine = btn.getAttribute("data-engine");
-      if (nextEngine === activeMapEngine) return;
-      activeMapEngine = nextEngine;
-
-      document.querySelectorAll(".js-map-engine").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b.getAttribute("data-engine") === activeMapEngine));
-      });
-
-      if (activeMapEngine === "leaflet") {
-        maplibreContainer.hidden = true;
-        leafletContainer.hidden = false;
-        if (!leafletMap) initLeafletMap();
-        setTimeout(function () {
-          if (leafletMap) leafletMap.invalidateSize();
-        }, 60);
-      } else {
-        leafletContainer.hidden = true;
-        maplibreContainer.hidden = false;
-        if (!maplibreMap) {
-          initMapLibreMap();
-        } else {
-          setTimeout(function () {
-            maplibreMap.resize();
-          }, 60);
-        }
-      }
+      applyMapMode(btn.getAttribute("data-mode"));
     });
   });
 
@@ -1053,8 +1071,8 @@
     });
   });
 
-  // Initialize default Leaflet 2D map
-  initLeafletMap();
+  // Initialize tilted 3D Satellite Hybrid map immediately
+  initMapLibreMap();
 
   // --------------------------------------------------------------------------
   // 6. Calendar (.ics) Download Generator
