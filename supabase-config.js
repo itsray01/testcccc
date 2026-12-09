@@ -18,6 +18,10 @@
     {
       SUPABASE_URL: "https://fsvqxbzukihwxrolezbh.supabase.co",
       SUPABASE_ANON_KEY: "sb_publishable_WEdVY1A0wl8dvIRafza_Pw_T9VHNtl8",
+      // Optional: paste your deployed Google Apps Script Web App (/exec) URL
+      // from google-sheets/Code.gs for automatic live Google Sheets syncing.
+      GOOGLE_SHEETS_WEBHOOK_URL: "",
+      GOOGLE_SHEET_URL: "",
       // Passcode for /admin (Couple Admin & Glasshouse Seating Chart)
       ADMIN_PASSCODE: "Seahlene",
     },

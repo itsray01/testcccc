@@ -15,6 +15,8 @@
   const LOCAL_GROUPS_KEY = "seahyi_charlene_groups_v4";
   const LOCAL_LABELS_KEY = "seahyi_charlene_table_labels_v2";
   const SESSION_UNLOCK_KEY = "seahyi_charlene_admin_unlocked_v2";
+  const SHEETS_WEBHOOK_KEY = "seahyi_charlene_sheets_webhook_v1";
+  const SHEETS_URL_KEY = "seahyi_charlene_sheets_url_v1";
 
   // Exact Andaz Singapore — The Glasshouse (Level 3) Floorplan Tables (220 pax total)
   const GLASSHOUSE_TABLES = [
@@ -142,6 +144,7 @@
   let trackerSearch = "";
   let dragPayload = null; // { kind: "group" | "guest", groupId, guestId }
   let toastTimer = null;
+  let autoRefreshTimer = null;
 
   // DOM References
   const adminGate = document.getElementById("admin-gate");
@@ -150,9 +153,12 @@
   const gatePasscodeInput = document.getElementById("gate-passcode");
   const gateError = document.getElementById("gate-error");
   const lockAdminBtn = document.getElementById("lock-admin-btn");
+  const rsvpTabCountEl = document.getElementById("rsvp-tab-count");
 
   const dbStatusBtn = document.getElementById("db-status-btn");
   const dbStatusLabel = document.getElementById("db-status-label");
+  const refreshDataBtn = document.getElementById("refresh-data-btn");
+  const googleSheetBtn = document.getElementById("google-sheet-btn");
   const resetDemoBtn = document.getElementById("reset-demo-btn");
   const exportCsvBtn = document.getElementById("export-csv-btn");
   const addPartyBtn = document.getElementById("add-party-btn");
@@ -188,6 +194,14 @@
 
   const supabaseModal = document.getElementById("supabase-modal");
   const supabaseStatusCopy = document.getElementById("supabase-status-copy");
+  const sheetsModal = document.getElementById("sheets-modal");
+  const copySheetsBtn = document.getElementById("copy-sheets-btn");
+  const modalExportCsvBtn = document.getElementById("modal-export-csv-btn");
+  const openSheetLink = document.getElementById("open-sheet-link");
+  const sheetsSyncForm = document.getElementById("sheets-sync-form");
+  const sheetsWebhookInput = document.getElementById("sheets-webhook-input");
+  const sheetsUrlInput = document.getElementById("sheets-url-input");
+  const syncSheetsBtn = document.getElementById("sync-sheets-btn");
   const adminToast = document.getElementById("admin-toast");
 
   function escapeHtml(str) {
@@ -196,6 +210,25 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function formatSgtDate(isoStr) {
+    if (!isoStr) return "—";
+    try {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "—";
+      return d.toLocaleString("en-SG", {
+        timeZone: "Asia/Singapore",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      });
+    } catch (e) {
+      return "—";
+    }
   }
 
   function showToast(msg) {
@@ -601,6 +634,9 @@
     document.getElementById("kpi-declined").textContent = String(declinedCount);
     document.getElementById("kpi-dietary").textContent = String(specialTotal);
     document.getElementById("kpi-dietary-sub").textContent = dietBreakdown || "All standard menus";
+    if (rsvpTabCountEl) {
+      rsvpTabCountEl.textContent = String(attendingCount + declinedCount);
+    }
   }
 
   function renderFloorplanTables() {
@@ -1043,7 +1079,9 @@
                 ? '<p class="tracker-group-card__notes">' + escapeHtml(grp.notes) + "</p>"
                 : "") +
               '<div class="party-card__actions">' +
-              '<span class="tracker-group-card__contact">Consolidated Party</span>' +
+              '<span class="tracker-group-card__contact">RSVP&rsquo;d ' +
+              escapeHtml(formatSgtDate(grp.created_at)) +
+              "</span>" +
               '<button type="button" class="btn-link btn-link--danger js-delete-party" data-group-id="' +
               escapeHtml(grp.id) +
               '">Remove Party</button>' +
@@ -1068,7 +1106,7 @@
 
     trackerContentEl.innerHTML =
       '<div class="tracker-table-wrap"><table class="tracker-table"><thead><tr>' +
-      "<th>Guest Name</th><th>Party Group</th><th>Status</th><th>Dietary</th><th>Glasshouse Table</th><th>Notes</th>" +
+      "<th>Guest Name</th><th>Party Group</th><th>Status</th><th>Dietary</th><th>Glasshouse Table</th><th>Contact</th><th>RSVP Date (SGT)</th><th>Notes</th>" +
       "</tr></thead><tbody>" +
       flatRows
         .map(function (row) {
@@ -1100,6 +1138,12 @@
                 buildTableOptionsHtml(g.table_id || "") +
                 "</select>"
               : "—") +
+            "</td>" +
+            "<td>" +
+            escapeHtml(grp.primary_contact || "—") +
+            "</td>" +
+            "<td>" +
+            escapeHtml(formatSgtDate(grp.created_at)) +
             "</td>" +
             "<td>" +
             escapeHtml(grp.notes || "—") +
@@ -1183,6 +1227,212 @@
   }
 
   // --------------------------------------------------------------------------
+  // Google Sheet Copy (TSV) & Live Apps Script Sync
+  // --------------------------------------------------------------------------
+  function getSavedSheetsWebhook() {
+    try {
+      const local = localStorage.getItem(SHEETS_WEBHOOK_KEY);
+      if (local && local.trim()) return local.trim();
+    } catch (e) {
+      // ignore
+    }
+    return String(CONFIG.GOOGLE_SHEETS_WEBHOOK_URL || "").trim();
+  }
+
+  function getSavedSheetUrl() {
+    try {
+      const local = localStorage.getItem(SHEETS_URL_KEY);
+      if (local && local.trim()) return local.trim();
+    } catch (e) {
+      // ignore
+    }
+    return String(CONFIG.GOOGLE_SHEET_URL || "").trim();
+  }
+
+  function buildSheetExportPayload() {
+    const all = [];
+    groups.forEach(function (grp) {
+      (grp.guests || []).forEach(function (g) {
+        all.push({ group: grp, guest: g });
+      });
+    });
+
+    const rsvpRows = all.map(function (item) {
+      const tId = item.guest.table_id || "";
+      const tMeta = tId ? getTableMeta(tId) : null;
+      return [
+        formatSgtDate(item.group.created_at),
+        item.group.group_name || "",
+        item.guest.full_name || "",
+        item.group.attending ? "Attending" : "Declined",
+        DIETARY_LABELS[item.guest.dietary] || item.guest.dietary || "Standard",
+        tMeta ? tMeta.display : item.group.attending ? "Unseated" : "Declined",
+        tId ? tableLabels[tId] || "" : "",
+        item.group.primary_contact || "",
+        item.group.notes || "",
+      ];
+    });
+
+    const tableRows = GLASSHOUSE_TABLES.map(function (tb) {
+      const entries = getSeatedGuestsForTable(tb.id);
+      const dietMap = {};
+      entries.forEach(function (e) {
+        const d = e.guest.dietary;
+        if (d && d !== "none") {
+          dietMap[d] = (dietMap[d] || 0) + 1;
+        }
+      });
+      const dietSummary = Object.keys(dietMap)
+        .map(function (k) {
+          return dietMap[k] + "x " + (DIETARY_LABELS[k] || k);
+        })
+        .join(", ");
+      const names = entries
+        .map(function (e) {
+          return e.guest.full_name;
+        })
+        .join(", ");
+      return [
+        tb.display,
+        tableLabels[tb.id] || "",
+        entries.length,
+        tb.capacity,
+        Math.max(0, tb.capacity - entries.length),
+        dietSummary || "Standard",
+        names || "—",
+      ];
+    });
+
+    return { rsvpRows: rsvpRows, tableRows: tableRows };
+  }
+
+  async function copyForGoogleSheets() {
+    const header = [
+      "RSVP Date (SGT)",
+      "Party / Group",
+      "Guest Name",
+      "Status",
+      "Dietary",
+      "Glasshouse Table",
+      "Table Label",
+      "Contact",
+      "Notes",
+    ];
+    const data = buildSheetExportPayload();
+    const tsv = [header]
+      .concat(data.rsvpRows)
+      .map(function (cols) {
+        return cols
+          .map(function (val) {
+            return String(val == null ? "" : val).replace(/[\t\r\n]+/g, " ");
+          })
+          .join("\t");
+      })
+      .join("\n");
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(tsv);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = tsv;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      showToast("Copied " + data.rsvpRows.length + " guests! Paste into cell A1 in Google Sheets.");
+    } catch (err) {
+      showToast("Could not access clipboard — use Download CSV instead.");
+    }
+  }
+
+  function updateOpenSheetLink(url) {
+    if (!openSheetLink) return;
+    if (url) {
+      openSheetLink.href = url;
+      openSheetLink.textContent = "Open Google Sheet \u2197";
+    } else {
+      openSheetLink.href = "https://sheets.new";
+      openSheetLink.textContent = "New Google Sheet \u2197";
+    }
+  }
+
+  function openSheetsModal() {
+    if (!sheetsModal) return;
+    const webhook = getSavedSheetsWebhook();
+    const sheetUrl = getSavedSheetUrl();
+    if (sheetsWebhookInput) sheetsWebhookInput.value = webhook;
+    if (sheetsUrlInput) sheetsUrlInput.value = sheetUrl;
+    updateOpenSheetLink(sheetUrl);
+    sheetsModal.hidden = false;
+  }
+
+  async function syncToGoogleSheet(webhookUrl, sheetUrl) {
+    const cleanWebhook = String(webhookUrl || "").trim();
+    const cleanSheet = String(sheetUrl || "").trim();
+
+    try {
+      if (cleanWebhook) localStorage.setItem(SHEETS_WEBHOOK_KEY, cleanWebhook);
+      else localStorage.removeItem(SHEETS_WEBHOOK_KEY);
+      if (cleanSheet) localStorage.setItem(SHEETS_URL_KEY, cleanSheet);
+      else localStorage.removeItem(SHEETS_URL_KEY);
+    } catch (e) {
+      // ignore
+    }
+    updateOpenSheetLink(cleanSheet);
+
+    if (!cleanWebhook) {
+      showToast("Saved! Paste your Apps Script /exec URL to enable 1-click live sync.");
+      return;
+    }
+
+    const payload = buildSheetExportPayload();
+    if (syncSheetsBtn) {
+      syncSheetsBtn.disabled = true;
+      syncSheetsBtn.textContent = "Syncing...";
+    }
+
+    try {
+      const res = await fetch(cleanWebhook, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          mode: "full_sync",
+          rsvpRows: payload.rsvpRows,
+          tableRows: payload.tableRows,
+        }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      let json = null;
+      try {
+        json = await res.json();
+      } catch (e) {
+        // opaque / plain response
+      }
+      if (json && json.sheetUrl && !cleanSheet) {
+        try {
+          localStorage.setItem(SHEETS_URL_KEY, json.sheetUrl);
+        } catch (e) {
+          // ignore
+        }
+        if (sheetsUrlInput) sheetsUrlInput.value = json.sheetUrl;
+        updateOpenSheetLink(json.sheetUrl);
+      }
+      showToast("Synced " + payload.rsvpRows.length + " guests & 18 tables to Google Sheet!");
+    } catch (err) {
+      showToast("Could not reach Apps Script URL. Check deployment is set to 'Anyone'.");
+    } finally {
+      if (syncSheetsBtn) {
+        syncSheetsBtn.disabled = false;
+        syncSheetsBtn.textContent = "Sync Now to Google Sheet";
+      }
+    }
+  }
+
+  // --------------------------------------------------------------------------
   // Add Party Modal Helpers
   // --------------------------------------------------------------------------
   function appendManualGuestRow(nameVal) {
@@ -1242,9 +1492,22 @@
     }
 
     loadAllData();
+
+    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+    if (IS_SUPABASE_LIVE) {
+      autoRefreshTimer = setInterval(function () {
+        if (!document.hidden && !adminApp.hidden && !dragPayload) {
+          loadAllData();
+        }
+      }, 30000);
+    }
   }
 
   function lockAdmin() {
+    if (autoRefreshTimer) {
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = null;
+    }
     try {
       sessionStorage.removeItem(SESSION_UNLOCK_KEY);
     } catch (e) {
@@ -1455,6 +1718,39 @@
     supabaseModal.hidden = false;
   });
 
+  if (refreshDataBtn) {
+    refreshDataBtn.addEventListener("click", async function () {
+      refreshDataBtn.disabled = true;
+      refreshDataBtn.textContent = "Syncing...";
+      try {
+        await loadAllData();
+        showToast("Refreshed latest RSVPs.");
+      } finally {
+        refreshDataBtn.disabled = false;
+        refreshDataBtn.textContent = "Refresh";
+      }
+    });
+  }
+
+  if (googleSheetBtn) {
+    googleSheetBtn.addEventListener("click", openSheetsModal);
+  }
+  if (copySheetsBtn) {
+    copySheetsBtn.addEventListener("click", copyForGoogleSheets);
+  }
+  if (modalExportCsvBtn) {
+    modalExportCsvBtn.addEventListener("click", exportCsv);
+  }
+  if (sheetsSyncForm) {
+    sheetsSyncForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      await syncToGoogleSheet(
+        sheetsWebhookInput ? sheetsWebhookInput.value : "",
+        sheetsUrlInput ? sheetsUrlInput.value : ""
+      );
+    });
+  }
+
   resetDemoBtn.addEventListener("click", function () {
     if (!window.confirm("Reset guest list & seating back to the initial family list?")) return;
     groups = createInitialGroups();
@@ -1503,10 +1799,11 @@
     btn.addEventListener("click", function () {
       addPartyModal.hidden = true;
       supabaseModal.hidden = true;
+      if (sheetsModal) sheetsModal.hidden = true;
     });
   });
 
-  [addPartyModal, supabaseModal].forEach(function (modal) {
+  [addPartyModal, supabaseModal, sheetsModal].filter(Boolean).forEach(function (modal) {
     modal.addEventListener("click", function (event) {
       if (event.target === modal) modal.hidden = true;
     });

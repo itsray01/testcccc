@@ -339,6 +339,9 @@ a {
 }
 
 .admin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   border: 0;
   background: transparent;
   padding: 7px 18px;
@@ -352,8 +355,28 @@ a {
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+.admin-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(58, 68, 48, 0.12);
+  color: var(--ink-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
 .admin-tab[aria-selected="true"] {
   background: var(--accent-olive);
+  color: #ffffff;
+}
+
+.admin-tab[aria-selected="true"] .admin-tab__badge {
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
 
@@ -1387,6 +1410,54 @@ a {
   border-radius: 5px;
   font-size: 12px;
   color: var(--ink-primary);
+}
+
+.sheets-intro {
+  margin: 0 0 14px;
+}
+
+.sheets-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sheets-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.sheets-hint code {
+  background: var(--bg-cream);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--ink-primary);
+}
+
+.sheets-divider {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 16px 0;
+}
+
+.sheets-setup-details {
+  background: var(--bg-cream);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+}
+
+.sheets-setup-details summary {
+  font-weight: 600;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.sheets-setup-details .supabase-steps {
+  margin: 10px 0 4px;
 }
 
 .admin-toast {

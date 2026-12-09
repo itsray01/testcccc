@@ -20,6 +20,7 @@
     }
     return Object.assign(base, extra || {});
   }
+  const GOOGLE_SHEETS_WEBHOOK_URL = (WEDDING_CFG.GOOGLE_SHEETS_WEBHOOK_URL || "").trim();
   const RSVP_ENDPOINT = "";
   const WISHES_ENDPOINT = "";
 
@@ -3135,44 +3136,116 @@
     // 1. Live Supabase sync (if configured in supabase-config.js)
     if (SUPABASE_URL && SUPABASE_ANON_KEY) {
       try {
-        const grpRes = await fetch(SUPABASE_URL + "/rest/v1/rsvp_groups", {
-          method: "POST",
-          headers: buildSupabaseHeaders({
-            "Content-Type": "application/json",
-            Prefer: "return=representation",
-          }),
-          body: JSON.stringify({
-            group_name: derivedGroupName,
-            primary_contact: payload.contact || "",
-            attending: isAttending,
-            notes: payload.note || "",
-          }),
-        });
-        if (grpRes.ok) {
-          const grpRows = await grpRes.json();
-          const grpRow = Array.isArray(grpRows) ? grpRows[0] : grpRows;
-          if (grpRow && grpRow.id) {
-            await fetch(SUPABASE_URL + "/rest/v1/rsvp_guests", {
-              method: "POST",
+        let groupId = payload.supabaseGroupId || "";
+        if (groupId) {
+          const patchRes = await fetch(
+            SUPABASE_URL + "/rest/v1/rsvp_groups?id=eq." + encodeURIComponent(groupId),
+            {
+              method: "PATCH",
               headers: buildSupabaseHeaders({
                 "Content-Type": "application/json",
+                Prefer: "return=representation",
               }),
-              body: JSON.stringify(
-                allGuests.map(function (g) {
-                  return {
-                    group_id: grpRow.id,
-                    full_name: g.full_name,
-                    is_primary: g.is_primary,
-                    dietary: g.dietary,
-                    table_id: null,
-                  };
-                })
-              ),
-            });
+              body: JSON.stringify({
+                group_name: derivedGroupName,
+                primary_contact: payload.contact || "",
+                attending: isAttending,
+                notes: payload.note || "",
+              }),
+            }
+          );
+          const patched = patchRes.ok ? await patchRes.json() : [];
+          if (!Array.isArray(patched) || !patched.length) {
+            groupId = "";
+          } else {
+            await fetch(
+              SUPABASE_URL + "/rest/v1/rsvp_guests?group_id=eq." + encodeURIComponent(groupId),
+              {
+                method: "DELETE",
+                headers: buildSupabaseHeaders(),
+              }
+            );
           }
+        }
+
+        if (!groupId) {
+          const grpRes = await fetch(SUPABASE_URL + "/rest/v1/rsvp_groups", {
+            method: "POST",
+            headers: buildSupabaseHeaders({
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            }),
+            body: JSON.stringify({
+              group_name: derivedGroupName,
+              primary_contact: payload.contact || "",
+              attending: isAttending,
+              notes: payload.note || "",
+            }),
+          });
+          if (grpRes.ok) {
+            const grpRows = await grpRes.json();
+            const grpRow = Array.isArray(grpRows) ? grpRows[0] : grpRows;
+            if (grpRow && grpRow.id) groupId = grpRow.id;
+          }
+        }
+
+        if (groupId) {
+          payload.supabaseGroupId = groupId;
+          await fetch(SUPABASE_URL + "/rest/v1/rsvp_guests", {
+            method: "POST",
+            headers: buildSupabaseHeaders({
+              "Content-Type": "application/json",
+            }),
+            body: JSON.stringify(
+              allGuests.map(function (g) {
+                return {
+                  group_id: groupId,
+                  full_name: g.full_name,
+                  is_primary: g.is_primary,
+                  dietary: g.dietary,
+                  table_id: null,
+                };
+              })
+            ),
+          });
         }
       } catch (e) {
         // Still save locally so confirmation succeeds smoothly
+      }
+    }
+
+    // 1b. Optional live Google Sheets Apps Script webhook (CORS-safe text/plain)
+    if (GOOGLE_SHEETS_WEBHOOK_URL) {
+      try {
+        const dietNames = {
+          none: "Standard",
+          vegetarian: "Vegetarian",
+          halal: "Halal / No Pork",
+          seafood: "Seafood Allergy",
+          kids: "Kids Meal / Baby Chair",
+          other: "Special Diet",
+        };
+        await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            mode: "append_rsvp",
+            submittedAt: payload.submittedAt,
+            groupName: derivedGroupName,
+            attending: isAttending,
+            contact: payload.contact || "",
+            notes: payload.note || "",
+            guests: allGuests.map(function (g) {
+              return {
+                full_name: g.full_name,
+                dietary: g.dietary,
+                dietaryLabel: dietNames[g.dietary] || g.dietary || "Standard",
+              };
+            }),
+          }),
+        });
+      } catch (e) {
+        // Non-blocking: Supabase already saved the RSVP
       }
     }
 
@@ -3269,6 +3342,8 @@
 
     const payload = {
       localGroupId: lastSavedRsvp && lastSavedRsvp.localGroupId ? lastSavedRsvp.localGroupId : "",
+      supabaseGroupId:
+        lastSavedRsvp && lastSavedRsvp.supabaseGroupId ? lastSavedRsvp.supabaseGroupId : "",
       firstName: firstName,
       lastName: lastName,
       contact: contact,
