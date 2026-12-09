@@ -18,14 +18,20 @@ let cachedExpiryMs = 0;
 
 function getCorsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGIN || "https://itsray01.github.io").replace(/\/+$/, "");
+  const allowedList = (env.ALLOWED_ORIGIN || "https://itsray01.github.io")
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+  const isVercel = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
   const isAllowed =
-    origin === allowed ||
+    allowedList.includes(origin) ||
+    isVercel ||
     origin.startsWith("http://localhost:") ||
     origin.startsWith("http://127.0.0.1:");
 
   return {
-    "Access-Control-Allow-Origin": isAllowed ? origin : allowed,
+    "Access-Control-Allow-Origin": isAllowed ? origin : allowedList[0] || "*",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",

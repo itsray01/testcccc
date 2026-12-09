@@ -18,8 +18,8 @@
     {
       SUPABASE_URL: "",
       SUPABASE_ANON_KEY: "",
-      // Passcode for /admin.html (default: wedding date 12 June 2027 -> 120627)
-      ADMIN_PASSCODE: "120627",
+      // Passcode for /admin (Couple Admin & Glasshouse Seating Chart)
+      ADMIN_PASSCODE: "Seahlene",
     },
     global.WEDDING_CONFIG || {}
   );

@@ -9,12 +9,12 @@
   const CONFIG = window.WEDDING_CONFIG || {};
   const SUPABASE_URL = (CONFIG.SUPABASE_URL || "").replace(/\/+$/, "");
   const SUPABASE_ANON_KEY = CONFIG.SUPABASE_ANON_KEY || "";
-  const ADMIN_PASSCODE = String(CONFIG.ADMIN_PASSCODE || "120627");
+  const ADMIN_PASSCODE = String(CONFIG.ADMIN_PASSCODE || "Seahlene");
   const IS_SUPABASE_LIVE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
   const LOCAL_GROUPS_KEY = "seahyi_charlene_groups_v4";
   const LOCAL_LABELS_KEY = "seahyi_charlene_table_labels_v2";
-  const SESSION_UNLOCK_KEY = "seahyi_charlene_admin_unlocked";
+  const SESSION_UNLOCK_KEY = "seahyi_charlene_admin_unlocked_v2";
 
   // Exact Andaz Singapore — The Glasshouse (Level 3) Floorplan Tables (220 pax total)
   const GLASSHOUSE_TABLES = [
@@ -149,7 +149,7 @@
   const gateForm = document.getElementById("gate-form");
   const gatePasscodeInput = document.getElementById("gate-passcode");
   const gateError = document.getElementById("gate-error");
-  const gateDemoBtn = document.getElementById("gate-demo-btn");
+  const lockAdminBtn = document.getElementById("lock-admin-btn");
 
   const dbStatusBtn = document.getElementById("db-status-btn");
   const dbStatusLabel = document.getElementById("db-status-label");
@@ -1238,10 +1238,23 @@
         escapeHtml(SUPABASE_URL) +
         "</code>). RSVPs, Wishes, and Glasshouse table assignments sync in real time across devices.";
     } else {
-      dbStatusLabel.textContent = "Demo Mode · Connect Supabase";
+      dbStatusLabel.textContent = "Local Mode · Connect Supabase";
     }
 
     loadAllData();
+  }
+
+  function lockAdmin() {
+    try {
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+    } catch (e) {
+      // ignore
+    }
+    adminApp.hidden = true;
+    adminGate.hidden = false;
+    gateError.hidden = true;
+    gatePasscodeInput.value = "";
+    gatePasscodeInput.focus();
   }
 
   gateForm.addEventListener("submit", function (e) {
@@ -1255,8 +1268,8 @@
     }
   });
 
-  if (gateDemoBtn) {
-    gateDemoBtn.addEventListener("click", unlockAdmin);
+  if (lockAdminBtn) {
+    lockAdminBtn.addEventListener("click", lockAdmin);
   }
 
   // Top Workspace Tabs
@@ -1499,13 +1512,10 @@
     });
   });
 
-  // Auto-unlock if already unlocked in this session or ?demo=1 query param
+  // Auto-unlock only if already authenticated in this browser tab session
   let autoUnlock = false;
   try {
-    if (
-      sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1" ||
-      new URLSearchParams(window.location.search).get("demo") === "1"
-    ) {
+    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1") {
       autoUnlock = true;
     }
   } catch (e) {

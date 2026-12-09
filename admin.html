@@ -26,31 +26,22 @@
         </p>
 
         <form class="gate-form" id="gate-form">
-          <label class="gate-label" for="gate-passcode">Couple Passcode</label>
+          <label class="gate-label" for="gate-passcode">Couple Password</label>
           <div class="gate-input-row">
             <input
               type="password"
               id="gate-passcode"
               class="gate-input"
-              placeholder="Wedding date (e.g. 120627)"
-              autocomplete="off"
-              inputmode="numeric"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              required
             />
             <button type="submit" class="btn btn--primary">Unlock</button>
           </div>
           <p class="gate-error" id="gate-error" role="alert" hidden>
-            Incorrect passcode. Hint: wedding date DDMMYY (120627).
+            Incorrect password. Please try again.
           </p>
         </form>
-
-        <div class="gate-demo-wrap" id="gate-demo-wrap">
-          <button type="button" class="btn btn--gold-outline btn--full" id="gate-demo-btn">
-            Open Seating Studio (Quick Access)
-          </button>
-          <p class="gate-hint">
-            Pre-loaded with Bride&rsquo;s side family list &amp; synced with RSVPs from the invite.
-          </p>
-        </div>
 
         <a href="index.html" class="gate-back-link">&larr; Return to Wedding Invitation</a>
       </div>
@@ -101,13 +92,16 @@
               title="Database connection status"
             >
               <span class="status-pill__dot" aria-hidden="true"></span>
-              <span id="db-status-label">Demo Mode</span>
+              <span id="db-status-label">Local Mode</span>
             </button>
             <button type="button" class="btn btn--outline btn--sm" id="add-party-btn">
               + Add Party
             </button>
             <button type="button" class="btn btn--primary btn--sm" id="export-csv-btn">
               Export CSV
+            </button>
+            <button type="button" class="btn btn--outline btn--sm" id="lock-admin-btn">
+              Lock
             </button>
             <a href="index.html" class="admin-site-link">&larr; Invite</a>
           </div>
