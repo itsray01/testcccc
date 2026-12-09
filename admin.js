@@ -12,8 +12,8 @@
   const ADMIN_PASSCODE = String(CONFIG.ADMIN_PASSCODE || "120627");
   const IS_SUPABASE_LIVE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-  const LOCAL_GROUPS_KEY = "seahyi_charlene_groups_v2";
-  const LOCAL_LABELS_KEY = "seahyi_charlene_table_labels_v1";
+  const LOCAL_GROUPS_KEY = "seahyi_charlene_groups_v3";
+  const LOCAL_LABELS_KEY = "seahyi_charlene_table_labels_v2";
   const SESSION_UNLOCK_KEY = "seahyi_charlene_admin_unlocked";
 
   // Exact Andaz Singapore — The Glasshouse (Level 3) Floorplan Tables (220 pax total)
@@ -49,156 +49,44 @@
 
   function getDefaultTableLabels() {
     return {
-      VIP1: "Groom's Immediate Family",
-      VIP2: "Bride's Immediate Family",
-      "3": "Bride's Friends",
-      "11": "Groom's Friends",
-      "4": "Bride's Relatives",
-      "12": "Groom's Relatives",
+      VIP1: "Groom's Family (Seah)",
+      VIP2: "Bride's Family (Tan)",
     };
   }
 
-  function createDemoGroups() {
+  function createInitialGroups() {
     return [
       {
-        id: "demo-grp-vip1",
-        group_name: "Groom's Parents & Elders",
-        primary_contact: "+65 9111 2001",
+        id: "grp-bride-immediate",
+        group_name: "Tan Family (Bride's Immediate)",
+        primary_contact: "",
         attending: true,
-        notes: "VIP Table near stage",
-        created_at: "2026-12-01T04:00:00Z",
+        notes: "Bride's immediate family — VIP Table",
+        created_at: "2026-12-09T06:00:00Z",
         guests: [
-          { id: "dg-1", full_name: "Mr. Tan (Groom's Father)", is_primary: true, dietary: "none", table_id: "VIP1" },
-          { id: "dg-2", full_name: "Mrs. Tan (Groom's Mother)", is_primary: false, dietary: "none", table_id: "VIP1" },
-          { id: "dg-3", full_name: "Ah Ma (Paternal)", is_primary: false, dietary: "vegetarian", table_id: "VIP1" },
-          { id: "dg-4", full_name: "Elder Brother Wei Jie", is_primary: false, dietary: "none", table_id: "VIP1" },
-          { id: "dg-5", full_name: "Sister-in-Law Sharon", is_primary: false, dietary: "none", table_id: "VIP1" },
-          { id: "dg-6", full_name: "Uncle Richard", is_primary: false, dietary: "none", table_id: "VIP1" },
-          { id: "dg-7", full_name: "Auntie Shirley", is_primary: false, dietary: "none", table_id: "VIP1" },
-          { id: "dg-8", full_name: "Godmother Linda", is_primary: false, dietary: "none", table_id: "VIP1" },
+          { id: "g-mummy", full_name: "Mummy", is_primary: true, dietary: "none", table_id: "VIP2" },
+          { id: "g-uncle-zatt", full_name: "Uncle Zatt", is_primary: false, dietary: "none", table_id: "VIP2" },
+          { id: "g-ray-tan", full_name: "Ray Tan", is_primary: false, dietary: "none", table_id: "VIP2" },
+          { id: "g-ryan-tan", full_name: "Ryan Tan", is_primary: false, dietary: "none", table_id: "VIP2" },
+          { id: "g-renee-tan", full_name: "Renee Tan", is_primary: false, dietary: "none", table_id: "VIP2" },
         ],
       },
       {
-        id: "demo-grp-vip2",
-        group_name: "Bride's Parents & Elders",
-        primary_contact: "+65 9111 2002",
+        id: "grp-bride-extended",
+        group_name: "Bride's Family (Ng & Relatives)",
+        primary_contact: "",
         attending: true,
-        notes: "VIP Table left of aisle",
-        created_at: "2026-12-01T04:15:00Z",
+        notes: "Bride's side relatives",
+        created_at: "2026-12-09T06:05:00Z",
         guests: [
-          { id: "dg-9", full_name: "Mr. Tan (Bride's Father)", is_primary: true, dietary: "none", table_id: "VIP2" },
-          { id: "dg-10", full_name: "Mrs. Tan (Bride's Mother)", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "dg-11", full_name: "Grandma Lim", is_primary: false, dietary: "vegetarian", table_id: "VIP2" },
-          { id: "dg-12", full_name: "Charlene's Sister Chloe", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "dg-13", full_name: "Marcus Lee", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "dg-14", full_name: "Uncle Steven", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "dg-15", full_name: "Auntie Grace", is_primary: false, dietary: "none", table_id: "VIP2" },
-          { id: "dg-16", full_name: "Auntie Janet", is_primary: false, dietary: "seafood", table_id: "VIP2" },
-        ],
-      },
-      {
-        id: "demo-grp-nus",
-        group_name: "Charlene's NUS Clique",
-        primary_contact: "rachel.ng@example.com",
-        attending: true,
-        notes: "Would love to sit together along the long table!",
-        created_at: "2026-12-02T08:20:00Z",
-        guests: [
-          { id: "dg-17", full_name: "Rachel Ng", is_primary: true, dietary: "none", table_id: "3" },
-          { id: "dg-18", full_name: "Joel Koh", is_primary: false, dietary: "none", table_id: "3" },
-          { id: "dg-19", full_name: "Cheryl Lim", is_primary: false, dietary: "vegetarian", table_id: "3" },
-          { id: "dg-20", full_name: "Aisha Rahman", is_primary: false, dietary: "halal", table_id: "3" },
-          { id: "dg-21", full_name: "Hafiz Yusof", is_primary: false, dietary: "halal", table_id: "3" },
-          { id: "dg-22", full_name: "Natalie Goh", is_primary: false, dietary: "none", table_id: "3" },
-          { id: "dg-23", full_name: "Kenneth Chua", is_primary: false, dietary: "none", table_id: "3" },
-          { id: "dg-24", full_name: "Melissa Ong", is_primary: false, dietary: "none", table_id: "3" },
-        ],
-      },
-      {
-        id: "demo-grp-army",
-        group_name: "Seah Yi's Uni & Army Buddies",
-        primary_contact: "+65 9223 8810",
-        attending: true,
-        notes: "Ready for yum seng!",
-        created_at: "2026-12-03T10:05:00Z",
-        guests: [
-          { id: "dg-25", full_name: "Ryan Teo", is_primary: true, dietary: "none", table_id: "11" },
-          { id: "dg-26", full_name: "Amanda Sim", is_primary: false, dietary: "none", table_id: "11" },
-          { id: "dg-27", full_name: "Darren Wong", is_primary: false, dietary: "none", table_id: "11" },
-          { id: "dg-28", full_name: "Bryan Low", is_primary: false, dietary: "none", table_id: "11" },
-          { id: "dg-29", full_name: "Farhan Aziz", is_primary: false, dietary: "halal", table_id: "11" },
-          { id: "dg-30", full_name: "Nadia Salleh", is_primary: false, dietary: "halal", table_id: "11" },
-          { id: "dg-31", full_name: "Jeremy Yap", is_primary: false, dietary: "none", table_id: "11" },
-          { id: "dg-32", full_name: "Stephanie Ho", is_primary: false, dietary: "seafood", table_id: "11" },
-        ],
-      },
-      {
-        id: "demo-grp-lim",
-        group_name: "Uncle Lim Family (Unseated)",
-        primary_contact: "+65 9812 4409",
-        attending: true,
-        notes: "Bringing toddler Ethan — needs 1 baby chair please",
-        created_at: "2026-12-04T09:10:00Z",
-        guests: [
-          { id: "dg-33", full_name: "Uncle Boon Hock Lim", is_primary: true, dietary: "none", table_id: null },
-          { id: "dg-34", full_name: "Auntie Siew Lan", is_primary: false, dietary: "vegetarian", table_id: null },
-          { id: "dg-35", full_name: "Cousin Desmond Lim", is_primary: false, dietary: "none", table_id: null },
-          { id: "dg-36", full_name: "Joanne Chia", is_primary: false, dietary: "none", table_id: null },
-          { id: "dg-37", full_name: "Ethan Lim", is_primary: false, dietary: "kids", table_id: null },
-        ],
-      },
-      {
-        id: "demo-grp-work-c",
-        group_name: "Charlene's Work Team",
-        primary_contact: "hui.min@example.com",
-        attending: true,
-        notes: "Seated together if possible",
-        created_at: "2026-12-05T11:30:00Z",
-        guests: [
-          { id: "dg-38", full_name: "Hui Min Tay", is_primary: true, dietary: "none", table_id: null },
-          { id: "dg-39", full_name: "Priya Nair", is_primary: false, dietary: "vegetarian", table_id: null },
-          { id: "dg-40", full_name: "Daniel Tan", is_primary: false, dietary: "none", table_id: null },
-          { id: "dg-41", full_name: "Sabrina Yeo", is_primary: false, dietary: "none", table_id: null },
-          { id: "dg-42", full_name: "Kelvin Ng", is_primary: false, dietary: "none", table_id: null },
-          { id: "dg-43", full_name: "Evelyn Koh", is_primary: false, dietary: "none", table_id: null },
-        ],
-      },
-      {
-        id: "demo-grp-work-s",
-        group_name: "Seah Yi's Colleagues",
-        primary_contact: "+65 9665 3120",
-        attending: true,
-        notes: "",
-        created_at: "2026-12-06T06:45:00Z",
-        guests: [
-          { id: "dg-44", full_name: "Shawn Ong", is_primary: true, dietary: "none", table_id: null },
-          { id: "dg-45", full_name: "Clarissa Lau", is_primary: false, dietary: "none", table_id: null },
-          { id: "dg-46", full_name: "Arjun Menon", is_primary: false, dietary: "vegetarian", table_id: null },
-          { id: "dg-47", full_name: "Zhi Hao Peh", is_primary: false, dietary: "none", table_id: null },
-        ],
-      },
-      {
-        id: "demo-grp-david",
-        group_name: "Uncle David & Auntie Mei",
-        primary_contact: "+65 9334 1098",
-        attending: true,
-        notes: "Prefer near Bride's relatives",
-        created_at: "2026-12-07T02:20:00Z",
-        guests: [
-          { id: "dg-48", full_name: "Uncle David Wee", is_primary: true, dietary: "none", table_id: null },
-          { id: "dg-49", full_name: "Auntie Mei Ling", is_primary: false, dietary: "seafood", table_id: null },
-        ],
-      },
-      {
-        id: "demo-grp-declined",
-        group_name: "Cousin Jason & Kelly (Overseas)",
-        primary_contact: "jason.tan@example.com",
-        attending: false,
-        notes: "In Melbourne that week — sending warmest blessings!",
-        created_at: "2026-12-07T09:00:00Z",
-        guests: [
-          { id: "dg-50", full_name: "Jason Tan", is_primary: true, dietary: "none", table_id: null },
-          { id: "dg-51", full_name: "Kelly Pang", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-xian", full_name: "Xian", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-april-ng", full_name: "April Ng", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-dean-ng", full_name: "Dean Ng", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-emilin-ng", full_name: "Emilin Ng", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-teresa-ng", full_name: "Teresa Ng", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-benjamin", full_name: "Benjamin Bryant", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-athena", full_name: "Athena", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-joey", full_name: "Joey", is_primary: false, dietary: "none", table_id: null },
         ],
       },
     ];
@@ -207,7 +95,7 @@
   // State
   let groups = [];
   let tableLabels = {};
-  let selectedTableId = "VIP1";
+  let selectedTableId = "VIP2";
   let activeView = "seating"; // "seating" | "tracker"
   let partyFilter = "unseated"; // "unseated" | "all" | "seated"
   let partySearch = "";
@@ -313,35 +201,35 @@
   }
 
   function loadLocalData() {
-    const DEMO_SEEDED_KEY = "seahyi_charlene_demo_seeded_v1";
+    const SEEDED_KEY = "seahyi_charlene_seeded_v3";
     try {
       const rawGroups = localStorage.getItem(LOCAL_GROUPS_KEY);
-      const hasSeeded = localStorage.getItem(DEMO_SEEDED_KEY) === "1";
+      const hasSeeded = localStorage.getItem(SEEDED_KEY) === "1";
       const parsed = rawGroups ? JSON.parse(rawGroups) : [];
       const existing = Array.isArray(parsed) ? parsed : [];
 
       if (!hasSeeded) {
-        const demo = createDemoGroups();
+        const initial = createInitialGroups();
         const existingIds = new Set(
           existing.map(function (g) {
             return g && g.id;
           })
         );
         groups = existing.concat(
-          demo.filter(function (d) {
+          initial.filter(function (d) {
             return !existingIds.has(d.id);
           })
         );
-        localStorage.setItem(DEMO_SEEDED_KEY, "1");
+        localStorage.setItem(SEEDED_KEY, "1");
         saveLocalData();
       } else if (existing.length) {
         groups = existing;
       } else {
-        groups = createDemoGroups();
+        groups = createInitialGroups();
         saveLocalData();
       }
     } catch (e) {
-      groups = createDemoGroups();
+      groups = createInitialGroups();
     }
 
     try {
@@ -1517,12 +1405,12 @@
   });
 
   resetDemoBtn.addEventListener("click", function () {
-    if (!window.confirm("Reset demo parties & seating back to initial sample data?")) return;
-    groups = createDemoGroups();
+    if (!window.confirm("Reset guest list & seating back to the initial family list?")) return;
+    groups = createInitialGroups();
     tableLabels = getDefaultTableLabels();
     saveLocalData();
     renderAll();
-    showToast("Demo data reset.");
+    showToast("Reset to initial family list.");
   });
 
   mpAddGuestRowBtn.addEventListener("click", function () {
