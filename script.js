@@ -13,6 +13,13 @@
   const RSVP_ENDPOINT = "";
   const WISHES_ENDPOINT = "";
 
+  // Optional Google Maps Platform browser API key (HTTP-referrer restricted to
+  // https://itsray01.github.io/* with "Places API (New)" and "Routes API" enabled).
+  // When set, powers live Singapore postal code auto-fill & embedded Google Maps
+  // Public Transport (MRT/Bus) + Drive step-by-step routes.
+  const GOOGLE_MAPS_API_KEY =
+    (typeof window !== "undefined" && window.GOOGLE_MAPS_API_KEY) || "";
+
   // --------------------------------------------------------------------------
   // 1. Bilingual Translations (English & Simplified Chinese - Singapore)
   // --------------------------------------------------------------------------
@@ -72,10 +79,34 @@
       "attire.taupe": "Warm Taupe",
       "attire.charcoal": "Charcoal",
       "map.getDirections": "Get Directions",
-      "map.postalPh": "Your postal code",
-      "map.routeBtn": "Route",
+      "map.postalPh": "Postal code or area (e.g. 542302)",
+      "map.routeBtn": "Search",
       "map.modeBright": "Bright",
       "map.modeSatellite": "Satellite",
+      "map.modeTransit": "Public Transport",
+      "map.modeDrive": "Drive",
+      "map.clearRoute": "Clear",
+      "map.openRouteGoogle": "Open in Google Maps",
+      "map.fastest": "Fastest",
+      "map.fewestTransfers": "Fewest Transfers",
+      "map.alternative": "Alternative",
+      "map.searching": "Searching Singapore addresses...",
+      "map.calculating": "Calculating route to Andaz Singapore...",
+      "map.noMatches": "No matching Singapore address found. Try a 6-digit postal code or area.",
+      "map.noRoute": "Unable to fetch route right now. Open Google Maps below for live directions.",
+      "map.transferSingular": "1 transfer",
+      "map.transferPlural": "{n} transfers",
+      "map.directTransit": "Direct",
+      "map.stopSingular": "1 stop",
+      "map.stopPlural": "{n} stops",
+      "map.transitFallbackNotice":
+        "Live Google MRT & Bus steps load right here once a Google Maps API key is added. Tap below for live transit directions now.",
+      "map.transitApprox": "Est. Public Transport",
+      "map.transitStartStep": "Depart from {origin}",
+      "map.transitStartMeta": "Take nearest MRT or Bus toward Bugis MRT (EW12 / DT14)",
+      "map.transitFinalStep": "Alight at Bugis MRT (EW12 / DT14), Exit D",
+      "map.transitFinalMeta": "3 min sheltered walk via DUO Galleria to Andaz Singapore",
+      "map.driveArrive": "Arrive at Andaz Singapore (DUO Car Park / Main Lobby)",
       "map.venuePill": "Andaz Singapore · Bugis",
       "map.openMapsPill": "Open in Maps ↗",
       "map.focusOverview": "Overview",
@@ -285,10 +316,34 @@
       "attire.taupe": "暖灰褐",
       "attire.charcoal": "深炭灰",
       "map.getDirections": "路线导航",
-      "map.postalPh": "输入您的新加坡邮编",
-      "map.routeBtn": "导航",
+      "map.postalPh": "输入邮编或地区（如 542302）",
+      "map.routeBtn": "查询",
       "map.modeBright": "简约地图",
       "map.modeSatellite": "卫星",
+      "map.modeTransit": "公共交通",
+      "map.modeDrive": "驾车",
+      "map.clearRoute": "清除",
+      "map.openRouteGoogle": "在 Google 地图中打开路线",
+      "map.fastest": "最快",
+      "map.fewestTransfers": "最少换乘",
+      "map.alternative": "备选路线",
+      "map.searching": "正在搜索新加坡地址...",
+      "map.calculating": "正在规划前往新加坡安达仕酒店的路线...",
+      "map.noMatches": "未找到匹配的新加坡地址，请尝试 6 位邮编或地区名称。",
+      "map.noRoute": "暂时无法规划路线，请点击下方在 Google 地图中查看实时导航。",
+      "map.transferSingular": "换乘 1 次",
+      "map.transferPlural": "换乘 {n} 次",
+      "map.directTransit": "直达",
+      "map.stopSingular": "1 站",
+      "map.stopPlural": "{n} 站",
+      "map.transitFallbackNotice":
+        "配置 Google Maps API Key 后，此处将直接显示实时地铁与巴士换乘步骤。您也可点击下方立即查看 Google 地图公交导航。",
+      "map.transitApprox": "预估公共交通",
+      "map.transitStartStep": "从 {origin} 出发",
+      "map.transitStartMeta": "搭乘附近地铁或巴士前往武吉士地铁站（EW12 / DT14）",
+      "map.transitFinalStep": "于武吉士地铁站（EW12 / DT14）D 出口下车",
+      "map.transitFinalMeta": "经 DUO Galleria 有盖连道步行约 3 分钟直达安达仕酒店",
+      "map.driveArrive": "抵达新加坡安达仕酒店（DUO 停车场 / 酒店正门）",
       "map.venuePill": "新加坡安达仕酒店 · 武吉士",
       "map.openMapsPill": "在地图中打开 ↗",
       "map.focusOverview": "全景",
@@ -666,14 +721,221 @@
   ];
 
   const maplibreContainer = document.getElementById("maplibre-map");
+  const mapStageEl = maplibreContainer ? maplibreContainer.closest(".map-stage") : null;
+  const mapDirectionsBox = document.getElementById("map-directions-box");
+  const mapDirectionsForm = document.getElementById("map-directions-form");
+  const mapPostalInput = document.getElementById("map-postal-input");
+  const mapSuggestionsEl = document.getElementById("map-suggestions");
+  const mapRouteOverlay = document.getElementById("map-route-overlay");
+  const routeStatusEl = document.getElementById("route-status");
+  const routeOptionsEl = document.getElementById("route-options");
+  const routeSelectedBar = document.getElementById("route-selected-bar");
+  const routeSelectedSummary = document.getElementById("route-selected-summary");
+  const routeClearBtn = document.getElementById("route-clear-btn");
+  const routeOriginLabel = document.getElementById("route-origin-label");
+  const routeStepsEl = document.getElementById("route-steps");
+  const routeGmapsLink = document.getElementById("route-gmaps-link");
+  const routeTabButtons = document.querySelectorAll(".js-route-mode");
+
+  const DEST_QUERY = "Andaz Singapore, 5 Fraser Street, Singapore 189354";
+
+  // Curated Singapore postal directory (used for instant prefix auto-fill when no Google Maps key is set)
+  const SG_POSTAL_DIRECTORY = [
+    { postal: "542302", label: "302B ANCHORVALE LINK, ANCHORVALE COURT, SINGAPORE 542302", area: "Sengkang", lat: 1.38798, lng: 103.89086 },
+    { postal: "542316", label: "316B ANCHORVALE LINK, SINGAPORE 542316", area: "Sengkang", lat: 1.39175, lng: 103.88862 },
+    { postal: "542317", label: "317B ANCHORVALE ROAD, SINGAPORE 542317", area: "Sengkang", lat: 1.39242, lng: 103.88918 },
+    { postal: "542318", label: "318B ANCHORVALE LINK, SINGAPORE 542318", area: "Sengkang", lat: 1.39315, lng: 103.88958 },
+    { postal: "542350", label: "350B ANCHORVALE ROAD, SINGAPORE 542350", area: "Sengkang", lat: 1.39512, lng: 103.88672 },
+    { postal: "542301", label: "301B ANCHORVALE DRIVE, ANCHORVALE COURT, SINGAPORE 542301", area: "Sengkang", lat: 1.38764, lng: 103.89012 },
+    { postal: "545078", label: "COMPASS ONE, 1 SENGKANG SQUARE, SINGAPORE 545078", area: "Sengkang MRT", lat: 1.39244, lng: 103.89541 },
+    { postal: "828868", label: "WATERWAY POINT, 83 PUNGGOL CENTRAL, SINGAPORE 828868", area: "Punggol MRT", lat: 1.40668, lng: 103.90223 },
+    { postal: "238801", label: "ION ORCHARD, 2 ORCHARD TURN, SINGAPORE 238801", area: "Orchard", lat: 1.30402, lng: 103.83197 },
+    { postal: "238859", label: "313@SOMERSET, 313 ORCHARD ROAD, SINGAPORE 238859", area: "Somerset", lat: 1.30097, lng: 103.83842 },
+    { postal: "018956", label: "MARINA BAY SANDS, 10 BAYFRONT AVENUE, SINGAPORE 018956", area: "Bayfront", lat: 1.28341, lng: 103.86071 },
+    { postal: "048619", label: "ONE RAFFLES PLACE, 1 RAFFLES PLACE, SINGAPORE 048619", area: "Raffles Place", lat: 1.28436, lng: 103.85155 },
+    { postal: "078881", label: "TANJONG PAGAR CENTRE, 1 WALLICH STREET, SINGAPORE 078881", area: "Tanjong Pagar", lat: 1.27688, lng: 103.84583 },
+    { postal: "098585", label: "VIVOCITY, 1 HARBOURFRONT WALK, SINGAPORE 098585", area: "HarbourFront", lat: 1.26441, lng: 103.82226 },
+    { postal: "129588", label: "THE CLEMENTI MALL, 3155 COMMONWEALTH AVE WEST, SINGAPORE 129588", area: "Clementi", lat: 1.31495, lng: 103.76432 },
+    { postal: "168732", label: "TIONG BAHRU PLAZA, 302 TIONG BAHRU ROAD, SINGAPORE 168732", area: "Tiong Bahru", lat: 1.28647, lng: 103.82707 },
+    { postal: "188021", label: "BUGIS JUNCTION, 200 VICTORIA STREET, SINGAPORE 188021", area: "Bugis", lat: 1.29944, lng: 103.85549 },
+    { postal: "277675", label: "HOLLAND VILLAGE, 211 HOLLAND AVENUE, SINGAPORE 277675", area: "Holland Village", lat: 1.31144, lng: 103.79619 },
+    { postal: "307683", label: "VELOCITY @ NOVENA SQUARE, 238 THOMSON ROAD, SINGAPORE 307683", area: "Novena", lat: 1.31995, lng: 103.84395 },
+    { postal: "310530", label: "HDB HUB, 480 LORONG 6 TOA PAYOH, SINGAPORE 310530", area: "Toa Payoh", lat: 1.33235, lng: 103.84826 },
+    { postal: "409051", label: "PAYA LEBAR QUARTER, 10 PAYA LEBAR ROAD, SINGAPORE 409051", area: "Paya Lebar", lat: 1.31755, lng: 103.89262 },
+    { postal: "467360", label: "BEDOK MALL, 311 NEW UPPER CHANGI ROAD, SINGAPORE 467360", area: "Bedok", lat: 1.32476, lng: 103.92997 },
+    { postal: "529510", label: "TAMPINES MALL, 4 TAMPINES CENTRAL 5, SINGAPORE 529510", area: "Tampines", lat: 1.35252, lng: 103.94462 },
+    { postal: "556083", label: "NEX, 23 SERANGOON CENTRAL, SINGAPORE 556083", area: "Serangoon", lat: 1.35077, lng: 103.87212 },
+    { postal: "569933", label: "AMK HUB, 53 ANG MO KIO AVENUE 3, SINGAPORE 569933", area: "Ang Mo Kio", lat: 1.36947, lng: 103.84846 },
+    { postal: "579837", label: "JUNCTION 8, 9 BISHAN PLACE, SINGAPORE 579837", area: "Bishan", lat: 1.35055, lng: 103.84857 },
+    { postal: "608549", label: "JEM, 50 JURONG GATEWAY ROAD, SINGAPORE 608549", area: "Jurong East", lat: 1.33315, lng: 103.74309 },
+    { postal: "648886", label: "JURONG POINT, 1 JURONG WEST CENTRAL 2, SINGAPORE 648886", area: "Boon Lay", lat: 1.33971, lng: 103.70671 },
+    { postal: "738099", label: "CAUSEWAY POINT, 1 WOODLANDS SQUARE, SINGAPORE 738099", area: "Woodlands", lat: 1.43605, lng: 103.78602 },
+    { postal: "769098", label: "NORTHPOINT CITY, 930 YISHUN AVENUE 2, SINGAPORE 769098", area: "Yishun", lat: 1.42937, lng: 103.83592 },
+    { postal: "819663", label: "JEWEL CHANGI AIRPORT, 78 AIRPORT BOULEVARD, SINGAPORE 819663", area: "Changi", lat: 1.36019, lng: 103.98975 },
+  ];
+
+  // Official Singapore MRT & LRT line colours
+  const SG_MRT_LINES = {
+    EW: { color: "#009645", text: "#ffffff" },
+    CG: { color: "#009645", text: "#ffffff" },
+    NS: { color: "#D42E12", text: "#ffffff" },
+    NE: { color: "#9900AA", text: "#ffffff" },
+    CC: { color: "#FA9E0D", text: "#232620" },
+    CE: { color: "#FA9E0D", text: "#232620" },
+    DT: { color: "#005EC4", text: "#ffffff" },
+    TE: { color: "#9D5B25", text: "#ffffff" },
+    BP: { color: "#748477", text: "#ffffff" },
+    SK: { color: "#748477", text: "#ffffff" },
+    PG: { color: "#748477", text: "#ffffff" },
+    LRT: { color: "#748477", text: "#ffffff" },
+  };
 
   let activeMapMode = "bright"; // "bright" (OpenFreeMap Bright default) | "satellite" (Esri aerial + road labels)
   let maplibreMap = null;
   let venueMarker = null;
+  let originMarker = null;
   let maplibreReady = false;
   let vectorBaseLayerIds = [];
   let roadLabelLayers = [];
   let noisySymbolLayerIds = [];
+
+  // Routing & Auto-Fill state
+  let activeTravelMode = "transit"; // "transit" | "drive"
+  let selectedOrigin = null; // { label, shortLabel, lat, lng, placeId }
+  let currentSuggestions = [];
+  let activeSuggestionIdx = -1;
+  let suggestDebounceTimer = null;
+  let suggestRequestSeq = 0;
+  let routeRequestSeq = 0;
+  let routeCache = {}; // { transit: { routes, selectedIdx, isFallback }, drive: { ... } }
+  let pendingRouteDraw = null;
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function decodeGooglePolyline(encoded) {
+    if (!encoded) return [];
+    const coords = [];
+    let index = 0;
+    let lat = 0;
+    let lng = 0;
+    while (index < encoded.length) {
+      let result = 0;
+      let shift = 0;
+      let b;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      const dlat = (result & 1) ? ~(result >> 1) : result >> 1;
+      lat += dlat;
+
+      result = 0;
+      shift = 0;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      const dlng = (result & 1) ? ~(result >> 1) : result >> 1;
+      lng += dlng;
+
+      coords.push([lng / 1e5, lat / 1e5]);
+    }
+    return coords;
+  }
+
+  function parseGoogleDurationSeconds(durationStr) {
+    if (typeof durationStr === "number") return durationStr;
+    if (!durationStr) return 0;
+    const match = String(durationStr).match(/^(\d+(?:\.\d+)?)s$/);
+    return match ? Math.round(parseFloat(match[1])) : 0;
+  }
+
+  function formatDuration(seconds) {
+    const totalMins = Math.max(1, Math.round((seconds || 0) / 60));
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    if (currentLang === "zh") {
+      if (hrs > 0) return hrs + " 小时" + (mins > 0 ? " " + mins + " 分钟" : "");
+      return totalMins + " 分钟";
+    }
+    if (hrs > 0) return hrs + " hr" + (mins > 0 ? " " + mins + " min" : "");
+    return totalMins + " min";
+  }
+
+  function formatDistance(meters) {
+    if (!meters || meters <= 0) return "";
+    if (meters >= 1000) {
+      const km = (meters / 1000).toFixed(1).replace(/\.0$/, "");
+      return km + (currentLang === "zh" ? " 公里" : " km");
+    }
+    return Math.round(meters) + (currentLang === "zh" ? " 米" : " m");
+  }
+
+  function formatTransfers(count) {
+    if (!count || count <= 0) return t("map.directTransit");
+    if (count === 1) return t("map.transferSingular");
+    return t("map.transferPlural").replace("{n}", String(count));
+  }
+
+  function formatStops(count) {
+    if (!count || count <= 0) return "";
+    if (count === 1) return t("map.stopSingular");
+    return t("map.stopPlural").replace("{n}", String(count));
+  }
+
+  function haversineMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = function (deg) {
+      return (deg * Math.PI) / 180;
+    };
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function detectSgMrtBadge(lineName, shortName, colorHex) {
+    const shortUpper = (shortName || "").trim().toUpperCase();
+    const fullLower = (lineName || "").toLowerCase();
+    let code = shortUpper;
+
+    if (!SG_MRT_LINES[code]) {
+      if (fullLower.indexOf("east west") !== -1 || fullLower.indexOf("east-west") !== -1) code = "EW";
+      else if (fullLower.indexOf("north south") !== -1 || fullLower.indexOf("north-south") !== -1) code = "NS";
+      else if (fullLower.indexOf("north east") !== -1 || fullLower.indexOf("north-east") !== -1) code = "NE";
+      else if (fullLower.indexOf("circle") !== -1) code = "CC";
+      else if (fullLower.indexOf("downtown") !== -1) code = "DT";
+      else if (fullLower.indexOf("thomson") !== -1) code = "TE";
+      else if (fullLower.indexOf("sengkang") !== -1) code = "SK";
+      else if (fullLower.indexOf("punggol") !== -1) code = "PG";
+      else if (fullLower.indexOf("bukit panjang") !== -1) code = "BP";
+      else if (fullLower.indexOf("lrt") !== -1) code = "LRT";
+    }
+
+    if (SG_MRT_LINES[code]) {
+      return {
+        code: code,
+        bg: SG_MRT_LINES[code].color,
+        fg: SG_MRT_LINES[code].text,
+      };
+    }
+
+    return {
+      code: (shortUpper || "MRT").slice(0, 4),
+      bg: colorHex || "#3a4430",
+      fg: "#ffffff",
+    };
+  }
 
   function buildVenuePinHtml() {
     return (
@@ -713,9 +975,9 @@
     const isNarrow = maplibreContainer && maplibreContainer.clientWidth < 520;
     return {
       center: [LANDMARKS.venue.lng, LANDMARKS.venue.lat],
-      zoom: isNarrow ? 16.3 : isSat ? 17.1 : 16.8,
-      pitch: isSat ? 36 : 42,
-      bearing: -16,
+      zoom: isNarrow ? 15.8 : isSat ? 16.8 : 16.4,
+      pitch: 0,
+      bearing: 0,
     };
   }
 
@@ -730,12 +992,10 @@
 
     const isSat = activeMapMode === "satellite";
 
-    // Toggle Esri Satellite imagery layer
     if (maplibreMap.getLayer("satellite-basemap")) {
       maplibreMap.setLayoutProperty("satellite-basemap", "visibility", isSat ? "visible" : "none");
     }
 
-    // Show clean OpenFreeMap Bright vector base in Bright mode; hide in Satellite mode
     vectorBaseLayerIds.forEach(function (id) {
       try {
         maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
@@ -744,7 +1004,6 @@
       }
     });
 
-    // Hide noisy POIs in Satellite mode; keep OpenFreeMap Bright's crisp native labels in Bright mode
     noisySymbolLayerIds.forEach(function (id) {
       try {
         maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
@@ -753,7 +1012,6 @@
       }
     });
 
-    // White road names with dark halo over Satellite; native OpenFreeMap Bright colours in Bright mode
     roadLabelLayers.forEach(function (item) {
       try {
         if (isSat) {
@@ -782,13 +1040,96 @@
       }
     });
 
-    if (animateCamera) {
+    if (animateCamera && !selectedOrigin) {
       const cam = getOverviewCamera(activeMapMode);
       maplibreMap.easeTo({
-        pitch: cam.pitch,
+        pitch: 0,
+        bearing: 0,
         zoom: cam.zoom,
-        duration: 450,
+        duration: 420,
       });
+    }
+  }
+
+  function clearMapRouteGraphics() {
+    if (originMarker) {
+      originMarker.remove();
+      originMarker = null;
+    }
+    if (maplibreMap && maplibreReady && maplibreMap.getSource("active-route")) {
+      maplibreMap.getSource("active-route").setData({
+        type: "FeatureCollection",
+        features: [],
+      });
+    }
+  }
+
+  function drawRouteOnMap(origin, segments) {
+    if (!maplibreMap || !maplibreReady) {
+      pendingRouteDraw = { origin: origin, segments: segments };
+      return;
+    }
+    pendingRouteDraw = null;
+
+    if (originMarker) {
+      originMarker.remove();
+      originMarker = null;
+    }
+
+    if (origin && typeof origin.lat === "number" && typeof origin.lng === "number") {
+      const dot = document.createElement("div");
+      dot.className = "origin-pin";
+      dot.setAttribute("aria-label", origin.label || "Starting location");
+      originMarker = new maplibregl.Marker({ element: dot, anchor: "center" })
+        .setLngLat([origin.lng, origin.lat])
+        .addTo(maplibreMap);
+    }
+
+    const features = [];
+    const bounds = new maplibregl.LngLatBounds();
+    bounds.extend([LANDMARKS.venue.lng, LANDMARKS.venue.lat]);
+    if (origin && typeof origin.lat === "number") {
+      bounds.extend([origin.lng, origin.lat]);
+    }
+
+    (segments || []).forEach(function (seg) {
+      if (!seg.coords || seg.coords.length < 2) return;
+      seg.coords.forEach(function (pt) {
+        bounds.extend(pt);
+      });
+      features.push({
+        type: "Feature",
+        properties: {
+          color: seg.color || "#3a4430",
+          dashed: seg.dashed ? 1 : 0,
+        },
+        geometry: {
+          type: "LineString",
+          coordinates: seg.coords,
+        },
+      });
+    });
+
+    if (maplibreMap.getSource("active-route")) {
+      maplibreMap.getSource("active-route").setData({
+        type: "FeatureCollection",
+        features: features,
+      });
+    }
+
+    const isNarrow = maplibreContainer && maplibreContainer.clientWidth < 680;
+    const pad = isNarrow
+      ? { top: 260, right: 34, bottom: 56, left: 34 }
+      : { top: 56, right: 68, bottom: 68, left: 400 };
+
+    try {
+      maplibreMap.fitBounds(bounds, {
+        padding: pad,
+        maxZoom: 15.8,
+        duration: 650,
+      });
+    } catch (e) {
+      // ignore bounds error
     }
   }
 
@@ -807,10 +1148,13 @@
         style: "https://tiles.openfreemap.org/styles/bright",
         center: cam.center,
         zoom: cam.zoom,
-        pitch: cam.pitch,
-        bearing: cam.bearing,
+        pitch: 0,
+        bearing: 0,
         minPitch: 0,
-        maxPitch: 60,
+        maxPitch: 0,
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
         attributionControl: false,
         antialias: false,
       });
@@ -887,6 +1231,60 @@
           firstLabelId || undefined
         );
 
+        // Active Drive / Public Transport route overlay source & layers (visible on both Bright & Satellite)
+        maplibreMap.addSource("active-route", {
+          type: "geojson",
+          data: { type: "FeatureCollection", features: [] },
+        });
+
+        maplibreMap.addLayer(
+          {
+            id: "active-route-casing",
+            type: "line",
+            source: "active-route",
+            layout: { "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": "#ffffff",
+              "line-width": 8,
+              "line-opacity": 0.9,
+            },
+          },
+          firstLabelId || undefined
+        );
+
+        maplibreMap.addLayer(
+          {
+            id: "active-route-solid",
+            type: "line",
+            source: "active-route",
+            filter: ["==", ["get", "dashed"], 0],
+            layout: { "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": ["coalesce", ["get", "color"], "#3a4430"],
+              "line-width": 4.5,
+              "line-opacity": 0.95,
+            },
+          },
+          firstLabelId || undefined
+        );
+
+        maplibreMap.addLayer(
+          {
+            id: "active-route-dashed",
+            type: "line",
+            source: "active-route",
+            filter: ["==", ["get", "dashed"], 1],
+            layout: { "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": ["coalesce", ["get", "color"], "#b0883c"],
+              "line-width": 3.8,
+              "line-dasharray": [1.8, 1.8],
+              "line-opacity": 0.95,
+            },
+          },
+          firstLabelId || undefined
+        );
+
         // Single iconic cream-gold S&C teardrop pin centered cleanly on Andaz Singapore
         const pinWrap = document.createElement("div");
         pinWrap.innerHTML = buildVenuePinHtml();
@@ -902,6 +1300,10 @@
           .addTo(maplibreMap);
 
         applyMapMode(activeMapMode, false);
+
+        if (pendingRouteDraw) {
+          drawRouteOnMap(pendingRouteDraw.origin, pendingRouteDraw.segments);
+        }
       });
 
       maplibreMap.on("error", function () {
@@ -913,30 +1315,1060 @@
     }
   }
 
+  // --------------------------------------------------------------------------
+  // 5b. Postal Code Auto-Fill + Google Maps Drive & Public Transport Overlay
+  // --------------------------------------------------------------------------
+  function hideSuggestions() {
+    clearTimeout(suggestDebounceTimer);
+    suggestRequestSeq += 1;
+    if (!mapSuggestionsEl) return;
+    mapSuggestionsEl.hidden = true;
+    mapSuggestionsEl.innerHTML = "";
+    currentSuggestions = [];
+    activeSuggestionIdx = -1;
+    if (mapPostalInput) mapPostalInput.setAttribute("aria-expanded", "false");
+  }
+
+  function renderSuggestions(items, emptyMessage) {
+    if (!mapSuggestionsEl) return;
+    currentSuggestions = items || [];
+    activeSuggestionIdx = -1;
+
+    if (!currentSuggestions.length) {
+      if (emptyMessage) {
+        mapSuggestionsEl.innerHTML =
+          '<li class="map-suggestion-empty">' + escapeHtml(emptyMessage) + "</li>";
+        mapSuggestionsEl.hidden = false;
+        if (mapPostalInput) mapPostalInput.setAttribute("aria-expanded", "true");
+      } else {
+        hideSuggestions();
+      }
+      return;
+    }
+
+    mapSuggestionsEl.innerHTML = currentSuggestions
+      .map(function (item, idx) {
+        return (
+          '<li role="option" aria-selected="false">' +
+          '<button type="button" class="map-suggestion-item" data-idx="' +
+          idx +
+          '">' +
+          '<span class="map-suggestion-item__main">' +
+          escapeHtml(item.label) +
+          "</span>" +
+          (item.sublabel
+            ? '<span class="map-suggestion-item__sub">' + escapeHtml(item.sublabel) + "</span>"
+            : "") +
+          "</button></li>"
+        );
+      })
+      .join("");
+
+    mapSuggestionsEl.hidden = false;
+    if (mapPostalInput) mapPostalInput.setAttribute("aria-expanded", "true");
+  }
+
+  function highlightSuggestion(idx) {
+    if (!mapSuggestionsEl) return;
+    const buttons = mapSuggestionsEl.querySelectorAll(".map-suggestion-item");
+    buttons.forEach(function (btn, i) {
+      const isAct = i === idx;
+      btn.classList.toggle("is-active", isAct);
+      if (btn.parentElement) btn.parentElement.setAttribute("aria-selected", String(isAct));
+    });
+  }
+
+  function searchLocalSgDirectory(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const digits = q.replace(/\D/g, "");
+    return SG_POSTAL_DIRECTORY.filter(function (entry) {
+      if (digits.length >= 2 && entry.postal.indexOf(digits) === 0) return true;
+      return (
+        entry.label.toLowerCase().indexOf(q) !== -1 ||
+        entry.area.toLowerCase().indexOf(q) !== -1
+      );
+    })
+      .slice(0, 5)
+      .map(function (entry) {
+        return {
+          label: entry.label,
+          sublabel: entry.area + " · Singapore " + entry.postal,
+          postal: entry.postal,
+          lat: entry.lat,
+          lng: entry.lng,
+          source: "directory",
+        };
+      });
+  }
+
+  async function fetchGooglePlacesSuggestions(query) {
+    const res = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+      },
+      body: JSON.stringify({
+        input: query,
+        includedRegionCodes: ["sg"],
+        locationBias: {
+          circle: {
+            center: { latitude: 1.3521, longitude: 103.8198 },
+            radius: 30000,
+          },
+        },
+        languageCode: currentLang === "zh" ? "zh-SG" : "en",
+      }),
+    });
+    if (!res.ok) throw new Error("Google Places autocomplete error: " + res.status);
+    const data = await res.json();
+    const list = (data.suggestions || [])
+      .filter(function (s) {
+        return s && s.placePrediction;
+      })
+      .slice(0, 5)
+      .map(function (s) {
+        const p = s.placePrediction;
+        const fullText = (p.text && p.text.text) || "";
+        const mainText =
+          (p.structuredFormat && p.structuredFormat.mainText && p.structuredFormat.mainText.text) ||
+          fullText;
+        const secondaryText =
+          (p.structuredFormat &&
+            p.structuredFormat.secondaryText &&
+            p.structuredFormat.secondaryText.text) ||
+          "";
+        return {
+          label: fullText.toUpperCase(),
+          sublabel: secondaryText && fullText !== mainText ? secondaryText : "",
+          placeId: p.placeId,
+          source: "google",
+        };
+      });
+    return list;
+  }
+
+  async function resolveGooglePlaceCoordinates(placeId, fallbackLabel) {
+    const res = await fetch(
+      "https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId),
+      {
+        headers: {
+          "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+          "X-Goog-FieldMask": "id,formattedAddress,location",
+        },
+      }
+    );
+    if (!res.ok) throw new Error("Google Place details error: " + res.status);
+    const data = await res.json();
+    return {
+      label: (data.formattedAddress || fallbackLabel || "").toUpperCase(),
+      lat: data.location && data.location.latitude,
+      lng: data.location && data.location.longitude,
+      placeId: placeId,
+    };
+  }
+
+  async function fetchNominatimSuggestions(query) {
+    const clean = query.trim();
+    const q = /^\d{6}$/.test(clean) ? clean : clean;
+    const url =
+      "https://nominatim.openstreetmap.org/search?countrycodes=sg&format=json&addressdetails=1&limit=5&q=" +
+      encodeURIComponent(q);
+    const res = await fetch(url, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return (rows || []).map(function (row) {
+      const addr = row.address || {};
+      const parts = [
+        addr.house_number,
+        addr.road || addr.building || addr.mall || addr.amenity,
+        addr.suburb || addr.neighbourhood,
+        addr.postcode ? "SINGAPORE " + addr.postcode : "SINGAPORE",
+      ].filter(Boolean);
+      const label = (parts.length ? parts.join(" ") : row.display_name || clean).toUpperCase();
+      return {
+        label: label,
+        sublabel: row.display_name || "",
+        postal: addr.postcode || "",
+        lat: parseFloat(row.lat),
+        lng: parseFloat(row.lon),
+        source: "nominatim",
+      };
+    });
+  }
+
+  async function handleAutocompleteInput() {
+    if (!mapPostalInput) return;
+    const query = mapPostalInput.value.trim();
+    if (query.length < 2) {
+      hideSuggestions();
+      return;
+    }
+
+    const reqId = ++suggestRequestSeq;
+
+    if (GOOGLE_MAPS_API_KEY) {
+      try {
+        const googleItems = await fetchGooglePlacesSuggestions(query);
+        if (reqId !== suggestRequestSeq) return;
+        renderSuggestions(googleItems, googleItems.length ? "" : t("map.noMatches"));
+        return;
+      } catch (err) {
+        // Gracefully fall back if Google Places fails or key lacks Places API (New)
+      }
+    }
+
+    // Immediate Singapore directory prefix matches (supports 4-digit prefixes like "5423")
+    const localMatches = searchLocalSgDirectory(query);
+    if (localMatches.length) {
+      renderSuggestions(localMatches);
+    }
+
+    // Query live Nominatim for exact 6-digit Singapore postal codes or street/area searches
+    if (/^\d{6}$/.test(query) || (!/^\d+$/.test(query) && query.length >= 3)) {
+      try {
+        const nomItems = await fetchNominatimSuggestions(query);
+        if (reqId !== suggestRequestSeq) return;
+        const merged = [];
+        const seen = new Set();
+        localMatches.concat(nomItems).forEach(function (item) {
+          const key = (item.postal || item.label).slice(0, 32);
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.push(item);
+          }
+        });
+        renderSuggestions(merged.slice(0, 5), merged.length ? "" : t("map.noMatches"));
+      } catch (err) {
+        if (reqId !== suggestRequestSeq) return;
+        if (!localMatches.length) renderSuggestions([], t("map.noMatches"));
+      }
+    } else if (!localMatches.length && /^\d{3,5}$/.test(query)) {
+      renderSuggestions([], t("map.noMatches"));
+    }
+  }
+
+  function updateGoogleMapsDeepLink() {
+    if (!routeGmapsLink) return;
+    const dest = encodeURIComponent(DEST_QUERY);
+    const modeParam = activeTravelMode === "drive" ? "driving" : "transit";
+    let url =
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+      dest +
+      "&travelmode=" +
+      modeParam;
+    if (selectedOrigin) {
+      const originQuery = selectedOrigin.postal
+        ? "Singapore " + selectedOrigin.postal
+        : selectedOrigin.label || selectedOrigin.lat + "," + selectedOrigin.lng;
+      url += "&origin=" + encodeURIComponent(originQuery);
+    }
+    routeGmapsLink.href = url;
+  }
+
+  function setRouteOverlayStatus(message, isError) {
+    if (!routeStatusEl) return;
+    if (!message) {
+      routeStatusEl.hidden = true;
+      routeStatusEl.textContent = "";
+      routeStatusEl.classList.remove("route-status--error");
+      return;
+    }
+    routeStatusEl.textContent = message;
+    routeStatusEl.classList.toggle("route-status--error", Boolean(isError));
+    routeStatusEl.hidden = false;
+  }
+
+  function getWalkIconSvg() {
+    return (
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<circle cx="13" cy="4.5" r="2" fill="currentColor" />' +
+      '<path d="M10.5 21l1.5-5.5 2.5 2.5V21M9 12.5l2.5-3.5 3 1.5 2.5-1.5M11.5 9l-1 6-3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />' +
+      "</svg>"
+    );
+  }
+
+  function getDriveIconSvg(modifier) {
+    const mod = (modifier || "").toLowerCase();
+    if (mod.indexOf("left") !== -1) {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 20V9a3 3 0 0 0-3-3H6m0 0 4-4M6 6l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    if (mod.indexOf("right") !== -1) {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 20V9a3 3 0 0 1 3-3h6m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    if (mod === "arrive") {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-6-5.2-6-10.5a6 6 0 1 1 12 0C18 15.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="10.5" r="2" fill="currentColor"/></svg>';
+    }
+    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V5m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  async function fetchGoogleRoutes(origin, mode) {
+    const travelMode = mode === "drive" ? "DRIVE" : "TRANSIT";
+    const body = {
+      origin: {
+        location: { latLng: { latitude: origin.lat, longitude: origin.lng } },
+      },
+      destination: {
+        location: { latLng: { latitude: LANDMARKS.venue.lat, longitude: LANDMARKS.venue.lng } },
+      },
+      travelMode: travelMode,
+      computeAlternativeRoutes: true,
+      languageCode: currentLang === "zh" ? "zh-SG" : "en-SG",
+      units: "METRIC",
+    };
+    if (travelMode === "DRIVE") {
+      body.routingPreference = "TRAFFIC_AWARE";
+    }
+
+    const fieldMask = [
+      "routes.duration",
+      "routes.distanceMeters",
+      "routes.description",
+      "routes.routeLabels",
+      "routes.polyline.encodedPolyline",
+      "routes.legs.duration",
+      "routes.legs.distanceMeters",
+      "routes.legs.steps.distanceMeters",
+      "routes.legs.steps.staticDuration",
+      "routes.legs.steps.travelMode",
+      "routes.legs.steps.polyline.encodedPolyline",
+      "routes.legs.steps.navigationInstruction",
+      "routes.legs.steps.transitDetails",
+    ].join(",");
+
+    const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+        "X-Goog-FieldMask": fieldMask,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error("Google Routes API error: " + res.status);
+    const data = await res.json();
+    const rawRoutes = data.routes || [];
+    if (!rawRoutes.length) throw new Error("No Google routes returned");
+
+    const parsed = rawRoutes.slice(0, 3).map(function (r) {
+      const leg = (r.legs && r.legs[0]) || {};
+      const durationSec = parseGoogleDurationSeconds(r.duration || leg.duration);
+      const distanceMeters = r.distanceMeters || leg.distanceMeters || 0;
+      const rawSteps = leg.steps || [];
+      let transitLegs = 0;
+      const steps = [];
+      const segments = [];
+
+      rawSteps.forEach(function (st) {
+        const stepMode = st.travelMode || travelMode;
+        const stepDur = parseGoogleDurationSeconds(st.staticDuration);
+        const stepDist = st.distanceMeters || 0;
+        const stepCoords =
+          st.polyline && st.polyline.encodedPolyline
+            ? decodeGooglePolyline(st.polyline.encodedPolyline)
+            : [];
+
+        if (stepMode === "TRANSIT" && st.transitDetails) {
+          transitLegs += 1;
+          const td = st.transitDetails;
+          const line = td.transitLine || {};
+          const vehicleType = (line.vehicle && line.vehicle.type) || "";
+          const isBus = vehicleType === "BUS" || vehicleType === "INTERCITY_BUS";
+          const lineShort = line.nameShort || line.name || (isBus ? "BUS" : "MRT");
+          const lineFull = line.name || lineShort;
+          const arrivalStop =
+            (td.stopDetails && td.stopDetails.arrivalStop && td.stopDetails.arrivalStop.name) ||
+            "";
+          const stopCount = td.stopCount || 0;
+
+          if (isBus) {
+            steps.push({
+              kind: "bus",
+              badgeText: lineShort,
+              title:
+                (currentLang === "zh" ? "巴士 " : "Bus ") +
+                lineShort +
+                (arrivalStop ? (currentLang === "zh" ? " 至 " : " to ") + arrivalStop : ""),
+              meta: [formatStops(stopCount), formatDuration(stepDur)].filter(Boolean).join(" · "),
+            });
+            if (stepCoords.length >= 2) {
+              segments.push({ coords: stepCoords, color: "#6c4f82", dashed: false });
+            }
+          } else {
+            const mrt = detectSgMrtBadge(lineFull, lineShort, line.color);
+            steps.push({
+              kind: "mrt",
+              badgeText: mrt.code,
+              badgeBg: mrt.bg,
+              badgeFg: mrt.fg,
+              title:
+                lineFull +
+                (arrivalStop ? (currentLang === "zh" ? " 至 " : " to ") + arrivalStop : ""),
+              meta: [formatStops(stopCount), formatDuration(stepDur)].filter(Boolean).join(" · "),
+            });
+            if (stepCoords.length >= 2) {
+              segments.push({ coords: stepCoords, color: mrt.bg, dashed: false });
+            }
+          }
+        } else if (stepMode === "WALK") {
+          const instr =
+            (st.navigationInstruction && st.navigationInstruction.instructions) ||
+            (currentLang === "zh" ? "步行" : "Walk");
+          steps.push({
+            kind: "walk",
+            title: instr,
+            meta: [formatDistance(stepDist), formatDuration(stepDur)].filter(Boolean).join(" · "),
+          });
+          if (stepCoords.length >= 2) {
+            segments.push({ coords: stepCoords, color: "#8a7a56", dashed: true });
+          }
+        } else {
+          const instr =
+            (st.navigationInstruction && st.navigationInstruction.instructions) ||
+            (currentLang === "zh" ? "直行" : "Continue");
+          const maneuver =
+            (st.navigationInstruction && st.navigationInstruction.maneuver) || "";
+          steps.push({
+            kind: "drive",
+            modifier: maneuver,
+            title: instr,
+            meta: [formatDistance(stepDist), formatDuration(stepDur)].filter(Boolean).join(" · "),
+          });
+        }
+      });
+
+      if (!segments.length && r.polyline && r.polyline.encodedPolyline) {
+        segments.push({
+          coords: decodeGooglePolyline(r.polyline.encodedPolyline),
+          color: mode === "drive" ? "#3a4430" : "#b0883c",
+          dashed: false,
+        });
+      }
+
+      return {
+        durationSec: durationSec,
+        distanceMeters: distanceMeters,
+        transfers: Math.max(0, transitLegs - 1),
+        description: r.description || "",
+        steps: steps,
+        segments: segments,
+      };
+    });
+
+    // Tag fastest / fewest transfers cleanly like reference screenshot
+    const minDuration = Math.min.apply(
+      null,
+      parsed.map(function (r) {
+        return r.durationSec;
+      })
+    );
+    const minTransfers = Math.min.apply(
+      null,
+      parsed.map(function (r) {
+        return r.transfers;
+      })
+    );
+
+    parsed.forEach(function (r, idx) {
+      if (mode === "transit") {
+        if (r.durationSec <= minDuration + 60) {
+          r.badgeKey = "map.fastest";
+        } else if (r.transfers === minTransfers) {
+          r.badgeKey = "map.fewestTransfers";
+        } else {
+          r.badgeKey = "map.alternative";
+        }
+      } else {
+        r.badgeKey = idx === 0 || r.durationSec <= minDuration + 60 ? "map.fastest" : "map.alternative";
+      }
+    });
+
+    return { routes: parsed, selectedIdx: 0, isFallback: false };
+  }
+
+  function buildOsrmStepTitle(step) {
+    const m = step.maneuver || {};
+    const type = m.type || "";
+    const mod = m.modifier || "";
+    const road = step.name || "";
+
+    if (type === "arrive") return t("map.driveArrive");
+    if (type === "depart") {
+      return road
+        ? (currentLang === "zh" ? "出发并驶入 " : "Head onto ") + road
+        : currentLang === "zh"
+          ? "从起点出发"
+          : "Depart from starting location";
+    }
+    if (type === "roundabout" || type === "rotary") {
+      return road
+        ? (currentLang === "zh" ? "经过环岛驶入 " : "At roundabout, exit onto ") + road
+        : currentLang === "zh"
+          ? "驶出环岛"
+          : "Take the roundabout exit";
+    }
+    if (type === "merge") {
+      return road
+        ? (currentLang === "zh" ? "汇入 " : "Merge onto ") + road
+        : currentLang === "zh"
+          ? "汇入主路"
+          : "Merge onto road";
+    }
+    if (type === "on ramp" || type === "off ramp") {
+      return road
+        ? (currentLang === "zh" ? "驶入匝道前往 " : "Take ramp toward ") + road
+        : currentLang === "zh"
+          ? "驶入匝道"
+          : "Take the ramp";
+    }
+
+    const dirMapEn = {
+      left: "Turn left",
+      "slight left": "Keep left",
+      "sharp left": "Sharp left",
+      right: "Turn right",
+      "slight right": "Keep right",
+      "sharp right": "Sharp right",
+      uturn: "Make a U-turn",
+      straight: "Continue straight",
+    };
+    const dirMapZh = {
+      left: "左转",
+      "slight left": "靠左行驶",
+      "sharp left": "急左转",
+      right: "右转",
+      "slight right": "靠右行驶",
+      "sharp right": "急右转",
+      uturn: "掉头",
+      straight: "直行",
+    };
+    const verb =
+      currentLang === "zh"
+        ? dirMapZh[mod] || "继续前行"
+        : dirMapEn[mod] || "Continue";
+    if (!road) return verb;
+    return currentLang === "zh" ? verb + "进入 " + road : verb + " onto " + road;
+  }
+
+  async function fetchOsrmDriveRoutes(origin) {
+    const url =
+      "https://router.project-osrm.org/route/v1/driving/" +
+      origin.lng +
+      "," +
+      origin.lat +
+      ";" +
+      LANDMARKS.venue.lng +
+      "," +
+      LANDMARKS.venue.lat +
+      "?overview=full&geometries=geojson&steps=true&alternatives=true";
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("OSRM error: " + res.status);
+    const data = await res.json();
+    if (!data.routes || !data.routes.length) throw new Error("No OSRM route");
+
+    const routes = data.routes.slice(0, 3).map(function (r, idx) {
+      const leg = (r.legs && r.legs[0]) || {};
+      const coords = (r.geometry && r.geometry.coordinates) || [];
+      const steps = (leg.steps || [])
+        .filter(function (st) {
+          return (st.distance || 0) > 15 || (st.maneuver && st.maneuver.type === "arrive");
+        })
+        .slice(0, 14)
+        .map(function (st) {
+          return {
+            kind: "drive",
+            modifier: (st.maneuver && (st.maneuver.type === "arrive" ? "arrive" : st.maneuver.modifier)) || "",
+            title: buildOsrmStepTitle(st),
+            meta: [formatDistance(st.distance), formatDuration(st.duration)]
+              .filter(Boolean)
+              .join(" · "),
+          };
+        });
+
+      return {
+        durationSec: Math.round(r.duration || 0),
+        distanceMeters: Math.round(r.distance || 0),
+        transfers: 0,
+        description: leg.summary || "",
+        badgeKey: idx === 0 ? "map.fastest" : "map.alternative",
+        steps: steps,
+        segments: [
+          {
+            coords: coords,
+            color: "#3a4430",
+            dashed: false,
+          },
+        ],
+      };
+    });
+
+    return { routes: routes, selectedIdx: 0, isFallback: false };
+  }
+
+  function buildFallbackTransitData(origin) {
+    const straightMeters = haversineMeters(
+      origin.lat,
+      origin.lng,
+      LANDMARKS.venue.lat,
+      LANDMARKS.venue.lng
+    );
+    const approxMeters = Math.round(straightMeters * 1.28);
+    // Typical Singapore MRT + walking door-to-door pace (~21 km/h avg + 9 min access/egress)
+    const approxSec = Math.max(480, Math.round((approxMeters / 5.8) + 540));
+
+    return {
+      isFallback: true,
+      selectedIdx: 0,
+      routes: [
+        {
+          durationSec: approxSec,
+          distanceMeters: approxMeters,
+          transfers: 1,
+          badgeKey: "map.transitApprox",
+          steps: [
+            {
+              kind: "walk",
+              title: t("map.transitStartStep").replace("{origin}", origin.shortLabel || origin.label),
+              meta: t("map.transitStartMeta"),
+            },
+            {
+              kind: "mrt",
+              badgeText: "EW",
+              badgeBg: "#009645",
+              badgeFg: "#ffffff",
+              title: t("map.transitFinalStep"),
+              meta: t("map.transitFinalMeta"),
+            },
+          ],
+          segments: [
+            {
+              coords: [
+                [origin.lng, origin.lat],
+                [LANDMARKS.mrt.lng, LANDMARKS.mrt.lat],
+              ],
+              color: "#b0883c",
+              dashed: true,
+            },
+            {
+              coords: [
+                [LANDMARKS.mrt.lng, LANDMARKS.mrt.lat],
+                [LANDMARKS.venue.lng, LANDMARKS.venue.lat],
+              ],
+              color: "#009645",
+              dashed: false,
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  function renderActiveRouteOverlay() {
+    if (!mapRouteOverlay || !selectedOrigin) return;
+
+    mapRouteOverlay.hidden = false;
+    if (mapStageEl) mapStageEl.classList.add("has-route-open");
+
+    routeTabButtons.forEach(function (btn) {
+      const isAct = btn.getAttribute("data-travel-mode") === activeTravelMode;
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+
+    updateGoogleMapsDeepLink();
+
+    const modeData = routeCache[activeTravelMode];
+    if (!modeData) return;
+
+    const routes = modeData.routes || [];
+    const selectedIdx = Math.min(modeData.selectedIdx || 0, Math.max(0, routes.length - 1));
+    const activeRoute = routes[selectedIdx];
+
+    if (!activeRoute) {
+      setRouteOverlayStatus(t("map.noRoute"), true);
+      routeOptionsEl.innerHTML = "";
+      routeSelectedBar.hidden = false;
+      routeSelectedSummary.textContent = "";
+      routeOriginLabel.textContent = selectedOrigin.label;
+      routeOriginLabel.hidden = false;
+      routeStepsEl.innerHTML = "";
+      return;
+    }
+
+    setRouteOverlayStatus("", false);
+
+    // Render route alternatives list
+    routeOptionsEl.innerHTML = routes
+      .map(function (rt, idx) {
+        const isSel = idx === selectedIdx;
+        const leftText =
+          activeTravelMode === "transit"
+            ? modeData.isFallback
+              ? "~" + formatDuration(rt.durationSec) + " · " + formatDistance(rt.distanceMeters)
+              : formatDuration(rt.durationSec) + " · " + formatTransfers(rt.transfers)
+            : formatDuration(rt.durationSec) + " · " + formatDistance(rt.distanceMeters);
+        const badgeText = rt.badgeKey ? t(rt.badgeKey) : "";
+        return (
+          '<button type="button" role="option" aria-selected="' +
+          String(isSel) +
+          '" class="route-option' +
+          (isSel ? " is-selected" : "") +
+          '" data-route-idx="' +
+          idx +
+          '">' +
+          '<span class="route-option__title">' +
+          escapeHtml(leftText) +
+          "</span>" +
+          (badgeText
+            ? '<span class="route-option__badge">' + escapeHtml(badgeText) + "</span>"
+            : "") +
+          "</button>"
+        );
+      })
+      .join("");
+
+    // Render selected summary header + Clear button + origin address
+    routeSelectedSummary.textContent =
+      activeTravelMode === "transit"
+        ? modeData.isFallback
+          ? "~" + formatDuration(activeRoute.durationSec) + " · " + formatDistance(activeRoute.distanceMeters)
+          : formatDuration(activeRoute.durationSec) + " · " + formatTransfers(activeRoute.transfers)
+        : formatDuration(activeRoute.durationSec) + " · " + formatDistance(activeRoute.distanceMeters);
+    routeSelectedBar.hidden = false;
+    routeOriginLabel.textContent = selectedOrigin.label;
+    routeOriginLabel.hidden = false;
+
+    // Render step-by-step cards
+    let stepsHtml = (activeRoute.steps || [])
+      .map(function (st) {
+        let badgeHtml = "";
+        if (st.kind === "walk") {
+          badgeHtml =
+            '<span class="route-step__badge route-step__badge--walk">' +
+            getWalkIconSvg() +
+            "</span>";
+        } else if (st.kind === "mrt") {
+          const isCc = st.badgeText === "CC" || st.badgeText === "CE";
+          badgeHtml =
+            '<span class="route-step__badge route-step__badge--mrt' +
+            (isCc ? " route-step__badge--cc" : "") +
+            '" style="background:' +
+            escapeHtml(st.badgeBg || "#3a4430") +
+            ";color:" +
+            escapeHtml(st.badgeFg || "#ffffff") +
+            '">' +
+            escapeHtml(st.badgeText || "MRT") +
+            "</span>";
+        } else if (st.kind === "bus") {
+          badgeHtml =
+            '<span class="route-step__badge route-step__badge--bus">' +
+            escapeHtml(st.badgeText || "BUS") +
+            "</span>";
+        } else {
+          badgeHtml =
+            '<span class="route-step__badge route-step__badge--drive">' +
+            getDriveIconSvg(st.modifier) +
+            "</span>";
+        }
+
+        return (
+          '<div class="route-step">' +
+          badgeHtml +
+          '<div class="route-step__body">' +
+          '<div class="route-step__title">' +
+          escapeHtml(st.title) +
+          "</div>" +
+          (st.meta
+            ? '<div class="route-step__meta">' + escapeHtml(st.meta) + "</div>"
+            : "") +
+          "</div></div>"
+        );
+      })
+      .join("");
+
+    if (modeData.isFallback && activeTravelMode === "transit") {
+      stepsHtml +=
+        '<div class="route-fallback-note">' +
+        escapeHtml(t("map.transitFallbackNotice")) +
+        "</div>";
+    }
+
+    routeStepsEl.innerHTML = stepsHtml;
+    drawRouteOnMap(selectedOrigin, activeRoute.segments);
+  }
+
+  async function loadRouteForCurrentMode() {
+    if (!selectedOrigin) return;
+
+    if (routeCache[activeTravelMode]) {
+      renderActiveRouteOverlay();
+      return;
+    }
+
+    const reqId = ++routeRequestSeq;
+    mapRouteOverlay.hidden = false;
+    if (mapStageEl) mapStageEl.classList.add("has-route-open");
+    routeTabButtons.forEach(function (btn) {
+      btn.setAttribute("aria-selected", String(btn.getAttribute("data-travel-mode") === activeTravelMode));
+    });
+    updateGoogleMapsDeepLink();
+    routeOptionsEl.innerHTML = "";
+    routeStepsEl.innerHTML = "";
+    routeSelectedBar.hidden = false;
+    routeSelectedSummary.textContent = "";
+    routeOriginLabel.textContent = selectedOrigin.label;
+    routeOriginLabel.hidden = false;
+    setRouteOverlayStatus(t("map.calculating"), false);
+
+    if (GOOGLE_MAPS_API_KEY) {
+      try {
+        const googleData = await fetchGoogleRoutes(selectedOrigin, activeTravelMode);
+        if (reqId !== routeRequestSeq) return;
+        routeCache[activeTravelMode] = googleData;
+        renderActiveRouteOverlay();
+        return;
+      } catch (err) {
+        // Fall back gracefully if key lacks Routes API or fails
+      }
+    }
+
+    if (activeTravelMode === "drive") {
+      try {
+        const osrmData = await fetchOsrmDriveRoutes(selectedOrigin);
+        if (reqId !== routeRequestSeq) return;
+        routeCache.drive = osrmData;
+        renderActiveRouteOverlay();
+      } catch (err) {
+        if (reqId !== routeRequestSeq) return;
+        setRouteOverlayStatus(t("map.noRoute"), true);
+      }
+    } else {
+      const transitPreview = buildFallbackTransitData(selectedOrigin);
+      if (reqId !== routeRequestSeq) return;
+      routeCache.transit = transitPreview;
+      renderActiveRouteOverlay();
+    }
+  }
+
+  async function selectSuggestion(item) {
+    hideSuggestions();
+    if (!item) return;
+
+    let origin = {
+      label: item.label,
+      shortLabel: item.postal ? "Singapore " + item.postal : item.label,
+      postal: item.postal || "",
+      lat: item.lat,
+      lng: item.lng,
+      placeId: item.placeId || "",
+    };
+
+    if (mapPostalInput) {
+      mapPostalInput.value = item.postal || item.label;
+    }
+
+    if (item.source === "google" && item.placeId && typeof origin.lat !== "number") {
+      mapRouteOverlay.hidden = false;
+      if (mapStageEl) mapStageEl.classList.add("has-route-open");
+      setRouteOverlayStatus(t("map.calculating"), false);
+      try {
+        const resolved = await resolveGooglePlaceCoordinates(item.placeId, item.label);
+        origin.label = resolved.label || origin.label;
+        origin.lat = resolved.lat;
+        origin.lng = resolved.lng;
+      } catch (err) {
+        setRouteOverlayStatus(t("map.noRoute"), true);
+        return;
+      }
+    }
+
+    selectedOrigin = origin;
+    routeCache = {};
+    loadRouteForCurrentMode();
+  }
+
+  function clearActiveRoute(resetCamera) {
+    selectedOrigin = null;
+    routeCache = {};
+    hideSuggestions();
+    if (mapPostalInput) mapPostalInput.value = "";
+    if (mapRouteOverlay) mapRouteOverlay.hidden = true;
+    if (mapStageEl) mapStageEl.classList.remove("has-route-open");
+    setRouteOverlayStatus("", false);
+    if (routeOptionsEl) routeOptionsEl.innerHTML = "";
+    if (routeStepsEl) routeStepsEl.innerHTML = "";
+    if (routeSelectedBar) routeSelectedBar.hidden = true;
+    if (routeOriginLabel) routeOriginLabel.hidden = true;
+    clearMapRouteGraphics();
+
+    if (resetCamera && maplibreMap) {
+      const cam = getOverviewCamera(activeMapMode);
+      maplibreMap.flyTo({
+        center: cam.center,
+        zoom: cam.zoom,
+        pitch: 0,
+        bearing: 0,
+        duration: 550,
+      });
+    }
+  }
+
   function refreshMapLanguage() {
     if (venueMarker && venueMarker.getPopup()) {
       venueMarker.getPopup().setHTML(buildVenuePopupHtml());
     }
+    if (selectedOrigin && !mapRouteOverlay.hidden) {
+      if (routeCache.transit && routeCache.transit.isFallback) {
+        routeCache.transit = buildFallbackTransitData(selectedOrigin);
+      }
+      renderActiveRouteOverlay();
+    }
   }
 
-  // Floating Get Directions by Postal Code Form
-  const mapDirectionsForm = document.getElementById("map-directions-form");
-  const mapPostalInput = document.getElementById("map-postal-input");
-  if (mapDirectionsForm && mapPostalInput) {
-    mapDirectionsForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const raw = mapPostalInput.value.trim();
-      const dest = encodeURIComponent("Andaz Singapore, 5 Fraser Street, Singapore 189354");
-      let url = "https://www.google.com/maps/dir/?api=1&destination=" + dest;
-      if (raw) {
-        const originText = /^\d{6}$/.test(raw) ? "Singapore " + raw : raw;
-        url += "&origin=" + encodeURIComponent(originText);
+  // Postal input auto-fill & keyboard navigation
+  if (mapPostalInput) {
+    mapPostalInput.addEventListener("input", function () {
+      clearTimeout(suggestDebounceTimer);
+      suggestDebounceTimer = setTimeout(handleAutocompleteInput, 220);
+    });
+
+    mapPostalInput.addEventListener("keydown", function (event) {
+      if (!currentSuggestions.length || mapSuggestionsEl.hidden) return;
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        activeSuggestionIdx = (activeSuggestionIdx + 1) % currentSuggestions.length;
+        highlightSuggestion(activeSuggestionIdx);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        activeSuggestionIdx =
+          (activeSuggestionIdx - 1 + currentSuggestions.length) % currentSuggestions.length;
+        highlightSuggestion(activeSuggestionIdx);
+      } else if (event.key === "Enter" && activeSuggestionIdx >= 0) {
+        event.preventDefault();
+        selectSuggestion(currentSuggestions[activeSuggestionIdx]);
+      } else if (event.key === "Escape") {
+        hideSuggestions();
       }
-      window.open(url, "_blank", "noopener,noreferrer");
     });
   }
 
-  // Unified Floating + / - / Reset Controls
+  if (mapSuggestionsEl) {
+    mapSuggestionsEl.addEventListener("click", function (event) {
+      const btn = event.target.closest(".map-suggestion-item");
+      if (!btn) return;
+      const idx = parseInt(btn.getAttribute("data-idx"), 10);
+      if (!isNaN(idx) && currentSuggestions[idx]) {
+        selectSuggestion(currentSuggestions[idx]);
+      }
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (mapDirectionsBox && !mapDirectionsBox.contains(event.target)) {
+      hideSuggestions();
+    }
+  });
+
+  if (mapDirectionsForm && mapPostalInput) {
+    mapDirectionsForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const raw = mapPostalInput.value.trim();
+      if (!raw) {
+        mapPostalInput.focus();
+        return;
+      }
+
+      if (activeSuggestionIdx >= 0 && currentSuggestions[activeSuggestionIdx]) {
+        selectSuggestion(currentSuggestions[activeSuggestionIdx]);
+        return;
+      }
+      if (currentSuggestions.length) {
+        selectSuggestion(currentSuggestions[0]);
+        return;
+      }
+
+      // Direct search submit without clicking a suggestion first
+      hideSuggestions();
+      mapRouteOverlay.hidden = false;
+      if (mapStageEl) mapStageEl.classList.add("has-route-open");
+      setRouteOverlayStatus(t("map.searching"), false);
+
+      if (GOOGLE_MAPS_API_KEY) {
+        try {
+          const items = await fetchGooglePlacesSuggestions(raw);
+          if (items.length) {
+            selectSuggestion(items[0]);
+            return;
+          }
+        } catch (err) {
+          // fall through to local/nominatim
+        }
+      }
+
+      const local = searchLocalSgDirectory(raw);
+      if (local.length && (!/^\d{6}$/.test(raw) || local[0].postal === raw)) {
+        selectSuggestion(local[0]);
+        return;
+      }
+
+      try {
+        const nom = await fetchNominatimSuggestions(raw);
+        if (nom.length) {
+          selectSuggestion(nom[0]);
+          return;
+        }
+      } catch (err) {
+        // ignore
+      }
+
+      if (local.length) {
+        selectSuggestion(local[0]);
+        return;
+      }
+
+      setRouteOverlayStatus(t("map.noMatches"), true);
+    });
+  }
+
+  // Mode tab switching (Public Transport / Drive)
+  routeTabButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const mode = btn.getAttribute("data-travel-mode") === "drive" ? "drive" : "transit";
+      if (mode === activeTravelMode && routeCache[mode]) return;
+      activeTravelMode = mode;
+      if (selectedOrigin) {
+        loadRouteForCurrentMode();
+      } else {
+        routeTabButtons.forEach(function (b) {
+          b.setAttribute("aria-selected", String(b.getAttribute("data-travel-mode") === activeTravelMode));
+        });
+      }
+    });
+  });
+
+  // Select route alternative
+  if (routeOptionsEl) {
+    routeOptionsEl.addEventListener("click", function (event) {
+      const btn = event.target.closest(".route-option");
+      if (!btn) return;
+      const idx = parseInt(btn.getAttribute("data-route-idx"), 10);
+      const modeData = routeCache[activeTravelMode];
+      if (!modeData || isNaN(idx) || !modeData.routes[idx]) return;
+      modeData.selectedIdx = idx;
+      renderActiveRouteOverlay();
+    });
+  }
+
+  if (routeClearBtn) {
+    routeClearBtn.addEventListener("click", function () {
+      clearActiveRoute(true);
+    });
+  }
+
+  // Unified Floating + / - / Re-center Controls
   const mapZoomInBtn = document.getElementById("map-zoom-in");
   const mapZoomOutBtn = document.getElementById("map-zoom-out");
   const mapResetAngleBtn = document.getElementById("map-reset-angle");
@@ -955,9 +2387,9 @@
       maplibreMap.flyTo({
         center: cam.center,
         zoom: cam.zoom,
-        pitch: cam.pitch,
-        bearing: cam.bearing,
-        duration: 600,
+        pitch: 0,
+        bearing: 0,
+        duration: 550,
       });
     });
   }
@@ -968,7 +2400,7 @@
     });
   });
 
-  // Initialize crisp angled Satellite map immediately
+  // Initialize crisp flat north-up OpenFreeMap Bright map immediately
   initMapLibreMap();
 
   // --------------------------------------------------------------------------

@@ -385,12 +385,12 @@
           <div class="venue-card reveal">
             <div class="venue-map-panel">
               <div class="map-stage">
-                <!-- Floating Top-Left: Get Directions by Postal Code -->
-                <div class="map-directions-box">
+                <!-- Floating Top-Left: Get Directions Postal Code Auto-Fill + Route Overlay -->
+                <div class="map-directions-box" id="map-directions-box">
                   <span class="map-directions-box__eyebrow" data-i18n="map.getDirections">
                     Get Directions
                   </span>
-                  <form class="map-directions-form" id="map-directions-form">
+                  <form class="map-directions-form" id="map-directions-form" autocomplete="off">
                     <div class="map-postal-wrap">
                       <span class="map-postal-icon" aria-hidden="true">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -406,9 +406,13 @@
                         type="text"
                         class="map-postal-input"
                         id="map-postal-input"
-                        placeholder="Your postal code"
+                        placeholder="Postal code or area (e.g. 542302)"
                         data-i18n-placeholder="map.postalPh"
                         aria-label="Your postal code or starting address"
+                        aria-autocomplete="list"
+                        aria-controls="map-suggestions"
+                        aria-expanded="false"
+                        autocomplete="off"
                       />
                     </div>
                     <button
@@ -417,12 +421,89 @@
                       id="map-route-btn"
                       data-i18n="map.routeBtn"
                     >
-                      Route
+                      Search
                     </button>
                   </form>
+
+                  <!-- Postal Code / Address Auto-Fill Suggestions -->
+                  <ul
+                    class="map-suggestions"
+                    id="map-suggestions"
+                    role="listbox"
+                    aria-label="Singapore address suggestions"
+                    hidden
+                  ></ul>
+
+                  <!-- Expandable Drive & Public Transport Route Overlay -->
+                  <div class="map-route-overlay" id="map-route-overlay" hidden>
+                    <div class="route-mode-tabs" role="tablist" aria-label="Travel mode">
+                      <button
+                        type="button"
+                        role="tab"
+                        class="route-mode-tab js-route-mode"
+                        data-travel-mode="transit"
+                        id="route-tab-transit"
+                        aria-selected="true"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <rect x="5" y="3" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.8" />
+                          <path d="M5 10h14M9 14h.01M15 14h.01M8 17l-2 4M16 17l2 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        </svg>
+                        <span data-i18n="map.modeTransit">Public Transport</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        class="route-mode-tab js-route-mode"
+                        data-travel-mode="drive"
+                        id="route-tab-drive"
+                        aria-selected="false"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M5 13l1.7-5A2 2 0 0 1 8.6 6.6h6.8a2 2 0 0 1 1.9 1.4L19 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                          <rect x="3.5" y="13" width="17" height="5.5" rx="2" stroke="currentColor" stroke-width="1.8" />
+                          <circle cx="7.5" cy="15.8" r="1" fill="currentColor" />
+                          <circle cx="16.5" cy="15.8" r="1" fill="currentColor" />
+                        </svg>
+                        <span data-i18n="map.modeDrive">Drive</span>
+                      </button>
+                    </div>
+
+                    <div class="route-status" id="route-status" hidden></div>
+                    <div class="route-options" id="route-options" role="listbox" aria-label="Route options"></div>
+
+                    <div class="route-selected-bar" id="route-selected-bar" hidden>
+                      <span class="route-selected-summary" id="route-selected-summary"></span>
+                      <button
+                        type="button"
+                        class="route-clear-btn"
+                        id="route-clear-btn"
+                        data-i18n="map.clearRoute"
+                      >
+                        Clear
+                      </button>
+                    </div>
+
+                    <p class="route-origin-label" id="route-origin-label" hidden></p>
+
+                    <div class="route-steps" id="route-steps"></div>
+
+                    <div class="route-overlay-footer">
+                      <a
+                        href="https://www.google.com/maps/dir/?api=1&destination=Andaz+Singapore,+5+Fraser+Street,+Singapore+189354"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="route-gmaps-link"
+                        id="route-gmaps-link"
+                      >
+                        <span data-i18n="map.openRouteGoogle">Open in Google Maps</span>
+                        <span aria-hidden="true">&#8599;</span>
+                      </a>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Floating Top-Right: Bright / Satellite Toggle + Zoom & Tilt Controls -->
+                <!-- Floating Top-Right: Bright / Satellite Toggle + Zoom & Re-Center Controls -->
                 <div class="map-top-right-controls">
                   <div class="map-engine-switch" role="group" aria-label="Map style switcher">
                     <button
@@ -447,7 +528,7 @@
                     </button>
                   </div>
 
-                  <div class="map-zoom-stack" role="group" aria-label="Map zoom and angle controls">
+                  <div class="map-zoom-stack" role="group" aria-label="Map zoom and recenter controls">
                     <button
                       type="button"
                       class="map-zoom-btn"
@@ -468,25 +549,25 @@
                       type="button"
                       class="map-zoom-btn"
                       id="map-reset-angle"
-                      aria-label="Reset 3D camera angle"
-                      title="Reset 3D view"
+                      aria-label="Re-center map on Andaz Singapore"
+                      title="Re-center map"
                     >
                       &#8635;
                     </button>
                   </div>
                 </div>
 
-                <!-- Unified Tilted 3D Map Canvas -->
+                <!-- Flat North-Up Interactive Map Canvas -->
                 <div
                   id="maplibre-map"
                   class="map-canvas"
                   role="region"
-                  aria-label="Tilted 3D Venue Map for Andaz Singapore"
+                  aria-label="Interactive Venue Map for Andaz Singapore"
                 ></div>
 
                 <!-- Floating Bottom Bar: Venue Pill & Open in Maps -->
-                <div class="map-bottom-bar">
-                  <span class="map-floating-pill" data-i18n="map.venuePill">
+                <div class="map-bottom-bar" id="map-bottom-bar">
+                  <span class="map-floating-pill map-floating-pill--venue" data-i18n="map.venuePill">
                     Andaz Singapore &middot; Bugis
                   </span>
                   <a
