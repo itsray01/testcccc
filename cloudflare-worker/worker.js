@@ -10,7 +10,7 @@
  *   ONEMAP_PASSWORD = your OneMap registered password
  *
  * Optional Variable:
- *   ALLOWED_ORIGIN  = https://itsray01.github.io (defaults to https://itsray01.github.io)
+ *   ALLOWED_ORIGIN  = https://seahlene.vercel.app (defaults to https://seahlene.vercel.app)
  */
 
 let cachedToken = null;
@@ -18,7 +18,7 @@ let cachedExpiryMs = 0;
 
 function getCorsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowedList = (env.ALLOWED_ORIGIN || "https://itsray01.github.io")
+  const allowedList = (env.ALLOWED_ORIGIN || "https://seahlene.vercel.app,https://itsray01.github.io")
     .split(",")
     .map((s) => s.trim().replace(/\/+$/, ""))
     .filter(Boolean);
