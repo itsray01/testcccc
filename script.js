@@ -18,7 +18,7 @@
   // to unlock live Singapore postal code autocomplete + MRT/Bus & Drive routing with zero credit card.
   const ONEMAP_PROXY_URL = (
     (typeof window !== "undefined" && window.ONEMAP_PROXY_URL) ||
-    ""
+    "https://wedding-onemap.raytan-sp.workers.dev"
   ).replace(/\/+$/, "");
 
   // Optional Google Maps Platform browser API keys (fallback if not using OneMap proxy)
@@ -795,7 +795,11 @@
     TE: { color: "#9D5B25", text: "#ffffff" },
     BP: { color: "#748477", text: "#ffffff" },
     SK: { color: "#748477", text: "#ffffff" },
+    SW: { color: "#748477", text: "#ffffff" },
+    SE: { color: "#748477", text: "#ffffff" },
     PG: { color: "#748477", text: "#ffffff" },
+    PW: { color: "#748477", text: "#ffffff" },
+    PE: { color: "#748477", text: "#ffffff" },
     LRT: { color: "#748477", text: "#ffffff" },
   };
 
@@ -2172,7 +2176,11 @@
       TE: "Thomson-East Coast Line",
       BP: "Bukit Panjang LRT",
       SK: "Sengkang LRT",
+      SW: "Sengkang LRT",
+      SE: "Sengkang LRT",
       PG: "Punggol LRT",
+      PW: "Punggol LRT",
+      PE: "Punggol LRT",
       LRT: "LRT",
     };
     const namesZh = {
@@ -2186,7 +2194,11 @@
       TE: "汤申-东海岸线（棕线）",
       BP: "武吉班让轻轨",
       SK: "盛港轻轨",
+      SW: "盛港轻轨",
+      SE: "盛港轻轨",
       PG: "榜鹅轻轨",
+      PW: "榜鹅轻轨",
+      PE: "榜鹅轻轨",
       LRT: "轻轨 LRT",
     };
     const map = currentLang === "zh" ? namesZh : namesEn;
@@ -2207,6 +2219,7 @@
         })
         .replace(/\bMrt\b/g, "MRT")
         .replace(/\bLrt\b/g, "LRT")
+        .replace(/\bDuo\b/g, "DUO")
         .replace(/\bStn\b/g, "Stn")
         .replace(/\bBlk\b/g, "Blk")
         .replace(/\bOpp\b/g, "Opp")
