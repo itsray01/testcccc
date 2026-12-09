@@ -604,7 +604,7 @@ textarea {
   width: 100%;
   aspect-ratio: 6 / 6.7;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center 22%;
   transition: transform 0.8s var(--ease-editorial);
 }
 
@@ -711,11 +711,11 @@ textarea {
 }
 
 .portrait-card__img--bride {
-  object-position: center 40%;
+  object-position: center 20%;
 }
 
 .portrait-card__img--groom {
-  object-position: center 22%;
+  object-position: center 14%;
 }
 
 .portrait-card__role {
@@ -1948,20 +1948,42 @@ textarea {
   transition: transform 0.7s var(--ease-editorial);
 }
 
+.gallery-item--wide img {
+  aspect-ratio: 3 / 2;
+  object-position: center 48%;
+}
+
+.gallery-item--portrait img {
+  aspect-ratio: 3 / 4;
+  object-position: center 22%;
+}
+
 .gallery-item:hover img {
   transform: scale(1.04);
 }
 
-.gallery-item--garden img {
+.gallery-item--kiss img {
+  object-position: center 52%;
+}
+
+.gallery-item--meadow img {
+  object-position: center 55%;
+}
+
+.gallery-item--breeze img {
   object-position: center 35%;
 }
 
-.gallery-item--temple img {
-  object-position: center 45%;
+.gallery-item--joy img {
+  object-position: center 28%;
 }
 
-.gallery-item--travel img {
-  object-position: center 42%;
+.gallery-item--editorial img {
+  object-position: center 2%;
+}
+
+.gallery-item--candid img {
+  object-position: center 24%;
 }
 
 .gallery-item__caption {
