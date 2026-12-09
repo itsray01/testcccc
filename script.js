@@ -13,12 +13,15 @@
   const RSVP_ENDPOINT = "";
   const WISHES_ENDPOINT = "";
 
-  // Optional Google Maps Platform browser API key (HTTP-referrer restricted to
-  // https://itsray01.github.io/* with "Places API (New)" and "Routes API" enabled).
-  // When set, powers live Singapore postal code auto-fill & embedded Google Maps
-  // Public Transport (MRT/Bus) + Drive step-by-step routes.
-  const GOOGLE_MAPS_API_KEY =
-    (typeof window !== "undefined" && window.GOOGLE_MAPS_API_KEY) || "";
+  // Google Maps Platform browser API keys (restrict by HTTP referrer: https://itsray01.github.io/*)
+  // Tip: You can use TWO separate keys below, OR paste the SAME key into both if you enable
+  // both "Places API (New)" and "Routes API" on a single key in Google Cloud Console.
+  const GOOGLE_PLACES_API_KEY =
+    (typeof window !== "undefined" && (window.GOOGLE_PLACES_API_KEY || window.GOOGLE_MAPS_API_KEY)) ||
+    "";
+  const GOOGLE_ROUTES_API_KEY =
+    (typeof window !== "undefined" && (window.GOOGLE_ROUTES_API_KEY || window.GOOGLE_MAPS_API_KEY)) ||
+    "AIzaSyAENGu9Z5YrNjRBBMlCnGzSgBYDVClxu2Y";
 
   // --------------------------------------------------------------------------
   // 1. Bilingual Translations (English & Simplified Chinese - Singapore)
@@ -1423,7 +1426,7 @@
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+        "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
       },
       body: JSON.stringify({
         input: query,
@@ -1470,7 +1473,7 @@
       "https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId),
       {
         headers: {
-          "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+          "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
           "X-Goog-FieldMask": "id,formattedAddress,location",
         },
       }
@@ -1526,7 +1529,7 @@
 
     const reqId = ++suggestRequestSeq;
 
-    if (GOOGLE_MAPS_API_KEY) {
+    if (GOOGLE_PLACES_API_KEY) {
       try {
         const googleItems = await fetchGooglePlacesSuggestions(query);
         if (reqId !== suggestRequestSeq) return;
@@ -1659,7 +1662,7 @@
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+        "X-Goog-Api-Key": GOOGLE_ROUTES_API_KEY,
         "X-Goog-FieldMask": fieldMask,
       },
       body: JSON.stringify(body),
@@ -2139,7 +2142,7 @@
     routeOriginLabel.hidden = false;
     setRouteOverlayStatus(t("map.calculating"), false);
 
-    if (GOOGLE_MAPS_API_KEY) {
+    if (GOOGLE_ROUTES_API_KEY) {
       try {
         const googleData = await fetchGoogleRoutes(selectedOrigin, activeTravelMode);
         if (reqId !== routeRequestSeq) return;
@@ -2312,7 +2315,7 @@
       if (mapStageEl) mapStageEl.classList.add("has-route-open");
       setRouteOverlayStatus(t("map.searching"), false);
 
-      if (GOOGLE_MAPS_API_KEY) {
+      if (GOOGLE_PLACES_API_KEY) {
         try {
           const items = await fetchGooglePlacesSuggestions(raw);
           if (items.length) {
