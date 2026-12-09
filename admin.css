@@ -279,9 +279,10 @@ a {
 }
 
 .admin-header__inner {
-  max-width: 1480px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 10px clamp(16px, 2vw, 32px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -414,23 +415,24 @@ a {
    Main Container & KPI Strip
    ========================================================================== */
 .admin-main {
-  max-width: 1480px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 14px clamp(16px, 2vw, 32px) 22px;
 }
 
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .kpi-card {
   background: var(--bg-white);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 14px 16px;
+  padding: 11px 16px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -447,7 +449,7 @@ a {
 
 .kpi-card__value {
   font-family: var(--font-serif);
-  font-size: 1.9rem;
+  font-size: 1.8rem;
   font-weight: 600;
   line-height: 1.1;
   color: var(--ink-primary);
@@ -478,9 +480,11 @@ a {
    ========================================================================== */
 .seating-workspace {
   display: grid;
-  grid-template-columns: 330px minmax(460px, 1fr) 330px;
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: clamp(320px, 25vw, 480px) minmax(480px, 1fr) clamp(320px, 25vw, 480px);
+  gap: 16px;
+  align-items: stretch;
+  height: calc(100vh - 204px);
+  min-height: 640px;
 }
 
 .seating-workspace[hidden],
@@ -492,8 +496,15 @@ a {
   background: var(--bg-white);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 18px;
+  padding: 16px 18px;
   box-shadow: var(--shadow-card);
+}
+
+.seating-workspace > .studio-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
 }
 
 .studio-panel__head {
@@ -600,7 +611,8 @@ a {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 670px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: thin;
@@ -812,18 +824,24 @@ a {
 }
 
 .floorplan-canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
   display: flex;
+  align-items: center;
   justify-content: center;
-  background: #faf7f0;
+  background: #f8f4e9;
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 6px;
+  overflow: hidden;
 }
 
 .floorplan-stage {
   position: relative;
-  width: 100%;
-  max-width: 540px;
+  container-type: inline-size;
+  width: min(100cqw, calc(100cqh * 0.75));
+  max-width: 100%;
   aspect-ratio: 3 / 4;
   border-radius: 8px;
   overflow: hidden;
@@ -842,7 +860,7 @@ a {
   left: 50%;
   top: 23.6%;
   transform: translate(-50%, -50%);
-  font-size: clamp(9px, 1vw, 11px);
+  font-size: clamp(9.5px, 1.9cqw, 15px);
   font-weight: 700;
   letter-spacing: 0.22em;
   color: #6b5834;
@@ -926,14 +944,14 @@ a {
 }
 
 .fp-table__name {
-  font-size: clamp(9.5px, 1.05vw, 12.5px);
+  font-size: clamp(10px, 2.15cqw, 16px);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: 0.02em;
 }
 
 .fp-table__count {
-  font-size: clamp(8px, 0.82vw, 10px);
+  font-size: clamp(8.5px, 1.65cqw, 12.5px);
   font-weight: 600;
   opacity: 0.85;
   line-height: 1;
@@ -942,7 +960,7 @@ a {
 .fp-table__tag {
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-size: 8.5px;
+  font-size: clamp(8px, 1.45cqw, 11.5px);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1023,7 +1041,8 @@ a {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 550px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: thin;
@@ -1398,11 +1417,34 @@ a {
 
   .seating-workspace {
     grid-template-columns: 1fr 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .seating-workspace > .studio-panel {
+    height: auto;
+  }
+
+  .party-list {
+    max-height: 540px;
+  }
+
+  .inspector-guest-list {
+    max-height: 460px;
   }
 
   .floorplan-panel {
     grid-column: 1 / -1;
     order: -1;
+  }
+
+  .floorplan-canvas-wrap {
+    container-type: normal;
+  }
+
+  .floorplan-stage {
+    width: 100%;
+    max-width: 620px;
   }
 }
 
