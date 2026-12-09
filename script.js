@@ -13,6 +13,13 @@
   const WEDDING_CFG = (typeof window !== "undefined" && window.WEDDING_CONFIG) || {};
   const SUPABASE_URL = (WEDDING_CFG.SUPABASE_URL || "").replace(/\/+$/, "");
   const SUPABASE_ANON_KEY = WEDDING_CFG.SUPABASE_ANON_KEY || "";
+  function buildSupabaseHeaders(extra) {
+    const base = { apikey: SUPABASE_ANON_KEY };
+    if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
+      base.Authorization = "Bearer " + SUPABASE_ANON_KEY;
+    }
+    return Object.assign(base, extra || {});
+  }
   const RSVP_ENDPOINT = "";
   const WISHES_ENDPOINT = "";
 
@@ -3130,12 +3137,10 @@
       try {
         const grpRes = await fetch(SUPABASE_URL + "/rest/v1/rsvp_groups", {
           method: "POST",
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: "Bearer " + SUPABASE_ANON_KEY,
+          headers: buildSupabaseHeaders({
             "Content-Type": "application/json",
             Prefer: "return=representation",
-          },
+          }),
           body: JSON.stringify({
             group_name: derivedGroupName,
             primary_contact: payload.contact || "",
@@ -3149,11 +3154,9 @@
           if (grpRow && grpRow.id) {
             await fetch(SUPABASE_URL + "/rest/v1/rsvp_guests", {
               method: "POST",
-              headers: {
-                apikey: SUPABASE_ANON_KEY,
-                Authorization: "Bearer " + SUPABASE_ANON_KEY,
+              headers: buildSupabaseHeaders({
                 "Content-Type": "application/json",
-              },
+              }),
               body: JSON.stringify(
                 allGuests.map(function (g) {
                   return {
@@ -3446,11 +3449,9 @@
         const res = await fetch(
           SUPABASE_URL + "/rest/v1/wishes?select=*&order=created_at.desc&limit=100",
           {
-            headers: {
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: "Bearer " + SUPABASE_ANON_KEY,
+            headers: buildSupabaseHeaders({
               Accept: "application/json",
-            },
+            }),
           }
         );
         if (res.ok) {
@@ -3529,11 +3530,9 @@
       try {
         await fetch(SUPABASE_URL + "/rest/v1/wishes", {
           method: "POST",
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: "Bearer " + SUPABASE_ANON_KEY,
+          headers: buildSupabaseHeaders({
             "Content-Type": "application/json",
-          },
+          }),
           body: JSON.stringify({
             author: newWish.anonymous ? "Anonymous" : newWish.author,
             is_anonymous: newWish.anonymous,

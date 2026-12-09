@@ -16,8 +16,8 @@
 
   global.WEDDING_CONFIG = Object.assign(
     {
-      SUPABASE_URL: "",
-      SUPABASE_ANON_KEY: "",
+      SUPABASE_URL: "https://fsvqxbzukihwxrolezbh.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_WEdVY1A0wl8dvIRafza_Pw_T9VHNtl8",
       // Passcode for /admin (Couple Admin & Glasshouse Seating Chart)
       ADMIN_PASSCODE: "Seahlene",
     },

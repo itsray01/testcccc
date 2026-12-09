@@ -217,14 +217,14 @@
   // --------------------------------------------------------------------------
   async function supabaseFetch(path, options) {
     const opts = options || {};
-    const headers = Object.assign(
-      {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: "Bearer " + SUPABASE_ANON_KEY,
-        "Content-Type": "application/json",
-      },
-      opts.headers || {}
-    );
+    const baseHeaders = {
+      apikey: SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+    };
+    if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
+      baseHeaders.Authorization = "Bearer " + SUPABASE_ANON_KEY;
+    }
+    const headers = Object.assign(baseHeaders, opts.headers || {});
     const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
       method: opts.method || "GET",
       headers: headers,
