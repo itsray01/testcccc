@@ -1100,7 +1100,7 @@
       features.push({
         type: "Feature",
         properties: {
-          color: seg.color || "#3a4430",
+          color: seg.color || "#b0883c",
           dashed: seg.dashed ? 1 : 0,
         },
         geometry: {
@@ -1231,11 +1231,27 @@
           firstLabelId || undefined
         );
 
-        // Active Drive / Public Transport route overlay source & layers (visible on both Bright & Satellite)
+        // Active Drive / Public Transport route overlay source & layers (antique gold matching S&C pin)
         maplibreMap.addSource("active-route", {
           type: "geojson",
           data: { type: "FeatureCollection", features: [] },
         });
+
+        maplibreMap.addLayer(
+          {
+            id: "active-route-shadow",
+            type: "line",
+            source: "active-route",
+            layout: { "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": "#5c4316",
+              "line-width": 10.5,
+              "line-blur": 2,
+              "line-opacity": 0.24,
+            },
+          },
+          firstLabelId || undefined
+        );
 
         maplibreMap.addLayer(
           {
@@ -1244,9 +1260,9 @@
             source: "active-route",
             layout: { "line-cap": "round", "line-join": "round" },
             paint: {
-              "line-color": "#ffffff",
-              "line-width": 8,
-              "line-opacity": 0.9,
+              "line-color": "#fffdf8",
+              "line-width": 7.6,
+              "line-opacity": 0.98,
             },
           },
           firstLabelId || undefined
@@ -1260,9 +1276,9 @@
             filter: ["==", ["get", "dashed"], 0],
             layout: { "line-cap": "round", "line-join": "round" },
             paint: {
-              "line-color": ["coalesce", ["get", "color"], "#3a4430"],
-              "line-width": 4.5,
-              "line-opacity": 0.95,
+              "line-color": ["coalesce", ["get", "color"], "#b0883c"],
+              "line-width": 4.6,
+              "line-opacity": 1,
             },
           },
           firstLabelId || undefined
@@ -1277,9 +1293,9 @@
             layout: { "line-cap": "round", "line-join": "round" },
             paint: {
               "line-color": ["coalesce", ["get", "color"], "#b0883c"],
-              "line-width": 3.8,
-              "line-dasharray": [1.8, 1.8],
-              "line-opacity": 0.95,
+              "line-width": 4,
+              "line-dasharray": [2, 1.8],
+              "line-opacity": 1,
             },
           },
           firstLabelId || undefined
@@ -1743,7 +1759,7 @@
       if (!segments.length && r.polyline && r.polyline.encodedPolyline) {
         segments.push({
           coords: decodeGooglePolyline(r.polyline.encodedPolyline),
-          color: mode === "drive" ? "#3a4430" : "#b0883c",
+          color: "#b0883c",
           dashed: false,
         });
       }
@@ -1899,7 +1915,7 @@
         segments: [
           {
             coords: coords,
-            color: "#3a4430",
+            color: "#b0883c",
             dashed: false,
           },
         ],

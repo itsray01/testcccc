@@ -1418,14 +1418,14 @@ textarea {
   color: var(--ink-secondary);
 }
 
-/* Starting Origin Marker on Map */
+/* Starting Origin Marker on Map (matches antique gold & cream S&C pin) */
 .origin-pin {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #3a4430;
-  box-shadow: 0 0 0 4px rgba(176, 136, 60, 0.3), 0 4px 10px rgba(0, 0, 0, 0.28);
+  background: #fffdf8;
+  border: 3px solid #b0883c;
+  box-shadow: 0 0 0 4px rgba(176, 136, 60, 0.34), 0 4px 12px rgba(74, 54, 18, 0.32);
 }
 
 /* Floating Top-Right: Style Switch + Custom Zoom Controls */
