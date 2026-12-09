@@ -74,8 +74,8 @@
       "map.getDirections": "Get Directions",
       "map.postalPh": "Your postal code",
       "map.routeBtn": "Route",
-      "map.engine2d": "Satellite",
-      "map.engine3d": "3D City",
+      "map.modeBright": "Bright",
+      "map.modeSatellite": "Satellite",
       "map.venuePill": "Andaz Singapore · Bugis",
       "map.openMapsPill": "Open in Maps ↗",
       "map.focusOverview": "Overview",
@@ -287,8 +287,8 @@
       "map.getDirections": "路线导航",
       "map.postalPh": "输入您的新加坡邮编",
       "map.routeBtn": "导航",
-      "map.engine2d": "卫星",
-      "map.engine3d": "3D 城市",
+      "map.modeBright": "简约地图",
+      "map.modeSatellite": "卫星",
       "map.venuePill": "新加坡安达仕酒店 · 武吉士",
       "map.openMapsPill": "在地图中打开 ↗",
       "map.focusOverview": "全景",
@@ -667,14 +667,13 @@
 
   const maplibreContainer = document.getElementById("maplibre-map");
 
-  let activeMapMode = "satellite"; // "satellite" (clean angled aerial + road labels) | "city" (clean 3D ivory city)
+  let activeMapMode = "bright"; // "bright" (OpenFreeMap Bright default) | "satellite" (Esri aerial + road labels)
   let maplibreMap = null;
   let venueMarker = null;
   let maplibreReady = false;
   let vectorBaseLayerIds = [];
   let roadLabelLayers = [];
   let noisySymbolLayerIds = [];
-  let extrusionLayerIds = [];
 
   function buildVenuePinHtml() {
     return (
@@ -710,18 +709,18 @@
   }
 
   function getOverviewCamera(mode) {
-    const isCity = (mode || activeMapMode) === "city";
+    const isSat = (mode || activeMapMode) === "satellite";
     const isNarrow = maplibreContainer && maplibreContainer.clientWidth < 520;
     return {
       center: [LANDMARKS.venue.lng, LANDMARKS.venue.lat],
-      zoom: isNarrow ? 16.4 : isCity ? 16.8 : 17.2,
-      pitch: isCity ? 52 : 36,
+      zoom: isNarrow ? 16.3 : isSat ? 17.1 : 16.8,
+      pitch: isSat ? 36 : 42,
       bearing: -16,
     };
   }
 
   function applyMapMode(mode, animateCamera) {
-    activeMapMode = mode === "city" ? "city" : "satellite";
+    activeMapMode = mode === "satellite" ? "satellite" : "bright";
 
     document.querySelectorAll(".js-map-mode").forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-mode") === activeMapMode));
@@ -731,12 +730,12 @@
 
     const isSat = activeMapMode === "satellite";
 
-    // Show pure crisp satellite imagery in Satellite mode; hide in 3D City mode
+    // Toggle Esri Satellite imagery layer
     if (maplibreMap.getLayer("satellite-basemap")) {
       maplibreMap.setLayoutProperty("satellite-basemap", "visibility", isSat ? "visible" : "none");
     }
 
-    // Hide vector base fills/lines in Satellite mode
+    // Show clean OpenFreeMap Bright vector base in Bright mode; hide in Satellite mode
     vectorBaseLayerIds.forEach(function (id) {
       try {
         maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
@@ -745,21 +744,7 @@
       }
     });
 
-    // COMPLETELY hide 3D polygon extrusions over satellite (no glitchy blobs + 60fps smooth!)
-    // Show clean ivory 3D buildings in 3D City mode only
-    extrusionLayerIds.forEach(function (id) {
-      try {
-        maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
-        if (!isSat) {
-          maplibreMap.setPaintProperty(id, "fill-extrusion-color", "#edeae3");
-          maplibreMap.setPaintProperty(id, "fill-extrusion-opacity", 0.92);
-        }
-      } catch (e) {
-        // ignore
-      }
-    });
-
-    // Hide noisy shop/clinic/bus-stop POIs over Satellite so only crisp street names show
+    // Hide noisy POIs in Satellite mode; keep OpenFreeMap Bright's crisp native labels in Bright mode
     noisySymbolLayerIds.forEach(function (id) {
       try {
         maplibreMap.setLayoutProperty(id, "visibility", isSat ? "none" : "visible");
@@ -768,7 +753,7 @@
       }
     });
 
-    // Crisp white street labels with dark halo over Satellite; original dark labels in 3D City
+    // White road names with dark halo over Satellite; native OpenFreeMap Bright colours in Bright mode
     roadLabelLayers.forEach(function (item) {
       try {
         if (isSat) {
@@ -776,15 +761,21 @@
           maplibreMap.setPaintProperty(item.id, "text-halo-color", "rgba(12, 16, 10, 0.9)");
           maplibreMap.setPaintProperty(item.id, "text-halo-width", 1.8);
         } else {
-          if (item.textColor !== undefined) {
-            maplibreMap.setPaintProperty(item.id, "text-color", item.textColor);
-          }
-          if (item.haloColor !== undefined) {
-            maplibreMap.setPaintProperty(item.id, "text-halo-color", item.haloColor);
-          }
-          if (item.haloWidth !== undefined) {
-            maplibreMap.setPaintProperty(item.id, "text-halo-width", item.haloWidth);
-          }
+          maplibreMap.setPaintProperty(
+            item.id,
+            "text-color",
+            item.textColor !== undefined ? item.textColor : "#3b4036"
+          );
+          maplibreMap.setPaintProperty(
+            item.id,
+            "text-halo-color",
+            item.haloColor !== undefined ? item.haloColor : "rgba(255, 255, 255, 0.92)"
+          );
+          maplibreMap.setPaintProperty(
+            item.id,
+            "text-halo-width",
+            item.haloWidth !== undefined ? item.haloWidth : 1.5
+          );
         }
       } catch (e) {
         // ignore
@@ -796,7 +787,7 @@
       maplibreMap.easeTo({
         pitch: cam.pitch,
         zoom: cam.zoom,
-        duration: 500,
+        duration: 450,
       });
     }
   }
@@ -810,10 +801,10 @@
     }
 
     try {
-      const cam = getOverviewCamera("satellite");
+      const cam = getOverviewCamera("bright");
       maplibreMap = new maplibregl.Map({
         container: "maplibre-map",
-        style: "https://tiles.openfreemap.org/styles/liberty",
+        style: "https://tiles.openfreemap.org/styles/bright",
         center: cam.center,
         zoom: cam.zoom,
         pitch: cam.pitch,
@@ -821,7 +812,7 @@
         minPitch: 0,
         maxPitch: 60,
         attributionControl: false,
-        antialias: false, // faster GPU compositing, zero drag lag
+        antialias: false,
       });
 
       maplibreMap.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
@@ -834,9 +825,7 @@
 
         styleLayers.forEach(function (layer) {
           const idLower = layer.id.toLowerCase();
-          if (layer.type === "fill-extrusion") {
-            extrusionLayerIds.push(layer.id);
-          } else if (layer.type === "symbol") {
+          if (layer.type === "symbol") {
             const isCleanLabel =
               idLower.indexOf("road") !== -1 ||
               idLower.indexOf("street") !== -1 ||
@@ -864,13 +853,14 @@
             layer.type === "background" ||
             layer.type === "fill" ||
             layer.type === "line" ||
+            layer.type === "fill-extrusion" ||
             layer.type === "hillshade"
           ) {
             vectorBaseLayerIds.push(layer.id);
           }
         });
 
-        // Crisp Esri World Imagery satellite raster layer right below clean road names
+        // Optional Esri World Imagery satellite layer (hidden by default; shown on Satellite toggle)
         maplibreMap.addSource("esri-satellite", {
           type: "raster",
           tiles: [
@@ -886,6 +876,9 @@
             id: "satellite-basemap",
             type: "raster",
             source: "esri-satellite",
+            layout: {
+              visibility: "none",
+            },
             paint: {
               "raster-contrast": 0.05,
               "raster-saturation": -0.05,

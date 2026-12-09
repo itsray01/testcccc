@@ -422,28 +422,28 @@
                   </form>
                 </div>
 
-                <!-- Floating Top-Right: 3D Satellite / 3D City Toggle + Zoom & Tilt Controls -->
+                <!-- Floating Top-Right: Bright / Satellite Toggle + Zoom & Tilt Controls -->
                 <div class="map-top-right-controls">
-                  <div class="map-engine-switch" role="group" aria-label="3D Map style switcher">
+                  <div class="map-engine-switch" role="group" aria-label="Map style switcher">
+                    <button
+                      type="button"
+                      class="map-engine-btn js-map-mode"
+                      data-mode="bright"
+                      id="map-mode-bright"
+                      aria-pressed="true"
+                      data-i18n="map.modeBright"
+                    >
+                      Bright
+                    </button>
                     <button
                       type="button"
                       class="map-engine-btn js-map-mode"
                       data-mode="satellite"
                       id="map-mode-satellite"
-                      aria-pressed="true"
-                      data-i18n="map.engine2d"
+                      aria-pressed="false"
+                      data-i18n="map.modeSatellite"
                     >
                       Satellite
-                    </button>
-                    <button
-                      type="button"
-                      class="map-engine-btn js-map-mode"
-                      data-mode="city"
-                      id="map-mode-city"
-                      aria-pressed="false"
-                      data-i18n="map.engine3d"
-                    >
-                      3D City
                     </button>
                   </div>
 
