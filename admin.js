@@ -916,12 +916,12 @@
                 : '<span class="tag">Here</span>';
 
             return (
-              '<div class="guest-mini-row" draggable="true" data-drag-kind="guest" data-group-id="' +
+              '<div class="guest-mini-row">' +
+              '<div class="guest-mini-row__left" draggable="true" data-drag-kind="guest" data-group-id="' +
               escapeHtml(grp.id) +
               '" data-guest-id="' +
               escapeHtml(g.id) +
-              '">' +
-              '<div class="guest-mini-row__left">' +
+              '" title="Drag onto a table">' +
               '<span class="guest-mini-row__name">' +
               escapeHtml(g.full_name) +
               "</span>" +
@@ -941,13 +941,18 @@
           });
 
         return (
-          '<article class="party-card" draggable="true" data-drag-kind="group" data-group-id="' +
+          '<article class="party-card" data-group-id="' +
           escapeHtml(grp.id) +
           '">' +
           '<div class="party-card__head">' +
+          '<div class="party-card__drag" draggable="true" data-drag-kind="group" data-group-id="' +
+          escapeHtml(grp.id) +
+          '" title="Drag whole party onto a table">' +
+          '<span class="party-card__grip" aria-hidden="true">&#8942;&#8942;</span>' +
           '<span class="party-card__name">' +
           escapeHtml(grp.group_name) +
           "</span>" +
+          "</div>" +
           '<div class="party-card__head-right">' +
           '<button type="button" class="btn-link js-edit-party" data-group-id="' +
           escapeHtml(grp.id) +
@@ -1791,36 +1796,6 @@
     dragPayload = null;
   });
 
-  // Prevent parent draggable="true" cards/rows from hijacking clicks on buttons
-  function suppressDragForButton(event) {
-    const btn = event.target.closest("button, select, input, a");
-    if (!btn) return;
-    const draggables = [];
-    let el = btn.parentElement;
-    while (el && el !== partyListEl) {
-      if (el.getAttribute("draggable") === "true") {
-        el.setAttribute("draggable", "false");
-        draggables.push(el);
-      }
-      el = el.parentElement;
-    }
-    if (!draggables.length) return;
-    const restore = function () {
-      draggables.forEach(function (node) {
-        node.setAttribute("draggable", "true");
-      });
-      window.removeEventListener("pointerup", restore);
-      window.removeEventListener("mouseup", restore);
-      window.removeEventListener("pointercancel", restore);
-    };
-    window.addEventListener("pointerup", restore, { once: true });
-    window.addEventListener("mouseup", restore, { once: true });
-    window.addEventListener("pointercancel", restore, { once: true });
-  }
-
-  partyListEl.addEventListener("pointerdown", suppressDragForButton);
-  partyListEl.addEventListener("mousedown", suppressDragForButton);
-
   // Party Sidebar Drag Start + 1-Click Seat Buttons
   partyListEl.addEventListener("dragstart", function (event) {
     if (event.target.closest("button, select, input, a")) {
@@ -1841,7 +1816,8 @@
         kind: "group",
         groupId: groupEl.getAttribute("data-group-id"),
       };
-      groupEl.classList.add("is-dragging");
+      const cardEl = groupEl.closest(".party-card");
+      if (cardEl) cardEl.classList.add("is-dragging");
       event.dataTransfer.setData("text/plain", dragPayload.groupId);
     }
   });
