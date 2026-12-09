@@ -10,6 +10,9 @@
   // Optional external backends (leave blank for client-side localStorage mode):
   // Paste a Google Apps Script Web App URL or Supabase/Firebase REST endpoint
   // so RSVPs and public wishes sync live across all visitors.
+  const WEDDING_CFG = (typeof window !== "undefined" && window.WEDDING_CONFIG) || {};
+  const SUPABASE_URL = (WEDDING_CFG.SUPABASE_URL || "").replace(/\/+$/, "");
+  const SUPABASE_ANON_KEY = WEDDING_CFG.SUPABASE_ANON_KEY || "";
   const RSVP_ENDPOINT = "";
   const WISHES_ENDPOINT = "";
 
@@ -217,14 +220,17 @@
       "rsvp.acceptSub": "Can’t wait to celebrate",
       "rsvp.declineTitle": "Regretfully Declines",
       "rsvp.declineSub": "Sending love from afar",
-      "rsvp.plusOneQ": "Are you bringing a spouse or partner?",
+      "nav.admin": "Couple Admin",
+      "rsvp.plusOneQ": "Are you attending with a partner, family, or guests?",
       "rsvp.justMe": "Just Me",
       "rsvp.oneGuest": "1 guest",
-      "rsvp.withPartner": "Yes, with Spouse / Partner",
-      "rsvp.twoGuests": "2 guests",
-      "rsvp.partnerName": "Spouse / Partner’s Name",
-      "rsvp.partnerNamePh": "Full name",
-      "rsvp.partnerDietary": "Partner’s Dietary Needs",
+      "rsvp.withParty": "With Partner / Family",
+      "rsvp.partySub": "Consolidate group for seating",
+      "rsvp.groupName": "Party / Family Name",
+      "rsvp.groupNamePh": "e.g. Tan Family or NUS Friends",
+      "rsvp.partyMembersTitle": "Additional Guests in Your Party",
+      "rsvp.addGuestBtn": "+ Add Guest",
+      "rsvp.memberNamePh": "Guest full name",
       "rsvp.yourDietary": "Your Dietary Requirements",
       "rsvp.noteLabel": "Notes & Allergies",
       "rsvp.optional": "(optional)",
@@ -233,20 +239,22 @@
       "rsvp.saveDay": "Save Wedding Day (.ics)",
       "rsvp.updateBtn": "Update Response",
       "rsvp.errName": "Please enter both your first and last name.",
-      "rsvp.errPartner": "Please enter your spouse or partner’s name.",
+      "rsvp.errPartner": "Please enter at least one additional guest’s name (or switch to Just Me).",
       "rsvp.confirmYesTitle": "We Can’t Wait to Celebrate, {name}!",
       "rsvp.confirmYesSub": "Your RSVP for Saturday, 12 June 2027 at Andaz Singapore has been saved.",
       "rsvp.confirmNoTitle": "Thank You for Letting Us Know, {name}",
       "rsvp.confirmNoSub": "We will miss having you there, and we truly appreciate your warm wishes.",
-      "rsvp.summaryGuest": "Guest",
+      "rsvp.summaryGuest": "Primary Guest",
+      "rsvp.summaryGroup": "Party Group",
       "rsvp.summaryResp": "Response",
-      "rsvp.summaryPartner": "Spouse / Partner",
+      "rsvp.summaryParty": "Party Members",
       "rsvp.summaryDiet": "Dietary Needs",
       "rsvp.summaryNote": "Note",
       "diet.none": "No dietary restrictions",
       "diet.veg": "Vegetarian",
       "diet.halal": "Halal / No Pork, No Lard",
       "diet.seafood": "Seafood Allergy",
+      "diet.kids": "Kids Meal / Baby Chair",
       "diet.other": "Other (please specify in notes below)",
       "wishes.eyebrow": "Digital Guestbook",
       "wishes.title": "Wishes for the Couple",
@@ -450,14 +458,17 @@
       "rsvp.acceptSub": "期待一同庆祝",
       "rsvp.declineTitle": "遗憾缺席",
       "rsvp.declineSub": "送上遥远的祝福",
-      "rsvp.plusOneQ": "是否携配偶或伴侣同行？",
+      "nav.admin": "新人座位管理",
+      "rsvp.plusOneQ": "是否携伴侣、家人或亲友一同出席？",
       "rsvp.justMe": "仅我一人",
       "rsvp.oneGuest": "1 位宾客",
-      "rsvp.withPartner": "是，携配偶 / 伴侣同行",
-      "rsvp.twoGuests": "2 位宾客",
-      "rsvp.partnerName": "配偶 / 伴侣姓名",
-      "rsvp.partnerNamePh": "请输入伴侣姓名",
-      "rsvp.partnerDietary": "伴侣饮食需求",
+      "rsvp.withParty": "携伴侣 / 家人同行",
+      "rsvp.partySub": "合并登记方便安排同桌",
+      "rsvp.groupName": "家庭 / 同行组别名称",
+      "rsvp.groupNamePh": "例如：陈氏一家 或 大学好友",
+      "rsvp.partyMembersTitle": "同行宾客名单",
+      "rsvp.addGuestBtn": "+ 添加宾客",
+      "rsvp.memberNamePh": "请输入同行宾客姓名",
       "rsvp.yourDietary": "您的饮食需求",
       "rsvp.noteLabel": "备注与过敏说明",
       "rsvp.optional": "（选填）",
@@ -466,20 +477,22 @@
       "rsvp.saveDay": "保存婚礼日程 (.ics)",
       "rsvp.updateBtn": "修改回复",
       "rsvp.errName": "请填写您的名字与姓氏。",
-      "rsvp.errPartner": "请填写您配偶或伴侣的姓名。",
+      "rsvp.errPartner": "请至少填写一位同行宾客的姓名（或选择“仅我一人”）。",
       "rsvp.confirmYesTitle": "期待与您相见，{name}！",
       "rsvp.confirmYesSub": "已记录您于 2027年6月12日 新加坡安达仕酒店的出席回复。",
       "rsvp.confirmNoTitle": "感谢您的回复，{name}",
       "rsvp.confirmNoSub": "很遗憾您无法到场，由衷感谢您的温暖祝福。",
-      "rsvp.summaryGuest": "宾客姓名",
+      "rsvp.summaryGuest": "主要宾客",
+      "rsvp.summaryGroup": "同行组别",
       "rsvp.summaryResp": "出席状态",
-      "rsvp.summaryPartner": "同行伴侣",
+      "rsvp.summaryParty": "同行宾客",
       "rsvp.summaryDiet": "饮食需求",
       "rsvp.summaryNote": "备注",
       "diet.none": "无特别忌口",
       "diet.veg": "素食（Vegetarian）",
       "diet.halal": "清真 / 无猪肉无猪油（Halal / No Pork, No Lard）",
       "diet.seafood": "海鲜过敏（Seafood Allergy）",
+      "diet.kids": "儿童餐 / 婴儿座椅",
       "diet.other": "其他（请在下方备注说明）",
       "wishes.eyebrow": "线上祝福册",
       "wishes.title": "新人祝福墙",
@@ -2919,9 +2932,10 @@
   });
 
   // --------------------------------------------------------------------------
-  // 9. Interactive RSVP Form
+  // 9. Interactive Consolidated Group / Party RSVP Form (Supabase + Admin Sync)
   // --------------------------------------------------------------------------
-  const RSVP_STORAGE_KEY = "seahyi_charlene_rsvp_v1";
+  const RSVP_STORAGE_KEY = "seahyi_charlene_rsvp_v2";
+  const ADMIN_GROUPS_KEY = "seahyi_charlene_groups_v2";
   const rsvpForm = document.getElementById("rsvp-form");
   const rsvpConfirmation = document.getElementById("rsvp-confirmation");
   const confirmationHeading = document.getElementById("confirmation-heading");
@@ -2933,28 +2947,86 @@
 
   const attendingDetails = document.getElementById("attending-details");
   const partnerBlock = document.getElementById("partner-block");
+  const rsvpGroupNameInput = document.getElementById("rsvp-group-name");
+  const rsvpPartyMembersEl = document.getElementById("rsvp-party-members");
+  const rsvpAddMemberBtn = document.getElementById("rsvp-add-member-btn");
   let lastSavedRsvp = null;
+
+  function dietLabelForCode(code) {
+    const map = {
+      none: "diet.none",
+      vegetarian: "diet.veg",
+      halal: "diet.halal",
+      seafood: "diet.seafood",
+      kids: "diet.kids",
+      other: "diet.other",
+    };
+    return map[code] ? t(map[code]) : code || t("diet.none");
+  }
+
+  function createPartyMemberRow(nameVal, dietVal) {
+    const row = document.createElement("div");
+    row.className = "party-member-row";
+    const selDiet = dietVal || "none";
+    row.innerHTML =
+      '<input class="form-input js-party-member-name" type="text" placeholder="' +
+      escapeHtml(t("rsvp.memberNamePh")) +
+      '" value="' +
+      escapeHtml(nameVal || "") +
+      '" />' +
+      '<select class="form-select js-party-member-diet">' +
+      '<option value="none"' + (selDiet === "none" ? " selected" : "") + ">" + escapeHtml(t("diet.none")) + "</option>" +
+      '<option value="vegetarian"' + (selDiet === "vegetarian" ? " selected" : "") + ">" + escapeHtml(t("diet.veg")) + "</option>" +
+      '<option value="halal"' + (selDiet === "halal" ? " selected" : "") + ">" + escapeHtml(t("diet.halal")) + "</option>" +
+      '<option value="seafood"' + (selDiet === "seafood" ? " selected" : "") + ">" + escapeHtml(t("diet.seafood")) + "</option>" +
+      '<option value="kids"' + (selDiet === "kids" ? " selected" : "") + ">" + escapeHtml(t("diet.kids")) + "</option>" +
+      '<option value="other"' + (selDiet === "other" ? " selected" : "") + ">" + escapeHtml(t("diet.other")) + "</option>" +
+      "</select>" +
+      '<button type="button" class="party-remove-btn js-remove-party-member" aria-label="Remove guest">&times;</button>';
+    return row;
+  }
+
+  function ensureAtLeastOneMemberRow() {
+    if (rsvpPartyMembersEl && rsvpPartyMembersEl.children.length === 0) {
+      rsvpPartyMembersEl.appendChild(createPartyMemberRow("", "none"));
+    }
+  }
 
   function syncConditionalFields() {
     const isAttending = document.getElementById("rsvp-attending-yes").checked;
-    const hasPlusOne = document.getElementById("plus-one-yes").checked;
+    const hasParty = document.getElementById("plus-one-yes").checked;
     attendingDetails.hidden = !isAttending;
-    partnerBlock.hidden = !(isAttending && hasPlusOne);
+    partnerBlock.hidden = !(isAttending && hasParty);
+    if (isAttending && hasParty) {
+      ensureAtLeastOneMemberRow();
+    }
   }
 
   document.querySelectorAll('input[name="attendance"], input[name="plusOne"]').forEach(function (r) {
     r.addEventListener("change", syncConditionalFields);
   });
-  syncConditionalFields();
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+  if (rsvpAddMemberBtn && rsvpPartyMembersEl) {
+    rsvpAddMemberBtn.addEventListener("click", function () {
+      if (rsvpPartyMembersEl.children.length >= 9) return;
+      const row = createPartyMemberRow("", "none");
+      rsvpPartyMembersEl.appendChild(row);
+      const inp = row.querySelector(".js-party-member-name");
+      if (inp) inp.focus();
+    });
+
+    rsvpPartyMembersEl.addEventListener("click", function (event) {
+      const btn = event.target.closest(".js-remove-party-member");
+      if (!btn) return;
+      if (rsvpPartyMembersEl.children.length <= 1) {
+        const inp = rsvpPartyMembersEl.querySelector(".js-party-member-name");
+        if (inp) inp.value = "";
+        return;
+      }
+      btn.closest(".party-member-row").remove();
+    });
   }
+  syncConditionalFields();
 
   function showConfirmation(data) {
     lastSavedRsvp = data;
@@ -2979,20 +3051,26 @@
     ];
 
     if (isAttending) {
-      if (data.plusOne === "yes" && data.partnerName) {
+      if (data.groupName) {
         rows.push(
-          "<p><strong>" +
-            t("rsvp.summaryPartner") +
-            ":</strong> " +
-            escapeHtml(data.partnerName) +
-            " (" +
-            escapeHtml(data.partnerDietary) +
-            ")</p>"
+          "<p><strong>" + t("rsvp.summaryGroup") + ":</strong> " + escapeHtml(data.groupName) + "</p>"
         );
       }
       rows.push(
-        "<p><strong>" + t("rsvp.summaryDiet") + ":</strong> " + escapeHtml(data.dietary) + "</p>"
+        "<p><strong>" +
+          t("rsvp.summaryDiet") +
+          ":</strong> " +
+          escapeHtml(dietLabelForCode(data.dietary)) +
+          "</p>"
       );
+      if (Array.isArray(data.members) && data.members.length > 0) {
+        const memberText = data.members
+          .map(function (m) {
+            return escapeHtml(m.name) + " (" + escapeHtml(dietLabelForCode(m.dietary)) + ")";
+          })
+          .join(", ");
+        rows.push("<p><strong>" + t("rsvp.summaryParty") + ":</strong> " + memberText + "</p>");
+      }
     }
 
     if (data.note) {
@@ -3012,13 +3090,122 @@
     document.getElementById("rsvp-contact").value = data.contact || "";
     document.getElementById("rsvp-attending-yes").checked = data.attendance !== "declining";
     document.getElementById("rsvp-attending-no").checked = data.attendance === "declining";
-    document.getElementById("plus-one-yes").checked = data.plusOne === "yes";
-    document.getElementById("plus-one-no").checked = data.plusOne !== "yes";
-    document.getElementById("partner-name").value = data.partnerName || "";
-    document.getElementById("partner-dietary").value = data.partnerDietary || "No restrictions";
-    document.getElementById("rsvp-dietary").value = data.dietary || "No restrictions";
+    const hasMembers = Array.isArray(data.members) && data.members.length > 0;
+    document.getElementById("plus-one-yes").checked = hasMembers;
+    document.getElementById("plus-one-no").checked = !hasMembers;
+    if (rsvpGroupNameInput) rsvpGroupNameInput.value = data.groupName || "";
+    document.getElementById("rsvp-dietary").value = data.dietary || "none";
     document.getElementById("rsvp-note").value = data.note || "";
+    if (rsvpPartyMembersEl) {
+      rsvpPartyMembersEl.innerHTML = "";
+      if (hasMembers) {
+        data.members.forEach(function (m) {
+          rsvpPartyMembersEl.appendChild(createPartyMemberRow(m.name, m.dietary));
+        });
+      }
+    }
     syncConditionalFields();
+  }
+
+  async function saveRsvpToSupabaseOrAdminLocal(payload) {
+    const fullName = payload.firstName + " " + payload.lastName;
+    const isAttending = payload.attendance === "attending";
+    const allGuests = [
+      { full_name: fullName, is_primary: true, dietary: isAttending ? payload.dietary || "none" : "none" },
+    ];
+    if (isAttending && Array.isArray(payload.members)) {
+      payload.members.forEach(function (m) {
+        if (m.name) {
+          allGuests.push({ full_name: m.name, is_primary: false, dietary: m.dietary || "none" });
+        }
+      });
+    }
+
+    const derivedGroupName =
+      payload.groupName ||
+      (allGuests.length > 1 ? payload.lastName + " Family / Party" : fullName);
+
+    // 1. Live Supabase sync (if configured in supabase-config.js)
+    if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+      try {
+        const grpRes = await fetch(SUPABASE_URL + "/rest/v1/rsvp_groups", {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+          },
+          body: JSON.stringify({
+            group_name: derivedGroupName,
+            primary_contact: payload.contact || "",
+            attending: isAttending,
+            notes: payload.note || "",
+          }),
+        });
+        if (grpRes.ok) {
+          const grpRows = await grpRes.json();
+          const grpRow = Array.isArray(grpRows) ? grpRows[0] : grpRows;
+          if (grpRow && grpRow.id) {
+            await fetch(SUPABASE_URL + "/rest/v1/rsvp_guests", {
+              method: "POST",
+              headers: {
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: "Bearer " + SUPABASE_ANON_KEY,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(
+                allGuests.map(function (g) {
+                  return {
+                    group_id: grpRow.id,
+                    full_name: g.full_name,
+                    is_primary: g.is_primary,
+                    dietary: g.dietary,
+                    table_id: null,
+                  };
+                })
+              ),
+            });
+          }
+        }
+      } catch (e) {
+        // Still save locally so confirmation succeeds smoothly
+      }
+    }
+
+    // 2. Also sync into shared localStorage so admin.html picks up this consolidated party immediately
+    try {
+      const existingRaw = localStorage.getItem(ADMIN_GROUPS_KEY);
+      const existing = existingRaw ? JSON.parse(existingRaw) : [];
+      const list = Array.isArray(existing) ? existing : [];
+      const localGroupId = payload.localGroupId || "rsvp-grp-" + Date.now().toString(36);
+      payload.localGroupId = localGroupId;
+
+      const filtered = list.filter(function (g) {
+        return g && g.id !== localGroupId;
+      });
+      filtered.unshift({
+        id: localGroupId,
+        group_name: derivedGroupName,
+        primary_contact: payload.contact || "",
+        attending: isAttending,
+        notes: payload.note || "",
+        created_at: payload.submittedAt,
+        guests: allGuests.map(function (g, idx) {
+          return {
+            id: localGroupId + "-m" + idx,
+            group_id: localGroupId,
+            full_name: g.full_name,
+            is_primary: g.is_primary,
+            dietary: g.dietary,
+            table_id: null,
+          };
+        }),
+      });
+      localStorage.setItem(ADMIN_GROUPS_KEY, JSON.stringify(filtered));
+    } catch (e) {
+      // ignore storage errors
+    }
   }
 
   try {
@@ -3051,9 +3238,8 @@
     const attendance = document.getElementById("rsvp-attending-yes").checked
       ? "attending"
       : "declining";
-    const plusOne = document.getElementById("plus-one-yes").checked ? "yes" : "no";
-    const partnerName = document.getElementById("partner-name").value.trim();
-    const partnerDietary = document.getElementById("partner-dietary").value;
+    const hasParty = document.getElementById("plus-one-yes").checked;
+    const groupName = rsvpGroupNameInput ? rsvpGroupNameInput.value.trim() : "";
     const dietary = document.getElementById("rsvp-dietary").value;
     const note = document.getElementById("rsvp-note").value.trim();
 
@@ -3063,39 +3249,48 @@
       return;
     }
 
-    if (attendance === "attending" && plusOne === "yes" && !partnerName) {
-      rsvpError.textContent = t("rsvp.errPartner");
-      rsvpError.classList.add("is-visible");
-      return;
+    const members = [];
+    if (attendance === "attending" && hasParty && rsvpPartyMembersEl) {
+      Array.from(rsvpPartyMembersEl.querySelectorAll(".party-member-row")).forEach(function (row) {
+        const mName = row.querySelector(".js-party-member-name").value.trim();
+        const mDiet = row.querySelector(".js-party-member-diet").value;
+        if (mName) members.push({ name: mName, dietary: mDiet || "none" });
+      });
+
+      if (!members.length) {
+        rsvpError.textContent = t("rsvp.errPartner");
+        rsvpError.classList.add("is-visible");
+        return;
+      }
     }
 
     const payload = {
-      firstName,
-      lastName,
-      contact,
-      attendance,
-      plusOne: attendance === "attending" ? plusOne : "no",
-      partnerName: attendance === "attending" && plusOne === "yes" ? partnerName : "",
-      partnerDietary: attendance === "attending" && plusOne === "yes" ? partnerDietary : "",
-      dietary: attendance === "attending" ? dietary : "",
-      note,
+      localGroupId: lastSavedRsvp && lastSavedRsvp.localGroupId ? lastSavedRsvp.localGroupId : "",
+      firstName: firstName,
+      lastName: lastName,
+      contact: contact,
+      attendance: attendance,
+      groupName: attendance === "attending" && hasParty ? groupName : "",
+      members: attendance === "attending" && hasParty ? members : [],
+      dietary: attendance === "attending" ? dietary : "none",
+      note: note,
       submittedAt: new Date().toISOString(),
     };
 
-    if (RSVP_ENDPOINT) {
-      rsvpSubmitBtn.disabled = true;
-      try {
-        const res = await fetch(RSVP_ENDPOINT, {
+    rsvpSubmitBtn.disabled = true;
+    try {
+      await saveRsvpToSupabaseOrAdminLocal(payload);
+      if (RSVP_ENDPOINT) {
+        await fetch(RSVP_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error("Failed");
-      } catch (err) {
-        rsvpSubmitBtn.disabled = false;
-      } finally {
-        rsvpSubmitBtn.disabled = false;
       }
+    } catch (err) {
+      // Fall back gracefully
+    } finally {
+      rsvpSubmitBtn.disabled = false;
     }
 
     try {
@@ -3108,7 +3303,7 @@
   });
 
   // --------------------------------------------------------------------------
-  // 10. Public Wishes Wall (Anonymous by Default)
+  // 10. Public Wishes Wall (Anonymous by Default · Supabase Sync Ready)
   // --------------------------------------------------------------------------
   const WISHES_STORAGE_KEY = "seahyi_charlene_wishes_v1";
   const STARTER_WISHES = [
@@ -3246,6 +3441,46 @@
   }
 
   async function fetchRemoteWishes() {
+    if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+      try {
+        const res = await fetch(
+          SUPABASE_URL + "/rest/v1/wishes?select=*&order=created_at.desc&limit=100",
+          {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: "Bearer " + SUPABASE_ANON_KEY,
+              Accept: "application/json",
+            },
+          }
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            wishesList = rows.map(function (r) {
+              return {
+                id: r.id,
+                author: r.is_anonymous ? "" : r.author || "",
+                anonymous: Boolean(r.is_anonymous),
+                message: r.message,
+                date: r.created_at
+                  ? new Date(r.created_at).toLocaleDateString("en-SG", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "",
+              };
+            });
+            saveLocalWishes();
+            renderWishes();
+            return;
+          }
+        }
+      } catch (e) {
+        // Fall back quietly
+      }
+    }
+
     if (!WISHES_ENDPOINT) return;
     try {
       const res = await fetch(WISHES_ENDPOINT, { headers: { Accept: "application/json" } });
@@ -3290,7 +3525,25 @@
       isNew: true,
     };
 
-    if (WISHES_ENDPOINT) {
+    if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+      try {
+        await fetch(SUPABASE_URL + "/rest/v1/wishes", {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            author: newWish.anonymous ? "Anonymous" : newWish.author,
+            is_anonymous: newWish.anonymous,
+            message: newWish.message,
+          }),
+        });
+      } catch (e) {
+        // Still save locally so guest sees their wish immediately
+      }
+    } else if (WISHES_ENDPOINT) {
       try {
         await fetch(WISHES_ENDPOINT, {
           method: "POST",

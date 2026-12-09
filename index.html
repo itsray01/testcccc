@@ -1109,11 +1109,11 @@
                 </div>
               </div>
 
-              <!-- Attendance-only fields -->
+              <!-- Attendance-only fields (supports consolidated family / group RSVPs) -->
               <div id="attending-details">
                 <div class="form-group">
                   <span class="form-label" data-i18n="rsvp.plusOneQ">
-                    Are you bringing a spouse or partner?
+                    Are you attending with a partner, family, or guests?
                   </span>
                   <div class="choice-grid">
                     <label class="choice-card">
@@ -1126,43 +1126,47 @@
                     <label class="choice-card">
                       <input type="radio" name="plusOne" value="yes" id="plus-one-yes" />
                       <span>
-                        <span class="choice-card__title" data-i18n="rsvp.withPartner">
-                          Yes, with Spouse / Partner
+                        <span class="choice-card__title" data-i18n="rsvp.withParty">
+                          With Partner / Family
                         </span>
-                        <span class="choice-card__sub" data-i18n="rsvp.twoGuests">2 guests</span>
+                        <span class="choice-card__sub" data-i18n="rsvp.partySub">
+                          Consolidate group for seating
+                        </span>
                       </span>
                     </label>
                   </div>
                 </div>
 
                 <div class="conditional-block" id="partner-block" hidden>
-                  <div class="form-grid">
-                    <div class="form-group">
-                      <label class="form-label" for="partner-name" data-i18n="rsvp.partnerName">
-                        Spouse / Partner&rsquo;s Name
-                      </label>
-                      <input
-                        class="form-input"
-                        type="text"
-                        id="partner-name"
-                        name="partnerName"
-                        placeholder="Full name"
-                        data-i18n-placeholder="rsvp.partnerNamePh"
-                      />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="partner-dietary" data-i18n="rsvp.partnerDietary">
-                        Partner&rsquo;s Dietary Needs
-                      </label>
-                      <select class="form-select" id="partner-dietary" name="partnerDietary">
-                        <option value="No restrictions" data-i18n="diet.none">No dietary restrictions</option>
-                        <option value="Vegetarian" data-i18n="diet.veg">Vegetarian</option>
-                        <option value="Halal / No Pork, No Lard" data-i18n="diet.halal">Halal / No Pork, No Lard</option>
-                        <option value="Seafood Allergy" data-i18n="diet.seafood">Seafood Allergy</option>
-                        <option value="Other" data-i18n="diet.other">Other (specify in notes below)</option>
-                      </select>
-                    </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rsvp-group-name">
+                      <span data-i18n="rsvp.groupName">Party / Family Name</span>
+                      <span class="form-optional" data-i18n="rsvp.optional">(optional)</span>
+                    </label>
+                    <input
+                      class="form-input"
+                      type="text"
+                      id="rsvp-group-name"
+                      name="groupName"
+                      placeholder="e.g. Tan Family or NUS Friends"
+                      data-i18n-placeholder="rsvp.groupNamePh"
+                    />
                   </div>
+
+                  <div class="party-members-head">
+                    <span class="form-label" data-i18n="rsvp.partyMembersTitle">
+                      Additional Guests in Your Party
+                    </span>
+                    <button
+                      type="button"
+                      class="party-add-btn"
+                      id="rsvp-add-member-btn"
+                      data-i18n="rsvp.addGuestBtn"
+                    >
+                      + Add Guest
+                    </button>
+                  </div>
+                  <div class="party-members-list" id="rsvp-party-members"></div>
                 </div>
 
                 <div class="form-group">
@@ -1170,11 +1174,12 @@
                     Your Dietary Requirements
                   </label>
                   <select class="form-select" id="rsvp-dietary" name="dietary">
-                    <option value="No restrictions" data-i18n="diet.none">No dietary restrictions</option>
-                    <option value="Vegetarian" data-i18n="diet.veg">Vegetarian</option>
-                    <option value="Halal / No Pork, No Lard" data-i18n="diet.halal">Halal / No Pork, No Lard</option>
-                    <option value="Seafood Allergy" data-i18n="diet.seafood">Seafood Allergy</option>
-                    <option value="Other" data-i18n="diet.other">Other (please specify in notes below)</option>
+                    <option value="none" data-i18n="diet.none">No dietary restrictions</option>
+                    <option value="vegetarian" data-i18n="diet.veg">Vegetarian</option>
+                    <option value="halal" data-i18n="diet.halal">Halal / No Pork, No Lard</option>
+                    <option value="seafood" data-i18n="diet.seafood">Seafood Allergy</option>
+                    <option value="kids" data-i18n="diet.kids">Kids Meal / Baby Chair</option>
+                    <option value="other" data-i18n="diet.other">Other (please specify in notes below)</option>
                   </select>
                 </div>
               </div>
@@ -1353,6 +1358,7 @@
           <li><a href="#faq" data-i18n="nav.faqFull">General Information</a></li>
           <li><a href="#rsvp" data-i18n="nav.rsvp">RSVP</a></li>
           <li><a href="#wishes" data-i18n="nav.wishes">Wishes</a></li>
+          <li><a href="admin.html" data-i18n="nav.admin">Couple Admin</a></li>
         </ul>
       </div>
     </footer>
@@ -1381,9 +1387,10 @@
       </button>
     </div>
 
-    <!-- MapLibre GL 3D Map -->
+    <!-- MapLibre GL Map -->
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
+    <script src="supabase-config.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seah Yi &amp; Charlene | Couple Guest Tracker &amp; Glasshouse Seating Chart</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <!-- Passcode Gate -->
+    <div class="gate-screen" id="admin-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <div class="gate-card">
+        <div class="gate-monogram">S <span>&amp;</span> C</div>
+        <span class="gate-eyebrow">Couple Planning Studio</span>
+        <h1 class="gate-title" id="gate-title">Guest Tracker &amp; Glasshouse Seating</h1>
+        <p class="gate-desc">
+          Manage consolidated RSVP parties, dietary preferences, and table assignments for
+          <strong>The Glasshouse, Andaz Singapore</strong> (220 pax).
+        </p>
+
+        <form class="gate-form" id="gate-form">
+          <label class="gate-label" for="gate-passcode">Couple Passcode</label>
+          <div class="gate-input-row">
+            <input
+              type="password"
+              id="gate-passcode"
+              class="gate-input"
+              placeholder="Wedding date (e.g. 120627)"
+              autocomplete="off"
+              inputmode="numeric"
+            />
+            <button type="submit" class="btn btn--primary">Unlock</button>
+          </div>
+          <p class="gate-error" id="gate-error" role="alert" hidden>
+            Incorrect passcode. Hint: wedding date DDMMYY (120627).
+          </p>
+        </form>
+
+        <div class="gate-demo-wrap" id="gate-demo-wrap">
+          <button type="button" class="btn btn--gold-outline btn--full" id="gate-demo-btn">
+            Try Interactive Demo (Pre-loaded Sample Guests)
+          </button>
+          <p class="gate-hint">
+            Includes sample Singapore family parties &amp; any RSVPs submitted on the main website.
+          </p>
+        </div>
+
+        <a href="index.html" class="gate-back-link">&larr; Return to Wedding Invitation</a>
+      </div>
+    </div>
+
+    <!-- Main Couple Admin Workspace -->
+    <div class="admin-shell" id="admin-app" hidden>
+      <header class="admin-header">
+        <div class="admin-header__inner">
+          <div class="admin-brand">
+            <a href="index.html" class="admin-monogram" aria-label="Back to wedding site">
+              S <span>&amp;</span> C
+            </a>
+            <div class="admin-brand__text">
+              <span class="admin-brand__eyebrow">The Glasshouse &middot; Andaz Singapore</span>
+              <strong class="admin-brand__title">Seating Chart &amp; RSVP Studio</strong>
+            </div>
+          </div>
+
+          <nav class="admin-tabs" role="tablist" aria-label="Admin workspace views">
+            <button
+              type="button"
+              role="tab"
+              class="admin-tab js-admin-tab"
+              data-view="seating"
+              id="tab-seating"
+              aria-selected="true"
+            >
+              Seating Chart
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="admin-tab js-admin-tab"
+              data-view="tracker"
+              id="tab-tracker"
+              aria-selected="false"
+            >
+              Guest Tracker
+            </button>
+          </nav>
+
+          <div class="admin-header__actions">
+            <button
+              type="button"
+              class="status-pill"
+              id="db-status-btn"
+              title="Database connection status"
+            >
+              <span class="status-pill__dot" aria-hidden="true"></span>
+              <span id="db-status-label">Demo Mode</span>
+            </button>
+            <button type="button" class="btn btn--outline btn--sm" id="add-party-btn">
+              + Add Party
+            </button>
+            <button type="button" class="btn btn--primary btn--sm" id="export-csv-btn">
+              Export CSV
+            </button>
+            <a href="index.html" class="admin-site-link">&larr; Invite</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        <!-- Live Summary KPI Strip -->
+        <section class="kpi-strip" aria-label="Wedding RSVP summary">
+          <article class="kpi-card">
+            <span class="kpi-card__label">Attending</span>
+            <strong class="kpi-card__value" id="kpi-attending">0</strong>
+            <span class="kpi-card__sub" id="kpi-capacity-sub">of 220 seats</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Seated</span>
+            <strong class="kpi-card__value kpi-card__value--olive" id="kpi-seated">0</strong>
+            <span class="kpi-card__sub" id="kpi-seated-pct">0% assigned</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Unseated</span>
+            <strong class="kpi-card__value kpi-card__value--gold" id="kpi-unseated">0</strong>
+            <span class="kpi-card__sub">ready to assign</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Party Groups</span>
+            <strong class="kpi-card__value" id="kpi-groups">0</strong>
+            <span class="kpi-card__sub" id="kpi-groups-sub">consolidated households</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Declined</span>
+            <strong class="kpi-card__value kpi-card__value--muted" id="kpi-declined">0</strong>
+            <span class="kpi-card__sub">unable to attend</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Special Diets</span>
+            <strong class="kpi-card__value" id="kpi-dietary">0</strong>
+            <span class="kpi-card__sub" id="kpi-dietary-sub">None recorded</span>
+          </article>
+        </section>
+
+        <!-- VIEW 1: Interactive Glasshouse Seating Chart -->
+        <section class="seating-workspace" id="view-seating" aria-label="Glasshouse interactive seating chart">
+          <!-- Left Column: Consolidated Party Groups -->
+          <aside class="studio-panel party-panel" aria-label="Consolidated RSVP parties">
+            <div class="studio-panel__head">
+              <div>
+                <span class="panel-eyebrow">Consolidated Groups</span>
+                <h2 class="panel-title">RSVP Parties</h2>
+              </div>
+              <span class="panel-count" id="party-panel-count">0</span>
+            </div>
+
+            <div class="party-controls">
+              <input
+                type="search"
+                id="party-search"
+                class="panel-search"
+                placeholder="Search family or guest name..."
+                aria-label="Search party or guest"
+              />
+              <div class="filter-pills" role="group" aria-label="Filter parties">
+                <button type="button" class="filter-pill is-active js-party-filter" data-filter="unseated">
+                  Unseated
+                </button>
+                <button type="button" class="filter-pill js-party-filter" data-filter="all">
+                  All
+                </button>
+                <button type="button" class="filter-pill js-party-filter" data-filter="seated">
+                  Seated
+                </button>
+              </div>
+            </div>
+
+            <p class="drag-tip">
+              Drag any party (or individual guest) onto a table, or click a table and tap
+              <strong>Seat Party</strong>.
+            </p>
+
+            <div class="party-list" id="party-list"></div>
+          </aside>
+
+          <!-- Center Column: Illustrated Andaz Glasshouse Floorplan -->
+          <section class="studio-panel floorplan-panel" aria-label="Andaz Glasshouse floorplan">
+            <div class="floorplan-toolbar">
+              <div>
+                <span class="panel-eyebrow">Level 3 &middot; Andaz Singapore</span>
+                <h2 class="panel-title">The Glasshouse Floorplan</h2>
+              </div>
+              <div class="floorplan-legend" aria-label="Table occupancy legend">
+                <span class="legend-item">
+                  <i class="legend-swatch legend-swatch--empty"></i> Empty
+                </span>
+                <span class="legend-item">
+                  <i class="legend-swatch legend-swatch--partial"></i> Partial
+                </span>
+                <span class="legend-item">
+                  <i class="legend-swatch legend-swatch--full"></i> Full
+                </span>
+              </div>
+            </div>
+
+            <div class="floorplan-canvas-wrap">
+              <div class="floorplan-stage" id="floorplan-stage">
+                <img
+                  src="assets/images/glasshouse-floorplan.jpg"
+                  alt="Architectural top-down banquet floorplan of The Glasshouse at Andaz Singapore"
+                  class="floorplan-img"
+                  width="864"
+                  height="1152"
+                  draggable="false"
+                />
+                <div class="floorplan-stage-label" aria-hidden="true">
+                  STAGE &middot; 24FT &times; 12FT
+                </div>
+                <div class="floorplan-tables-layer" id="floorplan-tables-layer"></div>
+              </div>
+            </div>
+
+            <div class="floorplan-footer">
+              <span class="floorplan-spec">
+                Total: <strong>220 pax</strong> &middot; 2&times; VIP (10) &middot; 2&times; Long
+                (30) &middot; 14&times; Round (10)
+              </span>
+              <button type="button" class="btn-link" id="reset-demo-btn">
+                Reset Demo Data
+              </button>
+            </div>
+          </section>
+
+          <!-- Right Column: Selected Table Inspector -->
+          <aside class="studio-panel inspector-panel" aria-label="Selected table details">
+            <div class="studio-panel__head">
+              <div>
+                <span class="panel-eyebrow" id="inspector-type">VIP Round Table</span>
+                <h2 class="panel-title" id="inspector-title">Table VIP1</h2>
+              </div>
+              <span class="capacity-pill" id="inspector-capacity">0 / 10</span>
+            </div>
+
+            <div class="inspector-label-box">
+              <label for="table-nickname-input" class="inspector-field-label">
+                Table Label / Group Note
+              </label>
+              <input
+                type="text"
+                id="table-nickname-input"
+                class="panel-search"
+                placeholder="e.g. Bride's Family, NUS Friends..."
+              />
+            </div>
+
+            <div class="capacity-meter" aria-hidden="true">
+              <div class="capacity-meter__fill" id="inspector-meter-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="inspector-dietary" id="inspector-dietary" hidden></div>
+
+            <div class="inspector-guests-head">
+              <span class="inspector-field-label">Seated Guests</span>
+              <button type="button" class="btn-link btn-link--danger" id="unseat-table-btn" hidden>
+                Clear Table
+              </button>
+            </div>
+
+            <div class="inspector-guest-list" id="inspector-guest-list"></div>
+          </aside>
+        </section>
+
+        <!-- VIEW 2: Consolidated RSVP Guest Tracker -->
+        <section class="tracker-workspace" id="view-tracker" aria-label="RSVP guest tracker" hidden>
+          <div class="studio-panel tracker-panel">
+            <div class="tracker-toolbar">
+              <div class="tracker-toolbar__left">
+                <input
+                  type="search"
+                  id="tracker-search"
+                  class="panel-search tracker-search"
+                  placeholder="Search by guest name, family, contact, or notes..."
+                  aria-label="Search RSVPs"
+                />
+                <div class="filter-pills" role="group" aria-label="RSVP status filter">
+                  <button type="button" class="filter-pill is-active js-tracker-filter" data-filter="all">
+                    All
+                  </button>
+                  <button type="button" class="filter-pill js-tracker-filter" data-filter="attending">
+                    Attending
+                  </button>
+                  <button type="button" class="filter-pill js-tracker-filter" data-filter="declined">
+                    Declined
+                  </button>
+                  <button type="button" class="filter-pill js-tracker-filter" data-filter="unseated">
+                    Unseated
+                  </button>
+                  <button type="button" class="filter-pill js-tracker-filter" data-filter="dietary">
+                    Special Diets
+                  </button>
+                </div>
+              </div>
+
+              <div class="tracker-mode-switch" role="group" aria-label="Tracker display mode">
+                <button
+                  type="button"
+                  class="tracker-mode-btn is-active js-tracker-mode"
+                  data-mode="grouped"
+                >
+                  Consolidated Parties
+                </button>
+                <button
+                  type="button"
+                  class="tracker-mode-btn js-tracker-mode"
+                  data-mode="flat"
+                >
+                  All Guests
+                </button>
+              </div>
+            </div>
+
+            <div class="tracker-content" id="tracker-content"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Add Party / Household Modal -->
+    <div class="modal-backdrop" id="add-party-modal" hidden role="dialog" aria-modal="true" aria-labelledby="add-party-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="panel-eyebrow">Manual Entry</span>
+            <h2 class="panel-title" id="add-party-title">Add Party / Household</h2>
+          </div>
+          <button type="button" class="modal-close js-close-modal" aria-label="Close modal">&times;</button>
+        </div>
+
+        <form id="add-party-form" class="modal-form">
+          <div class="modal-grid">
+            <div class="modal-field">
+              <label for="mp-group-name">Party / Family Name</label>
+              <input type="text" id="mp-group-name" required placeholder="e.g. Uncle Tan Family" />
+            </div>
+            <div class="modal-field">
+              <label for="mp-contact">Contact (optional)</label>
+              <input type="text" id="mp-contact" placeholder="+65 9123 4567" />
+            </div>
+          </div>
+
+          <div class="modal-grid">
+            <div class="modal-field">
+              <label for="mp-status">Attendance</label>
+              <select id="mp-status">
+                <option value="yes">Joyfully Accepts</option>
+                <option value="no">Regretfully Declines</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="mp-table">Assign to Table (optional)</label>
+              <select id="mp-table"></select>
+            </div>
+          </div>
+
+          <div class="modal-field">
+            <div class="modal-guests-head">
+              <label>Guests in This Party</label>
+              <button type="button" class="btn-link" id="mp-add-guest-row">+ Add Guest</button>
+            </div>
+            <div class="mp-guest-rows" id="mp-guest-rows"></div>
+          </div>
+
+          <div class="modal-field">
+            <label for="mp-notes">Notes / Allergies</label>
+            <input type="text" id="mp-notes" placeholder="e.g. Needs baby chair, wheelchair access..." />
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn--outline js-close-modal">Cancel</button>
+            <button type="submit" class="btn btn--primary">Save Party</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Supabase Connection Guide Modal -->
+    <div class="modal-backdrop" id="supabase-modal" hidden role="dialog" aria-modal="true" aria-labelledby="supabase-modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="panel-eyebrow">Free Real-Time Database</span>
+            <h2 class="panel-title" id="supabase-modal-title">Connect Supabase (Free Tier)</h2>
+          </div>
+          <button type="button" class="modal-close js-close-modal" aria-label="Close modal">&times;</button>
+        </div>
+
+        <div class="supabase-guide">
+          <p id="supabase-status-copy">
+            Currently running in <strong>Interactive Demo &amp; Local Sync Mode</strong>. Any RSVPs
+            submitted on the invitation page appear here automatically in this browser. Connect a
+            free Supabase project to sync live across all guests and both of your devices:
+          </p>
+          <ol class="supabase-steps">
+            <li>Create a free project at <strong>supabase.com</strong> (no credit card required).</li>
+            <li>Open <strong>SQL Editor → New Query</strong> and run the file <code>supabase/schema.sql</code> from this repo.</li>
+            <li>Copy your <strong>Project URL</strong> and <strong>Publishable / Anon Key</strong> from <strong>Project Settings → API</strong> and paste them into <code>supabase-config.js</code>.</li>
+          </ol>
+          <div class="modal-actions">
+            <button type="button" class="btn btn--primary js-close-modal">Got It</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="supabase-config.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
