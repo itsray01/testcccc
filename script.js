@@ -13,15 +13,21 @@
   const RSVP_ENDPOINT = "";
   const WISHES_ENDPOINT = "";
 
-  // Google Maps Platform browser API keys (restrict by HTTP referrer: https://itsray01.github.io/*)
-  // Tip: You can use TWO separate keys below, OR paste the SAME key into both if you enable
-  // both "Places API (New)" and "Routes API" on a single key in Google Cloud Console.
+  // Free OneMap Singapore Proxy URL (Cloudflare Worker in ./cloudflare-worker/worker.js).
+  // Paste your deployed Worker URL below (e.g. "https://wedding-onemap-proxy.yourname.workers.dev")
+  // to unlock live Singapore postal code autocomplete + MRT/Bus & Drive routing with zero credit card.
+  const ONEMAP_PROXY_URL = (
+    (typeof window !== "undefined" && window.ONEMAP_PROXY_URL) ||
+    ""
+  ).replace(/\/+$/, "");
+
+  // Optional Google Maps Platform browser API keys (fallback if not using OneMap proxy)
   const GOOGLE_PLACES_API_KEY =
     (typeof window !== "undefined" && (window.GOOGLE_PLACES_API_KEY || window.GOOGLE_MAPS_API_KEY)) ||
     "";
   const GOOGLE_ROUTES_API_KEY =
     (typeof window !== "undefined" && (window.GOOGLE_ROUTES_API_KEY || window.GOOGLE_MAPS_API_KEY)) ||
-    "AIzaSyAENGu9Z5YrNjRBBMlCnGzSgBYDVClxu2Y";
+    "";
 
   // --------------------------------------------------------------------------
   // 1. Bilingual Translations (English & Simplified Chinese - Singapore)
@@ -103,7 +109,7 @@
       "map.stopSingular": "1 stop",
       "map.stopPlural": "{n} stops",
       "map.transitFallbackNotice":
-        "Live Google MRT & Bus steps load directly here once a Google Maps API key is added.",
+        "Live MRT & Bus steps load directly here once your free OneMap Cloudflare Worker URL is added in script.js.",
       "map.transitApprox": "Est. Public Transport",
       "map.transitStartStep": "Depart from {origin}",
       "map.transitStartMeta": "Take nearest MRT or Bus toward Bugis MRT (EW12 / DT14)",
@@ -340,7 +346,7 @@
       "map.stopSingular": "1 站",
       "map.stopPlural": "{n} 站",
       "map.transitFallbackNotice":
-        "配置 Google Maps API Key 后，此处将直接显示实时地铁与巴士换乘步骤。",
+        "在 script.js 填入免费的 OneMap Cloudflare Worker 链接后，此处将实时显示地铁与巴士换乘步骤。",
       "map.transitApprox": "预估公共交通",
       "map.transitStartStep": "从 {origin} 出发",
       "map.transitStartMeta": "搭乘附近地铁或巴士前往武吉士地铁站（EW12 / DT14）",
@@ -1519,6 +1525,30 @@
     });
   }
 
+  async function fetchOneMapSuggestions(query) {
+    const res = await fetch(
+      ONEMAP_PROXY_URL + "/search?q=" + encodeURIComponent(query),
+      { headers: { Accept: "application/json" } }
+    );
+    if (!res.ok) throw new Error("OneMap proxy search error: " + res.status);
+    const data = await res.json();
+    return (data.results || [])
+      .filter(function (item) {
+        return item && typeof item.lat === "number" && !isNaN(item.lat);
+      })
+      .slice(0, 5)
+      .map(function (item) {
+        return {
+          label: item.label || "",
+          sublabel: item.sublabel || "",
+          postal: item.postal || "",
+          lat: item.lat,
+          lng: item.lng,
+          source: "onemap",
+        };
+      });
+  }
+
   async function handleAutocompleteInput() {
     if (!mapPostalInput) return;
     const query = mapPostalInput.value.trim();
@@ -1528,6 +1558,17 @@
     }
 
     const reqId = ++suggestRequestSeq;
+
+    if (ONEMAP_PROXY_URL) {
+      try {
+        const oneMapItems = await fetchOneMapSuggestions(query);
+        if (reqId !== suggestRequestSeq) return;
+        renderSuggestions(oneMapItems, oneMapItems.length ? "" : t("map.noMatches"));
+        return;
+      } catch (err) {
+        // Gracefully fall back if OneMap proxy is unreachable
+      }
+    }
 
     if (GOOGLE_PLACES_API_KEY) {
       try {
@@ -2119,6 +2160,256 @@
     drawRouteOnMap(selectedOrigin, activeRoute.segments);
   }
 
+  function getSgMrtLineName(code, fallbackName) {
+    const namesEn = {
+      EW: "East-West Line",
+      CG: "East-West Line",
+      NS: "North-South Line",
+      NE: "North East Line",
+      CC: "Circle Line",
+      CE: "Circle Line",
+      DT: "Downtown Line",
+      TE: "Thomson-East Coast Line",
+      BP: "Bukit Panjang LRT",
+      SK: "Sengkang LRT",
+      PG: "Punggol LRT",
+      LRT: "LRT",
+    };
+    const namesZh = {
+      EW: "东西线（绿线）",
+      CG: "东西线（绿线）",
+      NS: "南北线（红线）",
+      NE: "东北线（紫线）",
+      CC: "环线（黄线）",
+      CE: "环线（黄线）",
+      DT: "市区线（蓝线）",
+      TE: "汤申-东海岸线（棕线）",
+      BP: "武吉班让轻轨",
+      SK: "盛港轻轨",
+      PG: "榜鹅轻轨",
+      LRT: "轻轨 LRT",
+    };
+    const map = currentLang === "zh" ? namesZh : namesEn;
+    return map[code] || fallbackName || code;
+  }
+
+  function cleanOneMapPlaceName(name) {
+    if (!name) return "";
+    const trimmed = String(name).trim();
+    if (/^destination$/i.test(trimmed)) return "Andaz Singapore";
+    if (/^origin$/i.test(trimmed)) return selectedOrigin ? selectedOrigin.shortLabel || "Origin" : "Origin";
+    // Convert ALL-CAPS station/stop names nicely while preserving short acronyms
+    if (trimmed === trimmed.toUpperCase() && trimmed.length > 3) {
+      return trimmed
+        .toLowerCase()
+        .replace(/\b([a-z])/g, function (m) {
+          return m.toUpperCase();
+        })
+        .replace(/\bMrt\b/g, "MRT")
+        .replace(/\bLrt\b/g, "LRT")
+        .replace(/\bStn\b/g, "Stn")
+        .replace(/\bBlk\b/g, "Blk")
+        .replace(/\bOpp\b/g, "Opp")
+        .replace(/\bAft\b/g, "Aft")
+        .replace(/\bBef\b/g, "Bef");
+    }
+    return trimmed;
+  }
+
+  function parseOneMapDriveRouteObj(obj, idx) {
+    const summary = (obj && obj.route_summary) || {};
+    const coords = obj && obj.route_geometry ? decodeGooglePolyline(obj.route_geometry) : [];
+    const rawInstr = Array.isArray(obj && obj.route_instructions) ? obj.route_instructions : [];
+    const steps = rawInstr
+      .filter(function (row) {
+        return Array.isArray(row) && row.length >= 2;
+      })
+      .slice(0, 16)
+      .map(function (row) {
+        const dir = String(row[0] || "");
+        const street = String(row[1] || "");
+        const dist = Number(row[2]) || 0;
+        const dur = Number(row[4]) || 0;
+        const fullText = row[9] ? String(row[9]) : street ? dir + " — " + street : dir;
+        const dirLower = dir.toLowerCase();
+        let mod = "";
+        if (dirLower.indexOf("destination") !== -1 || dirLower.indexOf("arrive") !== -1) mod = "arrive";
+        else if (dirLower.indexOf("left") !== -1) mod = "left";
+        else if (dirLower.indexOf("right") !== -1) mod = "right";
+
+        return {
+          kind: "drive",
+          modifier: mod,
+          title: mod === "arrive" ? t("map.driveArrive") : fullText,
+          meta: [formatDistance(dist), formatDuration(dur)].filter(Boolean).join(" · "),
+        };
+      });
+
+    return {
+      durationSec: Math.round(Number(summary.total_time) || 0),
+      distanceMeters: Math.round(Number(summary.total_distance) || 0),
+      transfers: 0,
+      description: summary.end_point || "",
+      badgeKey: idx === 0 ? "map.fastest" : "map.alternative",
+      steps: steps,
+      segments: [
+        {
+          coords: coords,
+          color: "#b0883c",
+          dashed: false,
+        },
+      ],
+    };
+  }
+
+  async function fetchOneMapRoutes(origin, mode) {
+    const oneMapMode = mode === "drive" ? "drive" : "pt";
+    const url =
+      ONEMAP_PROXY_URL +
+      "/route?start=" +
+      encodeURIComponent(origin.lat + "," + origin.lng) +
+      "&end=" +
+      encodeURIComponent(LANDMARKS.venue.lat + "," + LANDMARKS.venue.lng) +
+      "&mode=" +
+      oneMapMode;
+
+    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error("OneMap proxy route error: " + res.status);
+    const data = await res.json();
+
+    if (oneMapMode === "drive") {
+      if (!data.route_summary && !data.route_geometry) {
+        throw new Error("No OneMap drive route returned");
+      }
+      const list = [parseOneMapDriveRouteObj(data, 0)];
+      if (Array.isArray(data.alternativeroute)) {
+        data.alternativeroute.slice(0, 2).forEach(function (alt, idx) {
+          if (alt && (alt.route_summary || alt.route_geometry)) {
+            list.push(parseOneMapDriveRouteObj(alt, idx + 1));
+          }
+        });
+      }
+      return { routes: list, selectedIdx: 0, isFallback: false };
+    }
+
+    // Parse OneMap Public Transport (plan.itineraries[])
+    const itineraries = (data && data.plan && data.plan.itineraries) || [];
+    if (!itineraries.length) throw new Error("No OneMap transit itineraries returned");
+
+    const parsed = itineraries.slice(0, 3).map(function (it) {
+      const legs = Array.isArray(it.legs) ? it.legs : [];
+      let transitLegs = 0;
+      let totalDist = 0;
+      const steps = [];
+      const segments = [];
+
+      legs.forEach(function (leg) {
+        const legMode = String(leg.mode || "").toUpperCase();
+        const legDur = Math.round(Number(leg.duration) || 0);
+        const legDist = Math.round(Number(leg.distance) || 0);
+        totalDist += legDist;
+        const toName = cleanOneMapPlaceName(leg.to && leg.to.name);
+        const coords =
+          leg.legGeometry && leg.legGeometry.points
+            ? decodeGooglePolyline(leg.legGeometry.points)
+            : [];
+
+        if (legMode === "WALK") {
+          const walkTitle = toName
+            ? (currentLang === "zh" ? "步行至 " : "Walk to ") + toName
+            : currentLang === "zh"
+              ? "步行"
+              : "Walk";
+          steps.push({
+            kind: "walk",
+            title: walkTitle,
+            meta: [formatDistance(legDist), formatDuration(legDur)].filter(Boolean).join(" · "),
+          });
+          if (coords.length >= 2) {
+            segments.push({ coords: coords, color: "#b0883c", dashed: true });
+          }
+        } else if (legMode === "BUS") {
+          transitLegs += 1;
+          const busNum = String(leg.routeShortName || leg.route || "BUS").trim();
+          const stopCount = Array.isArray(leg.intermediateStops)
+            ? leg.intermediateStops.length + 1
+            : 0;
+          steps.push({
+            kind: "bus",
+            badgeText: busNum,
+            title:
+              (currentLang === "zh" ? "巴士 " : "Bus ") +
+              busNum +
+              (toName ? (currentLang === "zh" ? " 至 " : " to ") + toName : ""),
+            meta: [formatStops(stopCount), formatDuration(legDur)].filter(Boolean).join(" · "),
+          });
+          if (coords.length >= 2) {
+            segments.push({ coords: coords, color: "#6c4f82", dashed: false });
+          }
+        } else {
+          // SUBWAY / RAIL / TRAM (MRT or LRT)
+          transitLegs += 1;
+          const rawShort = String(leg.routeShortName || leg.route || "").trim();
+          const rawLong = String(leg.routeLongName || "").trim();
+          const mrt = detectSgMrtBadge(rawLong || rawShort, rawShort, leg.routeColor ? "#" + leg.routeColor : "");
+          const lineName = getSgMrtLineName(mrt.code, rawLong || rawShort);
+          const stopCount = Array.isArray(leg.intermediateStops)
+            ? leg.intermediateStops.length + 1
+            : 0;
+          steps.push({
+            kind: "mrt",
+            badgeText: mrt.code,
+            badgeBg: mrt.bg,
+            badgeFg: mrt.fg,
+            title:
+              lineName +
+              (toName ? (currentLang === "zh" ? " 至 " : " to ") + toName : ""),
+            meta: [formatStops(stopCount), formatDuration(legDur)].filter(Boolean).join(" · "),
+          });
+          if (coords.length >= 2) {
+            segments.push({ coords: coords, color: mrt.bg, dashed: false });
+          }
+        }
+      });
+
+      const transfers =
+        typeof it.transfers === "number" ? Math.max(0, it.transfers) : Math.max(0, transitLegs - 1);
+
+      return {
+        durationSec: Math.round(Number(it.duration) || 0),
+        distanceMeters: totalDist,
+        transfers: transfers,
+        steps: steps,
+        segments: segments,
+      };
+    });
+
+    const minDuration = Math.min.apply(
+      null,
+      parsed.map(function (r) {
+        return r.durationSec;
+      })
+    );
+    const minTransfers = Math.min.apply(
+      null,
+      parsed.map(function (r) {
+        return r.transfers;
+      })
+    );
+
+    parsed.forEach(function (r) {
+      if (r.durationSec <= minDuration + 60) {
+        r.badgeKey = "map.fastest";
+      } else if (r.transfers === minTransfers) {
+        r.badgeKey = "map.fewestTransfers";
+      } else {
+        r.badgeKey = "map.alternative";
+      }
+    });
+
+    return { routes: parsed, selectedIdx: 0, isFallback: false };
+  }
+
   async function loadRouteForCurrentMode() {
     if (!selectedOrigin) return;
 
@@ -2141,6 +2432,18 @@
     routeOriginLabel.textContent = selectedOrigin.label;
     routeOriginLabel.hidden = false;
     setRouteOverlayStatus(t("map.calculating"), false);
+
+    if (ONEMAP_PROXY_URL) {
+      try {
+        const oneMapData = await fetchOneMapRoutes(selectedOrigin, activeTravelMode);
+        if (reqId !== routeRequestSeq) return;
+        routeCache[activeTravelMode] = oneMapData;
+        renderActiveRouteOverlay();
+        return;
+      } catch (err) {
+        // Fall back gracefully if OneMap proxy fails
+      }
+    }
 
     if (GOOGLE_ROUTES_API_KEY) {
       try {
@@ -2314,6 +2617,18 @@
       mapRouteOverlay.hidden = false;
       if (mapStageEl) mapStageEl.classList.add("has-route-open");
       setRouteOverlayStatus(t("map.searching"), false);
+
+      if (ONEMAP_PROXY_URL) {
+        try {
+          const items = await fetchOneMapSuggestions(raw);
+          if (items.length) {
+            selectSuggestion(items[0]);
+            return;
+          }
+        } catch (err) {
+          // fall through to Google/local/Nominatim
+        }
+      }
 
       if (GOOGLE_PLACES_API_KEY) {
         try {
