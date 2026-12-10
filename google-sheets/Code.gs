@@ -87,9 +87,10 @@ function doGet() {
   });
 }
 
-function styleDietaryColumn_(sheet, rowCount, colIndex, rows) {
+function styleDietaryColumn_(sheet, rowCount, colIndex, rows, startRow) {
   if (!rowCount) return;
-  const range = sheet.getRange(2, colIndex, rowCount, 1);
+  const firstRow = startRow || 2;
+  const range = sheet.getRange(firstRow, colIndex, rowCount, 1);
   const weights = [];
   const colors = [];
   const bgs = [];
@@ -193,6 +194,7 @@ function doPost(e) {
     rsvpSheet
       .getRange(startRow, 1, rowsToAppend.length, RSVP_HEADERS.length)
       .setValues(rowsToAppend);
+    styleDietaryColumn_(rsvpSheet, rowsToAppend.length, 5, rowsToAppend, startRow);
 
     return jsonOut_({
       ok: true,
