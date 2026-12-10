@@ -501,6 +501,7 @@
     } else {
       showToast("Removed from table.");
     }
+    scheduleAutoSheetSync();
   }
 
   async function assignWholePartyToTable(groupId, tableId) {
@@ -518,6 +519,7 @@
   function saveTableLabel(tableId, labelValue) {
     tableLabels[tableId] = labelValue;
     renderFloorplanTables();
+    scheduleAutoSheetSync();
 
     clearTimeout(labelSaveTimer);
     labelSaveTimer = setTimeout(async function () {
@@ -568,6 +570,7 @@
         groups.unshift(Object.assign({}, grpRow, { guests: insertedGuests || [] }));
         renderAll();
         showToast("Added " + payload.group_name + " to Supabase.");
+    scheduleAutoSheetSync();
         return;
       } catch (err) {
         showToast("Could not save to Supabase — check schema & RLS policies.");
@@ -598,6 +601,7 @@
     saveLocalData();
     renderAll();
     showToast("Added " + payload.group_name);
+    scheduleAutoSheetSync();
   }
 
   async function updateExistingParty(groupId, payload) {
@@ -698,6 +702,7 @@
         grp.guests = updatedList;
         renderAll();
         showToast("Updated " + payload.group_name + " in Supabase.");
+    scheduleAutoSheetSync();
         return;
       } catch (err) {
         showToast("Could not update party in Supabase.");
@@ -722,6 +727,7 @@
     saveLocalData();
     renderAll();
     showToast("Updated " + payload.group_name + ".");
+    scheduleAutoSheetSync();
   }
 
   async function deleteParty(groupId) {
@@ -748,6 +754,7 @@
     if (!IS_SUPABASE_LIVE) saveLocalData();
     renderAll();
     showToast("Removed " + grp.group_name);
+    scheduleAutoSheetSync();
   }
 
   // --------------------------------------------------------------------------
@@ -2085,6 +2092,30 @@
         syncSheetsBtn.textContent = "Sync Now to Google Sheet";
       }
     }
+  }
+
+  let autoSheetSyncTimer = null;
+  function scheduleAutoSheetSync() {
+    const webhook = getSavedSheetsWebhook();
+    if (!webhook) return;
+    if (autoSheetSyncTimer) clearTimeout(autoSheetSyncTimer);
+    autoSheetSyncTimer = setTimeout(async function () {
+      autoSheetSyncTimer = null;
+      try {
+        const payload = buildSheetExportPayload();
+        await fetch(webhook, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            mode: "full_sync",
+            rsvpRows: payload.rsvpRows,
+            tableRows: payload.tableRows,
+          }),
+        });
+      } catch (e) {
+        // Silent background retry via manual Sync Now if offline
+      }
+    }, 1800);
   }
 
   // --------------------------------------------------------------------------
