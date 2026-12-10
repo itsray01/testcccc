@@ -3234,12 +3234,16 @@ textarea {
 
 .gallery-album-extra {
   margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  columns: 3;
+  column-gap: 16px;
 }
 
 .gallery-album-extra .gallery-tile {
+  display: block;
+  width: 100%;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 16px;
   aspect-ratio: 4 / 3;
   height: auto;
   min-height: 0;
@@ -3260,13 +3264,16 @@ textarea {
 
 @media (max-width: 900px) {
   .gallery-album-extra {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    columns: 2;
+    column-gap: 12px;
+  }
+  .gallery-album-extra .gallery-tile {
+    margin-bottom: 12px;
   }
 }
 
 @media (max-width: 540px) {
   .gallery-album-extra {
-    grid-template-columns: 1fr;
+    columns: 1;
   }
 }
