@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=3" />
+    <link rel="stylesheet" href="admin.css?v=4" />
   </head>
   <body>
     <!-- Passcode Gate -->
@@ -86,6 +86,16 @@
             >
               RSVP List <span class="admin-tab__badge" id="rsvp-tab-count">0</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              class="admin-tab js-admin-tab"
+              data-view="checkin"
+              id="tab-checkin"
+              aria-selected="false"
+            >
+              Check-in <span class="admin-tab__badge" id="checkin-tab-count">0/0</span>
+            </button>
           </nav>
 
           <div class="admin-header__actions">
@@ -98,6 +108,15 @@
               <span class="status-pill__dot" aria-hidden="true"></span>
               <span id="db-status-label">Local Mode</span>
             </button>
+            <button
+              type="button"
+              class="status-pill is-live"
+              id="seat-finder-toggle-btn"
+              title="Toggle whether guests can use Find My Seat (/seat)"
+            >
+              <span class="status-pill__dot" aria-hidden="true"></span>
+              <span id="seat-finder-toggle-label">Find My Seat: Live</span>
+            </button>
             <button type="button" class="btn btn--outline btn--sm" id="refresh-data-btn" title="Refresh latest RSVPs from Supabase">
               Refresh
             </button>
@@ -107,12 +126,16 @@
             <button type="button" class="btn btn--gold-outline btn--sm" id="google-sheet-btn">
               Google Sheet
             </button>
+            <button type="button" class="btn btn--gold-outline btn--sm" id="banquet-sheet-btn" title="Printable dietary & seating sheet for Andaz Singapore">
+              Banquet Sheet
+            </button>
             <button type="button" class="btn btn--primary btn--sm" id="export-csv-btn">
               Export CSV
             </button>
             <button type="button" class="btn btn--outline btn--sm" id="lock-admin-btn">
               Lock
             </button>
+            <a href="seat.html" target="_blank" rel="noopener" class="admin-site-link" title="Open Find My Seat page">/seat</a>
             <a href="index.html" class="admin-site-link">&larr; Invite</a>
           </div>
         </div>
@@ -333,6 +356,53 @@
             <div class="tracker-content" id="tracker-content"></div>
           </div>
         </section>
+
+        <!-- VIEW 3: Reception Check-in Mode (Laptop-first) -->
+        <section class="checkin-workspace" id="view-checkin" hidden aria-label="Reception guest check-in">
+          <div class="studio-panel checkin-panel">
+            <div class="checkin-hero">
+              <div>
+                <span class="panel-eyebrow">Reception Desk · Multi-Laptop Sync</span>
+                <h2 class="panel-title">Guest Check-in</h2>
+              </div>
+              <div class="checkin-progress-wrap">
+                <div class="checkin-progress-nums">
+                  <strong id="checkin-arrived-count">0</strong>
+                  <span>of <strong id="checkin-total-count">0</strong> arrived</span>
+                  <span class="checkin-pct" id="checkin-pct-label">0%</span>
+                </div>
+                <div class="checkin-bar">
+                  <div class="checkin-bar__fill" id="checkin-bar-fill" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="checkin-toolbar">
+              <div class="checkin-search-wrap">
+                <input
+                  type="search"
+                  id="checkin-search"
+                  class="panel-search checkin-search"
+                  placeholder="Type guest name, party, or table # (press / to focus)..."
+                  aria-label="Search guest to check in"
+                />
+              </div>
+              <div class="filter-pills" role="group" aria-label="Check-in status filter">
+                <button type="button" class="filter-pill is-active js-checkin-filter" data-filter="all">
+                  All
+                </button>
+                <button type="button" class="filter-pill js-checkin-filter" data-filter="pending">
+                  Not Arrived
+                </button>
+                <button type="button" class="filter-pill js-checkin-filter" data-filter="arrived">
+                  Arrived
+                </button>
+              </div>
+            </div>
+
+            <div class="checkin-list" id="checkin-list"></div>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -502,10 +572,37 @@
       </div>
     </div>
 
+    <!-- Andaz Banquet Dietary & Seating Sheet Modal -->
+    <div
+      class="modal-backdrop banquet-modal-backdrop"
+      id="banquet-sheet-modal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="banquet-sheet-title"
+    >
+      <div class="modal-card modal-card--banquet">
+        <div class="modal-head no-print">
+          <div>
+            <span class="panel-eyebrow">Andaz Singapore · Banquet Captain Handover</span>
+            <h2 class="panel-title" id="banquet-sheet-title">Banquet Dietary &amp; Seating Sheet</h2>
+          </div>
+          <div class="banquet-head-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="print-banquet-btn">
+              Print / Save as PDF
+            </button>
+            <button type="button" class="modal-close js-close-modal" aria-label="Close modal">&times;</button>
+          </div>
+        </div>
+
+        <div class="banquet-sheet-body" id="banquet-sheet-body"></div>
+      </div>
+    </div>
+
     <!-- Subtle Toast Notification -->
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="supabase-config.js"></script>
-    <script src="admin.js?v=4"></script>
+    <script src="admin.js?v=5"></script>
   </body>
 </html>

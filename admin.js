@@ -133,15 +133,24 @@
   }
 
   // State
+  const SETTING_SEAT_FINDER_KEY = "__setting_seat_finder_live";
+  const CHECKIN_PREFIX = "__checkin_";
+  const LOCAL_CHECKINS_KEY = "seahyi_charlene_checkins_v1";
+  const LOCAL_SEAT_FINDER_KEY = "seahyi_charlene_seat_finder_live_v1";
+
   let groups = [];
   let tableLabels = {};
+  let checkins = {}; // { [guestId]: ISO timestamp string }
+  let seatFinderLive = true;
   let selectedTableId = "VIP2";
-  let activeView = "seating"; // "seating" | "tracker"
+  let activeView = "seating"; // "seating" | "tracker" | "checkin"
   let partyFilter = "unseated"; // "unseated" | "all" | "seated"
   let partySearch = "";
   let trackerFilter = "all"; // "all" | "attending" | "declined" | "unseated" | "dietary"
   let trackerMode = "grouped"; // "grouped" | "flat"
   let trackerSearch = "";
+  let checkinFilter = "all"; // "all" | "pending" | "arrived"
+  let checkinSearch = "";
   let dragPayload = null; // { kind: "group" | "guest", groupId, guestId }
   let toastTimer = null;
   let autoRefreshTimer = null;
@@ -155,17 +164,22 @@
   const gateError = document.getElementById("gate-error");
   const lockAdminBtn = document.getElementById("lock-admin-btn");
   const rsvpTabCountEl = document.getElementById("rsvp-tab-count");
+  const checkinTabCountEl = document.getElementById("checkin-tab-count");
 
   const dbStatusBtn = document.getElementById("db-status-btn");
   const dbStatusLabel = document.getElementById("db-status-label");
+  const seatFinderToggleBtn = document.getElementById("seat-finder-toggle-btn");
+  const seatFinderToggleLabel = document.getElementById("seat-finder-toggle-label");
   const refreshDataBtn = document.getElementById("refresh-data-btn");
   const googleSheetBtn = document.getElementById("google-sheet-btn");
+  const banquetSheetBtn = document.getElementById("banquet-sheet-btn");
   const resetDemoBtn = document.getElementById("reset-demo-btn");
   const exportCsvBtn = document.getElementById("export-csv-btn");
   const addPartyBtn = document.getElementById("add-party-btn");
 
   const viewSeating = document.getElementById("view-seating");
   const viewTracker = document.getElementById("view-tracker");
+  const viewCheckin = document.getElementById("view-checkin");
   const partySearchInput = document.getElementById("party-search");
   const partyListEl = document.getElementById("party-list");
   const partyPanelCountEl = document.getElementById("party-panel-count");
@@ -182,6 +196,13 @@
 
   const trackerSearchInput = document.getElementById("tracker-search");
   const trackerContentEl = document.getElementById("tracker-content");
+
+  const checkinSearchInput = document.getElementById("checkin-search");
+  const checkinListEl = document.getElementById("checkin-list");
+  const checkinArrivedCountEl = document.getElementById("checkin-arrived-count");
+  const checkinTotalCountEl = document.getElementById("checkin-total-count");
+  const checkinPctLabelEl = document.getElementById("checkin-pct-label");
+  const checkinBarFillEl = document.getElementById("checkin-bar-fill");
 
   const addPartyModal = document.getElementById("add-party-modal");
   const addPartyEyebrow = document.getElementById("add-party-eyebrow");
@@ -200,6 +221,9 @@
   const supabaseModal = document.getElementById("supabase-modal");
   const supabaseStatusCopy = document.getElementById("supabase-status-copy");
   const sheetsModal = document.getElementById("sheets-modal");
+  const banquetSheetModal = document.getElementById("banquet-sheet-modal");
+  const banquetSheetBody = document.getElementById("banquet-sheet-body");
+  const printBanquetBtn = document.getElementById("print-banquet-btn");
   const copySheetsBtn = document.getElementById("copy-sheets-btn");
   const modalExportCsvBtn = document.getElementById("modal-export-csv-btn");
   const openSheetLink = document.getElementById("open-sheet-link");
@@ -352,8 +376,18 @@
       });
 
       tableLabels = getDefaultTableLabels();
+      checkins = {};
+      seatFinderLive = true;
       (dbLabels || []).forEach(function (row) {
-        if (row && row.table_id) tableLabels[row.table_id] = row.label || "";
+        if (!row || !row.table_id) return;
+        if (row.table_id === SETTING_SEAT_FINDER_KEY) {
+          seatFinderLive = String(row.label || "true").toLowerCase() !== "false";
+        } else if (row.table_id.startsWith(CHECKIN_PREFIX)) {
+          const gId = row.table_id.slice(CHECKIN_PREFIX.length);
+          if (row.label) checkins[gId] = row.label;
+        } else {
+          tableLabels[row.table_id] = row.label || "";
+        }
       });
     } catch (err) {
       showToast("Supabase sync failed — showing local data.");
@@ -1299,12 +1333,489 @@
       "</tbody></table></div>";
   }
 
+  function formatCheckinTime(iso) {
+    if (!iso) return "";
+    try {
+      return new Date(iso).toLocaleTimeString("en-SG", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Singapore",
+      });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function renderSeatFinderToggle() {
+    if (!seatFinderToggleBtn || !seatFinderToggleLabel) return;
+    seatFinderToggleBtn.classList.toggle("is-live", seatFinderLive);
+    seatFinderToggleLabel.textContent = seatFinderLive
+      ? "Find My Seat: Live"
+      : "Find My Seat: Hidden";
+  }
+
+  async function toggleSeatFinderLive() {
+    seatFinderLive = !seatFinderLive;
+    renderSeatFinderToggle();
+    try {
+      localStorage.setItem(LOCAL_SEAT_FINDER_KEY, seatFinderLive ? "true" : "false");
+    } catch (e) {
+      // ignore
+    }
+    if (IS_SUPABASE_LIVE) {
+      try {
+        await supabaseFetch("table_labels", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify([
+            {
+              table_id: SETTING_SEAT_FINDER_KEY,
+              label: seatFinderLive ? "true" : "false",
+              updated_at: new Date().toISOString(),
+            },
+          ]),
+        });
+      } catch (err) {
+        showToast("Could not save Find My Seat toggle to Supabase.");
+        return;
+      }
+    }
+    showToast(
+      seatFinderLive
+        ? "Find My Seat (/seat) is now LIVE for guests."
+        : "Find My Seat (/seat) is now HIDDEN (shows Coming Soon)."
+    );
+  }
+
+  async function toggleGuestCheckin(guestIds, markArrived) {
+    const ids = (guestIds || []).filter(Boolean);
+    if (!ids.length) return;
+    const nowIso = markArrived ? new Date().toISOString() : "";
+
+    ids.forEach(function (id) {
+      if (nowIso) {
+        checkins[id] = nowIso;
+      } else {
+        delete checkins[id];
+      }
+    });
+
+    try {
+      localStorage.setItem(LOCAL_CHECKINS_KEY, JSON.stringify(checkins));
+    } catch (e) {
+      // ignore
+    }
+
+    renderCheckinView();
+
+    if (IS_SUPABASE_LIVE) {
+      try {
+        const rows = ids.map(function (id) {
+          return {
+            table_id: CHECKIN_PREFIX + id,
+            label: nowIso,
+            updated_at: new Date().toISOString(),
+          };
+        });
+        await supabaseFetch("table_labels", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify(rows),
+        });
+      } catch (err) {
+        showToast("Check-in sync to Supabase failed — please retry.");
+      }
+    }
+  }
+
+  function renderCheckinView() {
+    const attendingGroups = groups.filter(function (g) {
+      return g.attending;
+    });
+
+    let totalGuests = 0;
+    let arrivedGuests = 0;
+    attendingGroups.forEach(function (grp) {
+      (grp.guests || []).forEach(function (g) {
+        totalGuests += 1;
+        if (checkins[g.id]) arrivedGuests += 1;
+      });
+    });
+
+    const pct = totalGuests ? Math.round((arrivedGuests / totalGuests) * 100) : 0;
+    if (checkinTabCountEl) checkinTabCountEl.textContent = arrivedGuests + "/" + totalGuests;
+    if (checkinArrivedCountEl) checkinArrivedCountEl.textContent = String(arrivedGuests);
+    if (checkinTotalCountEl) checkinTotalCountEl.textContent = String(totalGuests);
+    if (checkinPctLabelEl) checkinPctLabelEl.textContent = pct + "%";
+    if (checkinBarFillEl) checkinBarFillEl.style.width = pct + "%";
+
+    if (!checkinListEl) return;
+
+    const q = (checkinSearch || "").trim().toLowerCase();
+    const filtered = attendingGroups.filter(function (grp) {
+      const members = grp.guests || [];
+      if (!members.length) return false;
+      const arrivedCount = members.filter(function (g) {
+        return Boolean(checkins[g.id]);
+      }).length;
+
+      if (checkinFilter === "pending" && arrivedCount === members.length) return false;
+      if (checkinFilter === "arrived" && arrivedCount === 0) return false;
+
+      if (!q) return true;
+      const hay = (
+        (grp.group_name || "") +
+        " " +
+        (grp.notes || "") +
+        " " +
+        members
+          .map(function (g) {
+            const tb = g.table_id ? getTableMeta(g.table_id) : null;
+            return (
+              (g.full_name || "") +
+              " " +
+              (g.table_id ? "t" + g.table_id + " " + g.table_id + " " + (tb ? tb.display : "") : "unseated")
+            );
+          })
+          .join(" ")
+      ).toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      checkinListEl.innerHTML =
+        '<div class="empty-state">No guests match this check-in filter.</div>';
+      return;
+    }
+
+    checkinListEl.innerHTML = filtered
+      .map(function (grp) {
+        const members = grp.guests || [];
+        const arrivedCount = members.filter(function (g) {
+          return Boolean(checkins[g.id]);
+        }).length;
+        const allArrived = arrivedCount === members.length;
+
+        const uniqueTables = [];
+        members.forEach(function (g) {
+          if (g.table_id && !uniqueTables.includes(g.table_id)) uniqueTables.push(g.table_id);
+        });
+        const tableBadges = uniqueTables.length
+          ? uniqueTables
+              .map(function (tid) {
+                const tb = getTableMeta(tid);
+                return (
+                  '<span class="checkin-table-pill">' +
+                  escapeHtml(tb ? tb.display : "Table " + tid) +
+                  "</span>"
+                );
+              })
+              .join("")
+          : '<span class="checkin-table-pill checkin-table-pill--unseated">Unseated</span>';
+
+        const memberIdsAttr = members
+          .map(function (g) {
+            return g.id;
+          })
+          .join(",");
+
+        const rowsHtml = members
+          .map(function (g) {
+            const arrivedIso = checkins[g.id] || "";
+            const isArrived = Boolean(arrivedIso);
+            const dietChip =
+              g.dietary && g.dietary !== "none"
+                ? '<span class="tag tag--diet">' +
+                  escapeHtml(DIETARY_LABELS[g.dietary] || g.dietary) +
+                  "</span>"
+                : "";
+            const timeHtml = isArrived
+              ? '<span class="checkin-guest-time">' + escapeHtml(formatCheckinTime(arrivedIso)) + "</span>"
+              : "";
+
+            return (
+              '<div class="checkin-guest-row' +
+              (isArrived ? " is-arrived" : "") +
+              '">' +
+              '<div class="checkin-guest-info">' +
+              '<span class="checkin-guest-name">' +
+              escapeHtml(g.full_name) +
+              "</span>" +
+              dietChip +
+              timeHtml +
+              "</div>" +
+              '<button type="button" class="checkin-toggle-btn js-checkin-guest' +
+              (isArrived ? " is-arrived" : "") +
+              '" data-guest-id="' +
+              escapeHtml(g.id) +
+              '" data-arrived="' +
+              (isArrived ? "1" : "0") +
+              '">' +
+              (isArrived ? "Arrived &#10003;" : "Check In") +
+              "</button>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        return (
+          '<article class="checkin-card' +
+          (allArrived ? " is-complete" : "") +
+          '">' +
+          '<div class="checkin-card__head">' +
+          "<div>" +
+          '<h3 class="checkin-card__title">' +
+          escapeHtml(grp.group_name) +
+          "</h3>" +
+          '<div class="checkin-card__sub">' +
+          tableBadges +
+          '<span class="tag">' +
+          arrivedCount +
+          "/" +
+          members.length +
+          " arrived</span>" +
+          (grp.notes ? '<span class="tag">' + escapeHtml(grp.notes.slice(0, 42)) + "</span>" : "") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="checkin-party-btn js-checkin-party' +
+          (allArrived ? " is-done" : "") +
+          '" data-guest-ids="' +
+          escapeHtml(memberIdsAttr) +
+          '" data-all-arrived="' +
+          (allArrived ? "1" : "0") +
+          '">' +
+          (allArrived ? "All Arrived &#10003;" : "Check In Party") +
+          "</button>" +
+          "</div>" +
+          '<div class="checkin-guests">' +
+          rowsHtml +
+          "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
+  }
+
+  function openBanquetSheetModal() {
+    if (!banquetSheetModal || !banquetSheetBody) return;
+
+    const attending = getAllAttendingGuests();
+    const seatedCount = attending.filter(function (item) {
+      return Boolean(item.guest.table_id);
+    }).length;
+    const unseatedList = attending.filter(function (item) {
+      return !item.guest.table_id;
+    });
+
+    const dietCounts = {
+      none: 0,
+      vegetarian: 0,
+      halal: 0,
+      seafood: 0,
+      kids: 0,
+      other: 0,
+    };
+    const specialDietRows = [];
+
+    attending.forEach(function (item) {
+      const d = item.guest.dietary || "none";
+      if (Object.prototype.hasOwnProperty.call(dietCounts, d)) {
+        dietCounts[d] += 1;
+      } else {
+        dietCounts.other += 1;
+      }
+      if (d !== "none") {
+        specialDietRows.push(item);
+      }
+    });
+
+    specialDietRows.sort(function (a, b) {
+      return (a.guest.table_id || "ZZZ").localeCompare(b.guest.table_id || "ZZZ");
+    });
+
+    const generatedAt = new Date().toLocaleString("en-SG", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Asia/Singapore",
+    });
+
+    const summaryHtml =
+      '<div class="bq-summary-grid">' +
+      '<div class="bq-stat"><span class="bq-stat__label">Total Attending</span><strong class="bq-stat__val">' +
+      attending.length +
+      "</strong></div>" +
+      '<div class="bq-stat"><span class="bq-stat__label">Seated</span><strong class="bq-stat__val">' +
+      seatedCount +
+      "</strong></div>" +
+      '<div class="bq-stat"><span class="bq-stat__label">Standard Meal</span><strong class="bq-stat__val">' +
+      dietCounts.none +
+      "</strong></div>" +
+      '<div class="bq-stat' +
+      (dietCounts.vegetarian ? " bq-stat--highlight" : "") +
+      '"><span class="bq-stat__label">Vegetarian</span><strong class="bq-stat__val">' +
+      dietCounts.vegetarian +
+      "</strong></div>" +
+      '<div class="bq-stat' +
+      (dietCounts.halal ? " bq-stat--highlight" : "") +
+      '"><span class="bq-stat__label">Halal / No Pork</span><strong class="bq-stat__val">' +
+      dietCounts.halal +
+      "</strong></div>" +
+      '<div class="bq-stat' +
+      (dietCounts.seafood ? " bq-stat--highlight" : "") +
+      '"><span class="bq-stat__label">Seafood Allergy</span><strong class="bq-stat__val">' +
+      dietCounts.seafood +
+      "</strong></div>" +
+      '<div class="bq-stat' +
+      (dietCounts.kids ? " bq-stat--highlight" : "") +
+      '"><span class="bq-stat__label">Kids / Baby Chair</span><strong class="bq-stat__val">' +
+      dietCounts.kids +
+      "</strong></div>" +
+      '<div class="bq-stat' +
+      (dietCounts.other ? " bq-stat--highlight" : "") +
+      '"><span class="bq-stat__label">Special Diet</span><strong class="bq-stat__val">' +
+      dietCounts.other +
+      "</strong></div>" +
+      "</div>";
+
+    const specialRosterHtml = specialDietRows.length
+      ? '<table class="bq-diet-table"><thead><tr><th>Table</th><th>Guest Name</th><th>Dietary Requirement</th><th>Party</th><th>Notes</th></tr></thead><tbody>' +
+        specialDietRows
+          .map(function (item) {
+            const tb = item.guest.table_id ? getTableMeta(item.guest.table_id) : null;
+            return (
+              "<tr>" +
+              "<td><strong>" +
+              escapeHtml(tb ? tb.display : "Unseated") +
+              "</strong></td>" +
+              "<td>" +
+              escapeHtml(item.guest.full_name) +
+              "</td>" +
+              "<td><span class=\"tag tag--diet\">" +
+              escapeHtml(DIETARY_LABELS[item.guest.dietary] || item.guest.dietary) +
+              "</span></td>" +
+              "<td>" +
+              escapeHtml(item.group.group_name) +
+              "</td>" +
+              "<td>" +
+              escapeHtml(item.group.notes || "—") +
+              "</td>" +
+              "</tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table>"
+      : '<p class="bq-empty">No special dietary requirements recorded yet.</p>';
+
+    const tableCardsHtml = GLASSHOUSE_TABLES.map(function (tb) {
+      const seated = getSeatedGuestsForTable(tb.id);
+      const label = tableLabels[tb.id] || "";
+      const tDiets = {};
+      seated.forEach(function (item) {
+        const d = item.guest.dietary || "none";
+        if (d !== "none") tDiets[d] = (tDiets[d] || 0) + 1;
+      });
+      const dietChips = Object.keys(tDiets)
+        .map(function (k) {
+          return (
+            '<span class="tag tag--diet">' +
+            tDiets[k] +
+            "&times; " +
+            escapeHtml(DIETARY_LABELS[k] || k) +
+            "</span>"
+          );
+        })
+        .join("");
+
+      const guestListHtml = seated.length
+        ? '<ol class="bq-guest-list">' +
+          seated
+            .map(function (item) {
+              const d = item.guest.dietary;
+              const dietNote =
+                d && d !== "none"
+                  ? " <strong>[" + escapeHtml(DIETARY_LABELS[d] || d) + "]</strong>"
+                  : "";
+              return "<li>" + escapeHtml(item.guest.full_name) + dietNote + "</li>";
+            })
+            .join("") +
+          "</ol>"
+        : '<p class="bq-empty">No guests assigned yet</p>';
+
+      return (
+        '<div class="bq-table-card">' +
+        '<div class="bq-table-card__head">' +
+        "<div>" +
+        '<div class="bq-table-card__name">' +
+        escapeHtml(tb.display) +
+        "</div>" +
+        (label ? '<div class="bq-table-card__label">' + escapeHtml(label) + "</div>" : "") +
+        "</div>" +
+        '<span class="bq-table-card__pax">' +
+        seated.length +
+        " / " +
+        tb.capacity +
+        " pax</span>" +
+        "</div>" +
+        (dietChips ? '<div class="bq-table-card__diets">' + dietChips + "</div>" : "") +
+        guestListHtml +
+        "</div>"
+      );
+    }).join("");
+
+    const unseatedCardHtml = unseatedList.length
+      ? '<div class="bq-table-card">' +
+        '<div class="bq-table-card__head">' +
+        '<div class="bq-table-card__name">Unseated Attending Guests</div>' +
+        '<span class="bq-table-card__pax">' +
+        unseatedList.length +
+        " pax</span>" +
+        "</div>" +
+        '<ol class="bq-guest-list">' +
+        unseatedList
+          .map(function (item) {
+            const d = item.guest.dietary;
+            const dietNote =
+              d && d !== "none"
+                ? " <strong>[" + escapeHtml(DIETARY_LABELS[d] || d) + "]</strong>"
+                : "";
+            return "<li>" + escapeHtml(item.guest.full_name) + dietNote + "</li>";
+          })
+          .join("") +
+        "</ol>" +
+        "</div>"
+      : "";
+
+    banquetSheetBody.innerHTML =
+      '<div class="bq-doc-header">' +
+      "<div>" +
+      '<h2 class="bq-doc-title">Seah Yi &amp; Charlene — Banquet Seating &amp; Dietary Sheet</h2>' +
+      '<p class="bq-doc-meta">Saturday, 12 June 2027 &middot; The Glasshouse (Level 3), Andaz Singapore &middot; <strong>5 Fraser Street, Singapore 189354</strong></p>' +
+      "</div>" +
+      '<p class="bq-doc-meta">Generated: ' +
+      escapeHtml(generatedAt) +
+      " SGT</p>" +
+      "</div>" +
+      summaryHtml +
+      '<h3 class="bq-section-title">Special Dietary &amp; Baby Chair Roster (Kitchen Reference)</h3>' +
+      specialRosterHtml +
+      '<h3 class="bq-section-title">Table-by-Table Breakdown (The Glasshouse)</h3>' +
+      '<div class="bq-tables-grid">' +
+      tableCardsHtml +
+      unseatedCardHtml +
+      "</div>";
+
+    banquetSheetModal.hidden = false;
+  }
+
   function renderAll() {
     renderKPIs();
+    renderSeatFinderToggle();
     renderFloorplanTables();
     renderPartySidebar();
     renderTableInspector();
     renderGuestTracker();
+    renderCheckinView();
   }
 
   // --------------------------------------------------------------------------
@@ -1686,11 +2197,12 @@
         const modalOpen =
           !addPartyModal.hidden ||
           !supabaseModal.hidden ||
-          (sheetsModal && !sheetsModal.hidden);
+          (sheetsModal && !sheetsModal.hidden) ||
+          (banquetSheetModal && !banquetSheetModal.hidden);
         if (!document.hidden && !adminApp.hidden && !dragPayload && !modalOpen) {
           loadAllData();
         }
-      }, 30000);
+      }, 20000);
     }
   }
 
@@ -1729,12 +2241,17 @@
   // Top Workspace Tabs
   document.querySelectorAll(".js-admin-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      activeView = btn.getAttribute("data-view") === "tracker" ? "tracker" : "seating";
+      const target = btn.getAttribute("data-view");
+      activeView = target === "tracker" ? "tracker" : target === "checkin" ? "checkin" : "seating";
       document.querySelectorAll(".js-admin-tab").forEach(function (b) {
         b.setAttribute("aria-selected", String(b.getAttribute("data-view") === activeView));
       });
       viewSeating.hidden = activeView !== "seating";
       viewTracker.hidden = activeView !== "tracker";
+      if (viewCheckin) viewCheckin.hidden = activeView !== "checkin";
+      if (activeView === "checkin" && checkinSearchInput) {
+        checkinSearchInput.focus();
+      }
     });
   });
 
@@ -2019,16 +2536,91 @@
       addPartyModal.hidden = true;
       supabaseModal.hidden = true;
       if (sheetsModal) sheetsModal.hidden = true;
+      if (banquetSheetModal) banquetSheetModal.hidden = true;
     });
   });
 
-  [addPartyModal, supabaseModal, sheetsModal].filter(Boolean).forEach(function (modal) {
-    modal.addEventListener("click", function (event) {
-      if (event.target === modal) {
-        editingGroupId = null;
-        modal.hidden = true;
+  [addPartyModal, supabaseModal, sheetsModal, banquetSheetModal]
+    .filter(Boolean)
+    .forEach(function (modal) {
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          editingGroupId = null;
+          modal.hidden = true;
+        }
+      });
+    });
+
+  // Find My Seat Live/Hidden Toggle
+  if (seatFinderToggleBtn) {
+    seatFinderToggleBtn.addEventListener("click", toggleSeatFinderLive);
+  }
+
+  // Andaz Banquet Dietary & Seating Sheet Modal + Print
+  if (banquetSheetBtn) {
+    banquetSheetBtn.addEventListener("click", openBanquetSheetModal);
+  }
+
+  if (printBanquetBtn) {
+    printBanquetBtn.addEventListener("click", function () {
+      document.body.classList.add("printing-banquet-sheet");
+      const cleanup = function () {
+        document.body.classList.remove("printing-banquet-sheet");
+      };
+      window.addEventListener("afterprint", cleanup, { once: true });
+      window.print();
+      setTimeout(cleanup, 1500);
+    });
+  }
+
+  // Reception Check-in Filters, Search, Keyboard Shortcut & Toggles
+  document.querySelectorAll(".js-checkin-filter").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      checkinFilter = btn.getAttribute("data-filter") || "all";
+      document.querySelectorAll(".js-checkin-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-filter") === checkinFilter);
+      });
+      renderCheckinView();
+    });
+  });
+
+  if (checkinSearchInput) {
+    checkinSearchInput.addEventListener("input", function () {
+      checkinSearch = checkinSearchInput.value;
+      renderCheckinView();
+    });
+  }
+
+  if (checkinListEl) {
+    checkinListEl.addEventListener("click", function (event) {
+      const guestBtn = event.target.closest(".js-checkin-guest");
+      if (guestBtn) {
+        const gId = guestBtn.getAttribute("data-guest-id");
+        const currentlyArrived = guestBtn.getAttribute("data-arrived") === "1";
+        toggleGuestCheckin([gId], !currentlyArrived);
+        return;
+      }
+      const partyBtn = event.target.closest(".js-checkin-party");
+      if (partyBtn) {
+        const ids = (partyBtn.getAttribute("data-guest-ids") || "").split(",").filter(Boolean);
+        const allArrived = partyBtn.getAttribute("data-all-arrived") === "1";
+        toggleGuestCheckin(ids, !allArrived);
       }
     });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.key === "/" &&
+      activeView === "checkin" &&
+      !adminApp.hidden &&
+      checkinSearchInput &&
+      !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")
+    ) {
+      event.preventDefault();
+      checkinSearchInput.focus();
+      checkinSearchInput.select();
+    }
   });
 
   // Auto-unlock only if already authenticated in this browser tab session

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Find My Seat | Seah Yi &amp; Charlene · Andaz Singapore</title>
+    <meta
+      name="description"
+      content="Find your table at The Glasshouse, Andaz Singapore for Seah Yi &amp; Charlene's wedding on Saturday, 12 June 2027."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Chibi Couple Favicons -->
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/images/favicon-64.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="seat.css?v=1" />
+  </head>
+  <body>
+    <header class="seat-header">
+      <div class="seat-header__inner">
+        <a href="index.html" class="seat-brand" aria-label="Back to wedding invite">
+          S <span>&amp;</span> C
+        </a>
+
+        <div class="seat-header__right">
+          <div class="lang-toggle" role="group" aria-label="Language switch">
+            <button type="button" class="lang-toggle__btn js-lang-btn" data-lang="en" aria-pressed="true">
+              EN
+            </button>
+            <button type="button" class="lang-toggle__btn js-lang-btn" data-lang="zh" aria-pressed="false">
+              中文
+            </button>
+          </div>
+          <a href="index.html" class="seat-back-link" data-i18n="back">&larr; Wedding Invite</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="seat-main">
+      <!-- Hero Intro -->
+      <section class="seat-hero">
+        <span class="seat-eyebrow" data-i18n="eyebrow">The Glasshouse · Level 3 · Andaz Singapore</span>
+        <h1 class="seat-title" data-i18n="title">Find Your Seat</h1>
+        <p class="seat-subtitle" data-i18n="subtitle">
+          Enter your name below to see your table and location inside The Glasshouse.
+        </p>
+      </section>
+
+      <!-- Loading State -->
+      <section class="seat-card seat-status-card" id="seat-loading">
+        <p data-i18n="loading">Loading seating chart...</p>
+      </section>
+
+      <!-- Hidden / Coming Soon State (when toggled off in Admin) -->
+      <section class="seat-card seat-status-card" id="seat-coming-soon" hidden>
+        <span class="seat-eyebrow" data-i18n="soonEyebrow">12 June 2027</span>
+        <h2 class="seat-soon-title" data-i18n="soonTitle">Seating Chart Coming Soon</h2>
+        <p class="seat-soon-copy" data-i18n="soonCopy">
+          We are still finalising the seating arrangement for The Glasshouse. Please check back closer to our wedding day!
+        </p>
+        <a href="index.html" class="seat-btn" data-i18n="backToInvite">Return to Wedding Invite</a>
+      </section>
+
+      <!-- Active Lookup Panel -->
+      <section class="seat-lookup" id="seat-lookup" hidden>
+        <div class="seat-search-box">
+          <label for="seat-search-input" class="sr-only" data-i18n="searchLabel">Search your name</label>
+          <div class="seat-search-wrap">
+            <svg class="seat-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input
+              type="search"
+              id="seat-search-input"
+              class="seat-search-input"
+              placeholder="Type your name (e.g. Emilin, Tan, 大舅)..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="seat-clear-btn" class="seat-clear-btn" hidden aria-label="Clear search">&times;</button>
+          </div>
+          <p class="seat-privacy-note" data-i18n="privacy">
+            For guest privacy, only your own party&rsquo;s seating details are shown.
+          </p>
+
+          <!-- Matching Suggestions -->
+          <div class="seat-suggestions" id="seat-suggestions" role="listbox" hidden></div>
+          <p class="seat-no-match" id="seat-no-match" hidden data-i18n="noMatch">
+            No matching guest found. Try a shorter part of your name, or ask our reception helpers at the door.
+          </p>
+        </div>
+
+        <!-- Selected Guest Result -->
+        <div class="seat-result" id="seat-result" hidden>
+          <article class="seat-card seat-result-card">
+            <div class="seat-result-head">
+              <div>
+                <span class="seat-eyebrow" id="res-welcome">Welcome</span>
+                <h2 class="seat-result-guest" id="res-guest-name">—</h2>
+              </div>
+              <div class="seat-table-badge" id="res-table-badge">
+                <span class="seat-table-badge__label" data-i18n="yourTable">Your Table</span>
+                <strong class="seat-table-badge__value" id="res-table-value">—</strong>
+              </div>
+            </div>
+
+            <p class="seat-result-note" id="res-pending-note" hidden data-i18n="pendingNote">
+              Your table hasn&rsquo;t been assigned just yet — please check back closer to the wedding or ask our reception desk on arrival.
+            </p>
+
+            <div class="seat-party-block">
+              <div class="seat-party-block__head">
+                <span class="seat-party-block__eyebrow" data-i18n="yourParty">Your Party</span>
+                <span class="seat-party-block__name" id="res-party-name"></span>
+              </div>
+              <ul class="seat-party-list" id="res-party-list"></ul>
+            </div>
+
+            <div class="seat-venue-strip">
+              <span><strong>The Glasshouse</strong> · Level 3, Andaz Singapore</span>
+              <span><strong>5 Fraser Street, Singapore 189354</strong></span>
+            </div>
+          </article>
+
+          <!-- Highlighted Glasshouse Floorplan -->
+          <article class="seat-card seat-map-card" id="seat-map-card">
+            <div class="seat-map-head">
+              <div>
+                <span class="seat-eyebrow" data-i18n="floorplanEyebrow">Level 3 · Andaz Singapore</span>
+                <h3 class="seat-map-title" data-i18n="floorplanTitle">Your Location in The Glasshouse</h3>
+              </div>
+              <span class="seat-map-legend">
+                <span class="seat-legend-dot" aria-hidden="true"></span>
+                <span data-i18n="legendHighlight">Your Table</span>
+              </span>
+            </div>
+
+            <div class="seat-floorplan-wrap">
+              <div class="seat-floorplan-stage" id="seat-floorplan-stage">
+                <img
+                  src="assets/images/glasshouse-floorplan.jpg?v=2"
+                  alt="The Glasshouse banquet floorplan at Andaz Singapore"
+                  class="seat-floorplan-img"
+                />
+                <div class="seat-stage-label" aria-hidden="true">
+                  STAGE &middot; 24FT &times; 12FT
+                </div>
+                <div class="seat-tables-layer" id="seat-tables-layer"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="seat-footer">
+      <p>Seah Yi &amp; Charlene &middot; Saturday, 12 June 2027 &middot; Andaz Singapore</p>
+    </footer>
+
+    <script src="supabase-config.js"></script>
+    <script src="seat.js?v=1"></script>
+  </body>
+</html>
