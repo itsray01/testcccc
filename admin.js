@@ -1698,9 +1698,9 @@
               "<td>" +
               escapeHtml(item.guest.full_name) +
               "</td>" +
-              "<td><span class=\"tag tag--diet\">" +
+              "<td><strong class=\"tag tag--diet\">" +
               escapeHtml(DIETARY_LABELS[item.guest.dietary] || item.guest.dietary) +
-              "</span></td>" +
+              "</strong></td>" +
               "<td>" +
               escapeHtml(item.group.group_name) +
               "</td>" +

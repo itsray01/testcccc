@@ -87,6 +87,22 @@ function doGet() {
   });
 }
 
+function styleDietaryColumn_(sheet, rowCount, colIndex, rows) {
+  if (!rowCount) return;
+  const range = sheet.getRange(2, colIndex, rowCount, 1);
+  const weights = [];
+  const colors = [];
+  const bgs = [];
+  for (let i = 0; i < rowCount; i++) {
+    const val = String((rows[i] && rows[i][colIndex - 1]) || "").trim();
+    const isSpecial = Boolean(val && val.toLowerCase() !== "standard" && val !== "—");
+    weights.push([isSpecial ? "bold" : "normal"]);
+    colors.push([isSpecial ? "#7a4224" : "#272c21"]);
+    bgs.push([isSpecial ? "#fdf2ea" : null]);
+  }
+  range.setFontWeights(weights).setFontColors(colors).setBackgrounds(bgs);
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -107,6 +123,7 @@ function doPost(e) {
         .getRange(1, 1, allRsvpRows.length, RSVP_HEADERS.length)
         .setValues(allRsvpRows);
       styleHeaderRow_(rsvpSheet, RSVP_HEADERS.length);
+      styleDietaryColumn_(rsvpSheet, data.rsvpRows.length, 5, data.rsvpRows);
 
       // Rewrite Table Summary tab for Andaz Singapore
       if (Array.isArray(data.tableRows)) {
@@ -117,6 +134,7 @@ function doPost(e) {
           .getRange(1, 1, allSummaryRows.length, SUMMARY_HEADERS.length)
           .setValues(allSummaryRows);
         styleHeaderRow_(summarySheet, SUMMARY_HEADERS.length);
+        styleDietaryColumn_(summarySheet, data.tableRows.length, 6, data.tableRows);
         summarySheet.autoResizeColumns(1, SUMMARY_HEADERS.length);
       }
 

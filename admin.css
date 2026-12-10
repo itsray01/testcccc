@@ -2004,6 +2004,13 @@ a {
   margin-bottom: 8px;
 }
 
+.bq-diet-table .tag--diet,
+.bq-table-card__diets .tag--diet {
+  font-weight: 700;
+  color: #5c2d14;
+  border-color: rgba(122, 66, 36, 0.45);
+}
+
 .bq-guest-list {
   margin: 0;
   padding-left: 18px;
@@ -2012,8 +2019,9 @@ a {
 }
 
 .bq-guest-list li strong {
-  color: #7a4224;
-  font-size: 11px;
+  font-weight: 700;
+  color: #5c2d14;
+  font-size: 11.5px;
 }
 
 .bq-empty {
@@ -2060,5 +2068,13 @@ a {
 
   body.printing-banquet-sheet .bq-tables-grid {
     grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  body.printing-banquet-sheet .tag--diet,
+  body.printing-banquet-sheet .bq-guest-list li strong {
+    font-weight: 800 !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
