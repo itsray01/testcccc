@@ -207,6 +207,25 @@
       "gallery.cap8": "Sunset peaks & open roads",
       "gallery.cap9": "Golden hour",
       "gallery.cap10": "Carried by the mountain wind",
+      "gallery.viewAlbum": "View Full Album (28 Photos)",
+      "gallery.hideAlbum": "Show Fewer Photos",
+      "gallery.cap11": "Quiet alpine poise",
+      "gallery.cap12": "Charting our next adventure",
+      "gallery.cap13": "Laughter on the road",
+      "gallery.cap14": "Golden window glow",
+      "gallery.cap15": "Lantern light at dusk",
+      "gallery.cap16": "Mountain horizon",
+      "gallery.cap17": "Arms wide to the peaks",
+      "gallery.cap18": "Hand in hand above the clouds",
+      "gallery.cap19": "Back to back at twilight",
+      "gallery.cap20": "Walking toward forever",
+      "gallery.cap21": "Grace in white",
+      "gallery.cap22": "Across the snow-capped valley",
+      "gallery.cap23": "Riding into the mountains",
+      "gallery.cap24": "Blue sky editorial",
+      "gallery.cap25": "Highland elegance",
+      "gallery.cap26": "Running through the meadow",
+      "gallery.cap27": "Beneath the snow peaks",
       "gallery.view": "View",
       "faq.eyebrow": "Good to Know",
       "faq.title": "General Information",
@@ -471,6 +490,25 @@
       "gallery.cap8": "日照金山",
       "gallery.cap9": "金色余晖",
       "gallery.cap10": "风吹白纱",
+      "gallery.viewAlbum": "查看完整相册（28 张）",
+      "gallery.hideAlbum": "收起相册",
+      "gallery.cap11": "雪山静谧时刻",
+      "gallery.cap12": "共绘下一段旅程",
+      "gallery.cap13": "车窗边的欢笑",
+      "gallery.cap14": "暖光相依",
+      "gallery.cap15": "暮色提灯",
+      "gallery.cap16": "远望雪峰",
+      "gallery.cap17": "张开双臂拥抱雪山",
+      "gallery.cap18": "车顶牵手望远方",
+      "gallery.cap19": "暮色背靠背",
+      "gallery.cap20": "奔赴彼此",
+      "gallery.cap21": "白纱与骏马",
+      "gallery.cap22": "雪山草甸相望",
+      "gallery.cap23": "策马奔向雪山",
+      "gallery.cap24": "晴空时尚大片",
+      "gallery.cap25": "高原定格",
+      "gallery.cap26": "草甸奔跑",
+      "gallery.cap27": "雪山下的飞扬头纱",
       "gallery.view": "放大",
       "faq.eyebrow": "宾客须知",
       "faq.title": "温馨提示",
@@ -2965,6 +3003,23 @@
       alt: "Charlene in her sweeping white wedding gown and veil on horseback beside Seah Yi in the mountains",
       captionKey: "gallery.cap10",
     },
+    { src: "assets/images/album-01.jpg", alt: "Charlene in a black beanie against soft alpine mountains", captionKey: "gallery.cap11", portrait: true },
+    { src: "assets/images/album-02.jpg", alt: "Seah Yi and Charlene reading a map by warm lantern light at dusk", captionKey: "gallery.cap12" },
+    { src: "assets/images/album-03.jpg", alt: "Seah Yi and Charlene laughing together inside the car", captionKey: "gallery.cap13" },
+    { src: "assets/images/album-04.jpg", alt: "Golden backlit portrait of Seah Yi and Charlene nose to nose", captionKey: "gallery.cap14", portrait: true },
+    { src: "assets/images/album-05.jpg", alt: "Seah Yi and Charlene holding a warm lantern together with hiking packs", captionKey: "gallery.cap15" },
+    { src: "assets/images/album-06.jpg", alt: "Portrait of Seah Yi in sunglasses beside the white off-road vehicle", captionKey: "gallery.cap16", portrait: true },
+    { src: "assets/images/album-07.jpg", alt: "Charlene spreading her arms wide on Seah Yi's shoulders before snow peaks", captionKey: "gallery.cap17", portrait: true },
+    { src: "assets/images/album-08.jpg", alt: "Seah Yi and Charlene standing hand in hand on top of the car facing the mountains", captionKey: "gallery.cap18", portrait: true },
+    { src: "assets/images/album-09.jpg", alt: "Seah Yi and Charlene sitting back to back on the roof rack at twilight", captionKey: "gallery.cap19" },
+    { src: "assets/images/album-10.jpg", alt: "Golden hour silhouette of Seah Yi and Charlene walking toward each other in tall grass", captionKey: "gallery.cap20" },
+    { src: "assets/images/album-11.jpg", alt: "Charlene in her white wedding gown beside a black horse", captionKey: "gallery.cap21", portrait: true },
+    { src: "assets/images/album-12.jpg", alt: "Seah Yi and Charlene on horseback facing each other beneath towering snow peaks", captionKey: "gallery.cap22" },
+    { src: "assets/images/album-13.jpg", alt: "Seah Yi and Charlene riding side by side toward snow-capped mountains", captionKey: "gallery.cap23" },
+    { src: "assets/images/album-14.jpg", alt: "Editorial close-up of Seah Yi and Charlene in sunglasses with a black horse", captionKey: "gallery.cap24" },
+    { src: "assets/images/album-15.jpg", alt: "High-fashion portrait of Charlene on horseback with Seah Yi in sunglasses", captionKey: "gallery.cap25", portrait: true },
+    { src: "assets/images/album-16.jpg", alt: "Seah Yi and Charlene running joyfully across the sunlit alpine meadow", captionKey: "gallery.cap26" },
+    { src: "assets/images/album-17.jpg", alt: "Wide golden meadow portrait of Seah Yi and Charlene celebrating beneath a flowing veil", captionKey: "gallery.cap27" },
   ];
 
   const lightbox = document.getElementById("lightbox");
@@ -2998,11 +3053,66 @@
     document.body.style.overflow = "";
   }
 
-  document.querySelectorAll(".js-lightbox-trigger").forEach(function (btn) {
-    btn.addEventListener("click", function () {
+  const gallerySection = document.getElementById("gallery");
+  if (gallerySection) {
+    gallerySection.addEventListener("click", function (event) {
+      const btn = event.target.closest(".js-lightbox-trigger");
+      if (!btn) return;
       openLightbox(parseInt(btn.getAttribute("data-index"), 10) || 0);
     });
-  });
+  }
+
+  const albumExtraEl = document.getElementById("gallery-album-extra");
+  const toggleAlbumBtn = document.getElementById("toggle-full-album-btn");
+  let albumRendered = false;
+
+  if (albumExtraEl && toggleAlbumBtn) {
+    toggleAlbumBtn.addEventListener("click", function () {
+      const isOpening = albumExtraEl.hidden;
+      if (isOpening && !albumRendered) {
+        albumRendered = true;
+        albumExtraEl.innerHTML = galleryPhotos
+          .slice(11)
+          .map(function (photo, offset) {
+            const idx = 11 + offset;
+            const tileCls =
+              "gallery-tile js-lightbox-trigger" + (photo.portrait ? " gallery-tile--portrait" : "");
+            return (
+              '<button type="button" class="' +
+              tileCls +
+              '" data-index="' +
+              idx +
+              '" aria-label="Open photo: ' +
+              t(photo.captionKey) +
+              '">' +
+              '<img src="' +
+              photo.src +
+              '" alt="' +
+              photo.alt +
+              '" loading="lazy" />' +
+              '<span class="gallery-tile__overlay">' +
+              '<span class="gallery-tile__title" data-i18n="' +
+              photo.captionKey +
+              '">' +
+              t(photo.captionKey) +
+              "</span>" +
+              '<span class="gallery-tile__zoom" data-i18n="gallery.view">' +
+              t("gallery.view") +
+              "</span>" +
+              "</span>" +
+              "</button>"
+            );
+          })
+          .join("");
+      }
+
+      albumExtraEl.hidden = !isOpening;
+      toggleAlbumBtn.setAttribute("aria-expanded", String(isOpening));
+      const key = isOpening ? "gallery.hideAlbum" : "gallery.viewAlbum";
+      toggleAlbumBtn.setAttribute("data-i18n", key);
+      toggleAlbumBtn.textContent = t(key);
+    });
+  }
 
   lightboxClose.addEventListener("click", closeLightbox);
   lightboxPrev.addEventListener("click", function () {
