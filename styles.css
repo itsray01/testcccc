@@ -159,6 +159,7 @@ textarea {
 }
 
 .section-subtitle {
+  text-wrap: balance;
   font-size: 15.5px;
   color: var(--ink-secondary);
   margin: 0;
@@ -261,10 +262,10 @@ textarea {
   top: 0;
   z-index: 500;
   height: var(--nav-height);
-  background-color: rgba(234, 227, 213, 0.88);
+  background-color: rgba(251, 249, 244, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid rgba(176, 139, 70, 0.22);
   transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -3698,7 +3699,7 @@ textarea {
    ============================================================================ */
 
 .porcelain-hero {
-  padding: var(--nav-height) 0 0;
+  padding: 0;
   background: #fbf9f4;
 }
 

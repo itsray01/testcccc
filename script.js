@@ -249,7 +249,7 @@
       "dock.schedSub": "10:00 – 15:30",
       "dock.seatSub": "The Glasshouse",
       "dock.gamesSub": "Live Poll & Quiz",
-      "welcome.parents": "Together with our parents, <strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong> and <strong>Mdm Ng Siok Hiang Emilin</strong>, we request the honour of your presence at our wedding celebration.",
+      "welcome.parents": "Together with our parents,<br/><strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong><br/>and <strong>Mdm Ng Siok Hiang Emilin</strong><br/>request the honour of your presence at our wedding celebration.",
       "schedule.lunar": "12.06.2027 · 农历丁未年五月初八 星期六",
       "itinerary.rom": "ROM Ceremony",
       "itinerary.romSub": "Solemnisation",
@@ -564,7 +564,7 @@
       "dock.schedSub": "10:00 – 15:30",
       "dock.seatSub": "安达仕 3楼",
       "dock.gamesSub": "投票与小测验",
-      "welcome.parents": "谨携男方父母 <strong>谢德顺、陈雪珠</strong> 及女方父母 <strong>黄嬿慈</strong>，诚挚邀请您莅临 <strong>谢诣 &amp; 陈思伶</strong> 的婚礼午宴，共同见证这份幸福与喜悦。",
+      "welcome.parents": "男方父母：<strong>谢德顺、陈雪珠</strong> &nbsp;&middot;&nbsp; 女方父母：<strong>黄嬿慈</strong><br/>诚挚邀请您莅临 <strong>谢诣 &amp; 陈思伶</strong> 的婚礼午宴<br/>共同分享见证这份幸福与喜悦",
       "schedule.lunar": "12.06.2027 · 农历丁未年五月初八 星期六",
       "itinerary.rom": "证婚仪式",
       "itinerary.romSub": "ROM Ceremony",
@@ -693,7 +693,7 @@
 
     document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
       const key = el.getAttribute("data-i18n-html");
-      if (key && dict[key]) el.innerHTML = dict[key];
+      if (key) el.innerHTML = t(key);
     });
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       const key = el.getAttribute("data-i18n");
