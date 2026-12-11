@@ -89,7 +89,7 @@
       soonCopy: "我们正在整理宴会厅的最终席位安排，请在婚礼临近时再回来查看！",
       backToInvite: "返回婚礼请柬",
       searchLabel: "输入您的 RSVP 邮箱",
-      searchPlaceholder: "请输入您的 RSVP 邮箱（例如 alex.lim@email.com）...",
+      searchPlaceholder: "请输入您的 RSVP 邮箱...",
       findBtn: "查询席位",
       privacy: "为保护宾客隐私，需输入 RSVP 邮箱验证，且仅显示您同行亲友的席位信息。",
       noMatch: "未找到该邮箱对应的出席记录。请确认您填写的邮箱，或在入场处向接待人员查询。",

@@ -4161,3 +4161,44 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   position: relative;
   z-index: 1;
 }
+
+/* UI/UX Audit Polish: Seamless Footer, Above-the-Fold Hero Fit & 2x2 Mobile Swatches */
+.site-footer {
+  background-color: transparent !important;
+  border-top: 1px solid rgba(176, 139, 70, 0.22);
+}
+
+.porcelain-crane-card {
+  padding: clamp(20px, 3vw, 44px) clamp(20px, 14vw, 220px);
+}
+
+.syc-seal {
+  width: 54px;
+  height: 54px;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.porcelain-hero__parents {
+  margin-bottom: 14px;
+}
+
+.porcelain-hero__meta {
+  margin-bottom: 14px;
+}
+
+.porcelain-countdown {
+  margin: 4px 0 18px;
+}
+
+.porcelain-primary-cta {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .attire-swatches {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
