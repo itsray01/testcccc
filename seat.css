@@ -709,3 +709,12 @@ body {
 .seat-submit-btn:hover {
   background: var(--accent-olive-hover);
 }
+
+body {
+  background-color: #f5f2eb;
+  background-image:
+    linear-gradient(rgba(245, 242, 235, 0.45), rgba(245, 242, 235, 0.45)),
+    url("assets/images/porcelain-wallpaper.jpg");
+  background-repeat: repeat;
+  background-size: 520px 520px;
+}

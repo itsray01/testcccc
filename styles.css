@@ -4052,20 +4052,15 @@ textarea {
 }
 
 /* ============================================================================
-   Subtle Ambient Porcelain Cranes & Floral Background Watermark
+   Repeating Porcelain Cranes, Gold Pine & Chinoiserie Magnolia Wallpaper
+   (Spread organically across the entire scrolling page including #gallery)
    ============================================================================ */
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("assets/images/porcelain-toile-frame.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0.22;
-  pointer-events: none;
-  z-index: 0;
+body {
+  background-color: #f5f2eb;
+  background-image: url("assets/images/porcelain-wallpaper.jpg");
+  background-repeat: repeat;
+  background-size: 560px 560px;
 }
 
 .site-header,
@@ -4076,13 +4071,41 @@ main,
 }
 
 .section {
-  background-color: rgba(242, 239, 232, 0.78);
+  background-color: rgba(245, 242, 235, 0.42);
 }
 
 .section--alt {
-  background-color: rgba(251, 249, 244, 0.82);
+  background-color: rgba(251, 249, 244, 0.54);
 }
 
 #gallery.section {
-  background-color: var(--bg-linen);
+  background-color: rgba(245, 242, 235, 0.38);
+}
+
+.section-header {
+  background: rgba(251, 249, 244, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(176, 139, 70, 0.25);
+  border-radius: 20px;
+  padding: 24px 28px;
+  max-width: 740px;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 12px 32px -22px rgba(29, 40, 58, 0.16);
+}
+
+.porcelain-hub-head {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.site-footer {
+  background-color: rgba(251, 249, 244, 0.88);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(176, 139, 70, 0.28);
 }
