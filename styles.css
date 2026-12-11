@@ -4080,16 +4080,12 @@ main,
   z-index: 1;
 }
 
-.section {
-  background-color: rgba(242, 239, 232, 0.72);
-}
-
-.section--alt {
-  background-color: rgba(251, 249, 244, 0.78);
-}
-
+.section,
+.section--alt,
 #gallery.section {
-  background-color: rgba(242, 239, 232, 0.72);
+  background-color: transparent !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
 }
 
 .site-footer {
