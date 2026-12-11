@@ -5087,3 +5087,59 @@ html[lang="zh-SG"] .game-card__desc {
   text-transform: uppercase;
   color: var(--accent-indigo, #253b61);
 }
+
+/* ==========================================================================
+   Curated 3-Photo Editorial Triptych (1 Portrait + 2 Stacked Landscapes)
+   ========================================================================== */
+.couple-triptych {
+  margin-top: clamp(32px, 5vw, 52px);
+  display: grid;
+  grid-template-columns: 0.9fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 18px;
+}
+
+.couple-triptych__item {
+  margin: 0;
+  padding: 8px;
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(176, 139, 70, 0.28);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px -22px rgba(24, 35, 54, 0.28);
+  overflow: hidden;
+}
+
+.couple-triptych__item--tall {
+  grid-row: 1 / -1;
+}
+
+.couple-triptych__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.couple-triptych__item--wide img {
+  aspect-ratio: 3 / 2;
+}
+
+.couple-triptych__item:hover img {
+  transform: scale(1.025);
+}
+
+@media (max-width: 720px) {
+  .couple-triptych {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 14px;
+  }
+  .couple-triptych__item--tall {
+    grid-row: auto;
+  }
+  .couple-triptych__item--tall img {
+    aspect-ratio: 2 / 3;
+  }
+}
