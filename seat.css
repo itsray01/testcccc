@@ -711,10 +711,12 @@ body {
 }
 
 body {
-  background-color: #f5f2eb;
+  background-color: #f2efe8;
   background-image:
-    linear-gradient(rgba(245, 242, 235, 0.76), rgba(245, 242, 235, 0.76)),
-    url("assets/images/porcelain-wallpaper.jpg");
-  background-repeat: repeat;
-  background-size: 640px 640px;
+    linear-gradient(rgba(242, 239, 232, 0.72), rgba(242, 239, 232, 0.72)),
+    url("assets/images/porcelain-toile-frame.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
