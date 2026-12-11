@@ -315,8 +315,10 @@
       "rsvp.memberNamePh": "Guest full name",
       "rsvp.yourDietary": "Your Dietary Requirements",
       "rsvp.noteLabel": "Notes & Allergies",
+      "rsvp.noteLabelDecline": "Message for the Couple",
       "rsvp.optional": "(optional)",
       "rsvp.notePh": "Any specific allergies or seating notes for the couple...",
+      "rsvp.notePhDecline": "Send your warm wishes or a quick note to Seah Yi & Charlene...",
       "rsvp.submit": "Send RSVP",
       "rsvp.saveDay": "Save Wedding Day (.ics)",
       "rsvp.updateBtn": "Update Response",
@@ -3275,6 +3277,9 @@
     }
   }
 
+  const rsvpNoteLabelEl = document.getElementById("rsvp-note-label");
+  const rsvpNoteInputEl = document.getElementById("rsvp-note");
+
   function syncConditionalFields() {
     const isAttending = document.getElementById("rsvp-attending-yes").checked;
     const hasParty = document.getElementById("plus-one-yes").checked;
@@ -3282,6 +3287,16 @@
     partnerBlock.hidden = !(isAttending && hasParty);
     if (isAttending && hasParty) {
       ensureAtLeastOneMemberRow();
+    }
+    if (rsvpNoteLabelEl) {
+      const labelKey = isAttending ? "rsvp.noteLabel" : "rsvp.noteLabelDecline";
+      rsvpNoteLabelEl.setAttribute("data-i18n", labelKey);
+      rsvpNoteLabelEl.textContent = t(labelKey);
+    }
+    if (rsvpNoteInputEl) {
+      const phKey = isAttending ? "rsvp.notePh" : "rsvp.notePhDecline";
+      rsvpNoteInputEl.setAttribute("data-i18n-placeholder", phKey);
+      rsvpNoteInputEl.setAttribute("placeholder", t(phKey));
     }
   }
 
