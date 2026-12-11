@@ -114,7 +114,7 @@
       "attire.taupe": "Warm Taupe",
       "attire.charcoal": "Charcoal",
       "map.getDirections": "Get Directions",
-      "map.postalPh": "Postal code, e.g. 542302",
+      "map.postalPh": "Postal code, e.g. 238801",
       "map.routeBtn": "Search",
       "map.modeBright": "Bright",
       "map.modeSatellite": "Satellite",
@@ -445,7 +445,7 @@
       "attire.taupe": "暖灰褐",
       "attire.charcoal": "深炭灰",
       "map.getDirections": "路线导航",
-      "map.postalPh": "输入邮编（如 542302）",
+      "map.postalPh": "输入邮编（如 238801）",
       "map.routeBtn": "查询",
       "map.modeBright": "简约地图",
       "map.modeSatellite": "卫星",
@@ -960,7 +960,7 @@
 
   // Curated Singapore postal directory (used for instant prefix auto-fill when no Google Maps key is set)
   const SG_POSTAL_DIRECTORY = [
-    { postal: "542302", label: "302B ANCHORVALE LINK, ANCHORVALE COURT, SINGAPORE 542302", area: "Sengkang", lat: 1.38798, lng: 103.89086 },
+    { postal: "238801", label: "2 ORCHARD TURN, ION ORCHARD, SINGAPORE 238801", area: "Orchard", lat: 1.30402, lng: 103.83197 },
     { postal: "542316", label: "316B ANCHORVALE LINK, SINGAPORE 542316", area: "Sengkang", lat: 1.39175, lng: 103.88862 },
     { postal: "542317", label: "317B ANCHORVALE ROAD, SINGAPORE 542317", area: "Sengkang", lat: 1.39242, lng: 103.88918 },
     { postal: "542318", label: "318B ANCHORVALE LINK, SINGAPORE 542318", area: "Sengkang", lat: 1.39315, lng: 103.88958 },
