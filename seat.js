@@ -53,20 +53,21 @@
       back: "← Wedding Invite",
       eyebrow: "The Glasshouse · Level 3 · Andaz by Hyatt",
       title: "Find Your Seat",
-      subtitle: "Enter the email address you used to RSVP to see your table inside The Glasshouse.",
+      subtitle: "Enter your RSVP email, phone number, or full name to see your table inside The Glasshouse.",
       loading: "Loading seating chart...",
       soonEyebrow: "12 June 2027",
       soonTitle: "Seating Chart Coming Soon",
       soonCopy:
         "We are still finalising the seating arrangement for The Glasshouse. Please check back closer to our wedding day!",
       backToInvite: "Return to Wedding Invite",
-      searchLabel: "Enter your RSVP email",
-      searchPlaceholder: "Enter your RSVP email (e.g. alex.lim@email.com)...",
+      searchLabel: "Enter your RSVP email, phone, or full name",
+      searchPlaceholder: "Enter your RSVP email, phone, or full name (e.g. Alex Lim)...",
       findBtn: "Find Seat",
-      privacy: "For guest privacy, your RSVP email is required and only your own party’s seating details are shown.",
+      privacy:
+        "For guest privacy, enter your exact RSVP email, phone, or full name — only your own party’s seating details are shown.",
       noMatch:
-        "No RSVP found for that email. Please check the email you used to RSVP, or ask our reception helpers at the door.",
-      invalidEmail: "Please enter a valid email address (e.g. alex.lim@email.com).",
+        "No RSVP found. Please enter your exact RSVP email, phone number, or full name as submitted, or ask our reception helpers at the door.",
+      invalidQuery: "Please enter your RSVP email, phone number, or full name.",
       welcome: "Welcome",
       yourTable: "Your Table",
       pending: "Pending",
@@ -80,26 +81,26 @@
     },
     zh: {
       back: "← 返回婚礼请柬",
-      eyebrow: "新加坡安达仕酒店 · 3楼 The Glasshouse",
+      eyebrow: "新加坡安达仕酒店（Andaz by Hyatt）· 3楼 The Glasshouse",
       title: "查询您的席位",
-      subtitle: "请输入您提交出席回复（RSVP）时填写的电子邮箱，即可查看您与家人的桌号。",
+      subtitle: "请输入您提交出席回复（RSVP）时填写的邮箱、电话或完整姓名，即可查看您与家人的桌号。",
       loading: "正在加载席位图...",
       soonEyebrow: "2027年6月12日",
       soonTitle: "席位安排即将公布",
       soonCopy: "我们正在整理宴会厅的最终席位安排，请在婚礼临近时再回来查看！",
       backToInvite: "返回婚礼请柬",
-      searchLabel: "输入您的 RSVP 邮箱",
-      searchPlaceholder: "请输入您的 RSVP 邮箱...",
+      searchLabel: "输入您的 RSVP 邮箱、电话或完整姓名",
+      searchPlaceholder: "请输入 RSVP 邮箱、电话或完整姓名...",
       findBtn: "查询席位",
-      privacy: "为保护宾客隐私，需输入 RSVP 邮箱验证，且仅显示您同行亲友的席位信息。",
-      noMatch: "未找到该邮箱对应的出席记录。请确认您填写的邮箱，或在入场处向接待人员查询。",
-      invalidEmail: "请输入有效的电子邮箱地址（例如 alex.lim@email.com）。",
+      privacy: "为保护宾客隐私，需输入准确的 RSVP 邮箱、电话或完整姓名，且仅显示您同行亲友的席位信息。",
+      noMatch: "未找到对应的出席记录。请确认您填写的邮箱、电话或完整姓名，或在入场处向接待人员查询。",
+      invalidQuery: "请输入您的 RSVP 邮箱、电话号码或完整姓名。",
       welcome: "欢迎莅临",
       yourTable: "您的桌号",
       pending: "待安排",
       pendingNote: "您的桌号尚未最终分配，请在婚礼临近时再查询，或在入场处向接待人员确认。",
       yourParty: "同行亲友",
-      floorplanEyebrow: "新加坡安达仕酒店 · 3楼",
+      floorplanEyebrow: "新加坡安达仕酒店（Andaz by Hyatt）· 3楼",
       floorplanTitle: "您在 The Glasshouse 的位置",
       legendHighlight: "您的餐桌",
       youAreHere: "您的餐桌",
@@ -156,6 +157,45 @@
     const raw = String(contactStr || "").toLowerCase();
     const found = raw.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g);
     return found || [];
+  }
+
+  function extractPhones(contactStr) {
+    const raw = String(contactStr || "");
+    // Split on / , ; or whitespace runs that separate multiple contacts, then pull digit runs
+    const segments = raw.split(/[\/,;]+/);
+    const set = new Set();
+    segments.forEach(function (seg) {
+      const digits = seg.replace(/\D/g, "");
+      if (digits.length >= 8) {
+        set.add(digits);
+        set.add(digits.slice(-8));
+      }
+    });
+    return Array.from(set);
+  }
+
+  function normalizeName(str) {
+    return String(str || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+  }
+
+  function buildGroupNames(groupName, guests) {
+    const set = new Set();
+    function addVariants(raw) {
+      const n = normalizeName(raw);
+      if (!n) return;
+      set.add(n);
+      // Also allow matching without parenthetical annotations, e.g. "Emilin Ng (Bride's Mother)" -> "emilin ng"
+      const stripped = normalizeName(raw.replace(/\([^)]*\)/g, "").replace(/（[^）]*）/g, ""));
+      if (stripped) set.add(stripped);
+    }
+    addVariants(groupName);
+    (guests || []).forEach(function (g) {
+      addVariants(g.full_name);
+    });
+    return Array.from(set);
   }
 
   function applyLanguage(lang) {
@@ -222,11 +262,14 @@
       });
 
       groups = grpRows.map(function (grp) {
+        const grpGuests = byGroup[grp.id] || [];
         return {
           id: grp.id,
           group_name: grp.group_name || "",
           emails: extractEmails(grp.primary_contact),
-          guests: byGroup[grp.id] || [],
+          phones: extractPhones(grp.primary_contact),
+          names: buildGroupNames(grp.group_name, grpGuests),
+          guests: grpGuests,
         };
       });
 
@@ -330,18 +373,35 @@
   if (lookupForm) {
     lookupForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      const email = (searchInput.value || "").trim().toLowerCase();
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        noMatchEl.textContent = t("invalidEmail");
+      const rawQuery = (searchInput.value || "").trim();
+      if (!rawQuery || rawQuery.length < 2) {
+        noMatchEl.textContent = t("invalidQuery");
         noMatchEl.hidden = false;
         resultEl.hidden = true;
         selectedGroup = null;
         return;
       }
 
-      const matched = groups.find(function (grp) {
-        return grp.emails.includes(email);
-      });
+      const lower = rawQuery.toLowerCase();
+      const normalized = normalizeName(rawQuery);
+      const digitsOnly = rawQuery.replace(/\D/g, "");
+      const looksLikePhone = digitsOnly.length >= 8 && !/[a-zA-Z\u4e00-\u9fff]/.test(rawQuery);
+
+      let matched = null;
+      if (lower.includes("@")) {
+        matched = groups.find(function (grp) {
+          return grp.emails.includes(lower);
+        });
+      } else if (looksLikePhone) {
+        const last8 = digitsOnly.slice(-8);
+        matched = groups.find(function (grp) {
+          return grp.phones.includes(digitsOnly) || grp.phones.includes(last8);
+        });
+      } else {
+        matched = groups.find(function (grp) {
+          return grp.names.includes(normalized);
+        });
+      }
 
       if (!matched) {
         noMatchEl.textContent = t("noMatch");
