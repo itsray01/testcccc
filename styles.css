@@ -3583,3 +3583,36 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.games-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.game-chibi-card {
+  margin: 0;
+  background: var(--surface, #ffffff);
+  border: 1px solid rgba(58, 68, 48, 0.14);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 20px 50px -30px rgba(39, 44, 33, 0.18);
+  overflow: hidden;
+}
+
+.game-chibi-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.game-chibi-card figcaption {
+  margin-top: 10px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--ink-secondary);
+}

@@ -52,7 +52,7 @@
       crossorigin=""
     />
 
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -1053,19 +1053,32 @@
               <div class="poll-list" id="couple-poll-list"></div>
             </article>
 
-            <!-- Card 2: Mini Couple Trivia Quiz -->
-            <article class="game-card reveal" aria-labelledby="trivia-title">
-              <div class="game-card__head">
-                <span class="eyebrow" data-i18n="trivia.eyebrow">5-Question Quiz</span>
-                <h3 class="game-card__title" id="trivia-title" data-i18n="trivia.title">
-                  How Well Do You Know Us?
-                </h3>
-                <p class="game-card__desc" data-i18n="trivia.desc">
-                  Guess the right answers about Seah Yi &amp; Charlene to see your score.
-                </p>
-              </div>
-              <div class="trivia-box" id="couple-trivia-box"></div>
-            </article>
+            <!-- Right Column: Mini Couple Trivia Quiz + Chibi Keepsake Card -->
+            <div class="games-col-right">
+              <article class="game-card reveal" aria-labelledby="trivia-title">
+                <div class="game-card__head">
+                  <span class="eyebrow" data-i18n="trivia.eyebrow">5-Question Quiz</span>
+                  <h3 class="game-card__title" id="trivia-title" data-i18n="trivia.title">
+                    How Well Do You Know Us?
+                  </h3>
+                  <p class="game-card__desc" data-i18n="trivia.desc">
+                    Guess the right answers about Seah Yi &amp; Charlene to see your score.
+                  </p>
+                </div>
+                <div class="trivia-box" id="couple-trivia-box"></div>
+              </article>
+
+              <figure class="game-chibi-card reveal">
+                <img
+                  src="assets/images/chibi-kebaya-couple.jpg"
+                  alt="Cute watercolor chibi illustration of Seah Yi and Charlene holding hands by the alpine lake"
+                  loading="lazy"
+                />
+                <figcaption data-i18n="games.chibiCaption">
+                  Seah Yi &amp; Charlene &middot; See you at The Glasshouse, 12 June 2027
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </section>
@@ -1663,6 +1676,6 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
   </body>
 </html>
