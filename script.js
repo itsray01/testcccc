@@ -96,7 +96,7 @@
       "schedule.cocktailVenue": "Reception Area, Level 3 · Andaz Singapore",
       "schedule.cocktailDesc":
         "Arrive early to mingle with loved ones, enjoy pre-lunch drinks and light refreshments, and capture photos with us before the ballroom doors open.",
-      "schedule.banquetTitle": "Wedding Banquet",
+      "schedule.banquetTitle": "Lunch Banquet",
       "schedule.banquetVenue": "The Glasshouse, Level 3 · Andaz Singapore",
       "schedule.banquetDesc":
         "Doors to The Glasshouse open at 11:45. Please be seated by 12:00 as we welcome you for our wedding lunch banquet, toasts, and afternoon celebration.",
@@ -234,7 +234,7 @@
       "cd.secs": "Seconds",
       "cd.today": "Today is the day! We can’t wait to celebrate with you.",
       "games.eyebrow": "Play Along",
-      "games.title": "A Little Fun Before Dinner",
+      "games.title": "A Little Fun Before Lunch",
       "games.subtitle": "Cast your live vote on the couple and test how well you really know Seah Yi & Charlene.",
       "poll.eyebrow": "Live Guest Poll",
       "poll.title": "Who’s More Likely To…",
@@ -243,6 +243,16 @@
       "trivia.title": "How Well Do You Know Us?",
       "trivia.desc": "Guess the right answers about Seah Yi & Charlene to see your score.",
       "games.chibiCaption": "Seah Yi & Charlene · See you at The Glasshouse, 12 June 2027",
+      "welcome.parents": "Together with our parents, <strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong> and <strong>Mdm Ng Siok Hiang Emilin</strong>, we request the honour of your presence at our wedding celebration.",
+      "schedule.lunar": "12.06.2027 · 农历丁未年五月初八 星期六",
+      "itinerary.rom": "ROM Ceremony",
+      "itinerary.romSub": "Solemnisation",
+      "itinerary.tea": "Tea Ceremony",
+      "itinerary.teaSub": "Family Tradition",
+      "itinerary.cocktail": "Cocktail Reception",
+      "itinerary.cocktailSub": "Drinks & Photos",
+      "itinerary.lunch": "Lunch Banquet",
+      "itinerary.lunchSub": "The Glasshouse",
       "faq.eyebrow": "Good to Know",
       "faq.title": "General Information",
       "faq.subtitle": "Everything you need to know ahead of Saturday, 12 June 2027.",
@@ -533,7 +543,7 @@
       "cd.secs": "秒",
       "cd.today": "今天就是大喜之日！期待与您一同庆祝。",
       "games.eyebrow": "宾客互动",
-      "games.title": "开席前的小互动",
+      "games.title": "午宴前的小互动",
       "games.subtitle": "参与实时趣味投票，测测您有多了解 Seah Yi & Charlene。",
       "poll.eyebrow": "实时趣味投票",
       "poll.title": "谁更有可能……",
@@ -542,6 +552,16 @@
       "trivia.title": "您有多了解我们？",
       "trivia.desc": "猜猜关于 Seah Yi & Charlene 的趣事，看看您能得几分！",
       "games.chibiCaption": "Seah Yi & Charlene · 2027年6月12日，安达仕不见不散",
+      "welcome.parents": "谨携男方父母 <strong>谢德顺、陈雪珠</strong> 及女方父母 <strong>黄嬿慈</strong>，诚挚邀请您莅临 <strong>谢诣 &amp; 陈思伶</strong> 的婚礼午宴，共同见证这份幸福与喜悦。",
+      "schedule.lunar": "12.06.2027 · 农历丁未年五月初八 星期六",
+      "itinerary.rom": "证婚仪式",
+      "itinerary.romSub": "ROM Ceremony",
+      "itinerary.tea": "敬茶",
+      "itinerary.teaSub": "Tea Ceremony",
+      "itinerary.cocktail": "婚宴前迎宾",
+      "itinerary.cocktailSub": "Cocktail Reception",
+      "itinerary.lunch": "午宴",
+      "itinerary.lunchSub": "The Glasshouse",
       "faq.eyebrow": "宾客须知",
       "faq.title": "温馨提示",
       "faq.subtitle": "关于 2027年6月12日 婚礼当天的常见问题与贴心提醒。",
@@ -698,7 +718,7 @@
   // --------------------------------------------------------------------------
   // 2. Live Countdown (Saturday, 12 June 2027, 11:00 AM SGT / UTC+8)
   // --------------------------------------------------------------------------
-  const weddingTimestamp = new Date("2027-06-12T11:00:00+08:00").getTime();
+  const weddingTimestamp = new Date("2027-06-12T10:00:00+08:00").getTime();
   const cdDays = document.getElementById("cd-days");
   const cdHours = document.getElementById("cd-hours");
   const cdMins = document.getElementById("cd-mins");

@@ -3,22 +3,22 @@
    ============================================================================ */
 
 :root {
-  --bg-ivory: #f8f5ef;
-  --bg-cream: #fcfaf6;
-  --bg-sand: #f0ebe0;
+  --bg-ivory: #f2efe8;
+  --bg-cream: #fbf9f4;
+  --bg-sand: #e8e3d8;
   --surface: #ffffff;
-  --ink-primary: #272c21;
-  --ink-secondary: #5a6054;
-  --ink-muted: #848a7e;
-  --accent-olive: #3a4430;
-  --accent-olive-hover: #2d3525;
-  --accent-gold: #b0883c;
-  --accent-gold-soft: #f5ebd6;
-  --border-subtle: rgba(58, 68, 48, 0.14);
-  --border-medium: rgba(58, 68, 48, 0.24);
+  --ink-primary: #1d283a;
+  --ink-secondary: #435066;
+  --ink-muted: #697488;
+  --accent-olive: #253b61;
+  --accent-olive-hover: #1a2c4a;
+  --accent-gold: #b08b46;
+  --accent-gold-soft: #f6eedb;
+  --border-subtle: rgba(37, 59, 97, 0.14);
+  --border-medium: rgba(37, 59, 97, 0.26);
   --font-serif: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --shadow-card: 0 18px 46px -26px rgba(39, 44, 33, 0.2);
+  --shadow-card: 0 18px 46px -26px rgba(29, 40, 58, 0.2);
 }
 
 *,
@@ -383,7 +383,7 @@ body {
   align-items: flex-end;
   padding: 10px 18px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #3a4430 0%, #4e5a41 100%);
+  background: linear-gradient(135deg, #253b61 0%, #34507f 100%);
   color: #ffffff;
   min-width: 140px;
 }

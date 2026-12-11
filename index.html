@@ -52,7 +52,7 @@
       crossorigin=""
     />
 
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -228,6 +228,11 @@
             together. We look forward to sharing an unforgettable afternoon with our dearest family
             and friends.
           </p>
+          <p class="welcome-parents" data-i18n-html="welcome.parents">
+            Together with our parents, <strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong> and
+            <strong>Mdm Ng Siok Hiang Emilin</strong>, we request the honour of your presence at our
+            wedding celebration.
+          </p>
         </div>
       </section>
 
@@ -333,6 +338,31 @@
 
           <div class="schedule-date-banner reveal">
             <span class="schedule-date-pill" data-i18n="hero.date">Saturday, 12 June 2027</span>
+            <span class="schedule-lunar-note" data-i18n="schedule.lunar">12.06.2027 &middot; 农历丁未年五月初八 星期六</span>
+          </div>
+
+          <!-- 4-Step Printed Invitation Card Itinerary -->
+          <div class="invite-itinerary-strip reveal" aria-label="Wedding day itinerary">
+            <div class="invite-step">
+              <span class="invite-step__time">10:00</span>
+              <h3 class="invite-step__title" data-i18n="itinerary.rom">ROM Ceremony</h3>
+              <p class="invite-step__sub" data-i18n="itinerary.romSub">Solemnisation</p>
+            </div>
+            <div class="invite-step">
+              <span class="invite-step__time">10:45</span>
+              <h3 class="invite-step__title" data-i18n="itinerary.tea">Tea Ceremony</h3>
+              <p class="invite-step__sub" data-i18n="itinerary.teaSub">Family Tradition</p>
+            </div>
+            <div class="invite-step">
+              <span class="invite-step__time">11:00</span>
+              <h3 class="invite-step__title" data-i18n="itinerary.cocktail">Cocktail Reception</h3>
+              <p class="invite-step__sub" data-i18n="itinerary.cocktailSub">Drinks &amp; Photos</p>
+            </div>
+            <div class="invite-step">
+              <span class="invite-step__time">12:00</span>
+              <h3 class="invite-step__title" data-i18n="itinerary.lunch">Lunch Banquet</h3>
+              <p class="invite-step__sub" data-i18n="itinerary.lunchSub">The Glasshouse</p>
+            </div>
           </div>
 
           <div class="schedule-grid">
@@ -378,10 +408,10 @@
               </div>
             </article>
 
-            <!-- Event 2: Wedding Banquet -->
+            <!-- Event 2: Lunch Banquet -->
             <article class="event-card reveal">
               <span class="event-time">12:00 &ndash; 15:30</span>
-              <h3 class="event-title" data-i18n="schedule.banquetTitle">Wedding Banquet</h3>
+              <h3 class="event-title" data-i18n="schedule.banquetTitle">Lunch Banquet</h3>
               <ul class="event-meta">
                 <li>
                   <span class="event-meta__label" data-i18n="schedule.labelVenue">Venue</span>
@@ -1032,7 +1062,7 @@
         <div class="container">
           <div class="section-header reveal">
             <span class="eyebrow" data-i18n="games.eyebrow">Play Along</span>
-            <h2 class="section-title" data-i18n="games.title">A Little Fun Before Dinner</h2>
+            <h2 class="section-title" data-i18n="games.title">A Little Fun Before Lunch</h2>
             <p class="section-subtitle" data-i18n="games.subtitle">
               Cast your live vote on the couple and test how well you really know Seah Yi &amp; Charlene.
             </p>
@@ -1676,6 +1706,6 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=5"></script>
   </body>
 </html>

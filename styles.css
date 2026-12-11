@@ -1,28 +1,28 @@
 /* ==========================================================================
    Seah Yi & Charlene — Wedding Website Design System
-   Warm Linen & Editorial Olive Stationery Palette
+   Porcelain Ivory, Chinoiserie Indigo Blue & Embossed Gold Foil Palette
    ========================================================================== */
 
 :root {
-  /* Core Palette (HSL-harmonized warm sand, parchment & deep olive) */
-  --bg-linen: #eae3d5;
-  --bg-cream: #f5f1e8;
-  --bg-sand: #dfd7c6;
-  --bg-white: #fbf9f4;
+  /* Core Palette (Inspired by the physical Chinoiserie Toile & Gold Crane invite) */
+  --bg-linen: #f2efe8;
+  --bg-cream: #fbf9f4;
+  --bg-sand: #e8e3d8;
+  --bg-white: #ffffff;
 
-  --ink-primary: #272c21;
-  --ink-secondary: #4a513f;
-  --ink-muted: #68705b;
+  --ink-primary: #1d283a;
+  --ink-secondary: #435066;
+  --ink-muted: #697488;
 
-  --accent-olive: #3a4430;
-  --accent-olive-hover: #293121;
-  --accent-gold: #a38a5e;
-  --accent-gold-soft: rgba(163, 138, 94, 0.28);
+  --accent-olive: #253b61;
+  --accent-olive-hover: #1a2c4a;
+  --accent-gold: #b08b46;
+  --accent-gold-soft: rgba(176, 139, 70, 0.25);
 
-  --border-subtle: rgba(58, 68, 48, 0.14);
-  --border-medium: rgba(58, 68, 48, 0.28);
-  --shadow-soft: 0 18px 48px -18px rgba(39, 44, 33, 0.14);
-  --shadow-card: 0 10px 32px -12px rgba(39, 44, 33, 0.10);
+  --border-subtle: rgba(37, 59, 97, 0.14);
+  --border-medium: rgba(37, 59, 97, 0.28);
+  --shadow-soft: 0 18px 48px -18px rgba(29, 40, 58, 0.14);
+  --shadow-card: 0 10px 32px -12px rgba(29, 40, 58, 0.10);
 
   /* Typography */
   --font-serif: "Cormorant Garamond", "Noto Serif SC", Georgia, "Times New Roman", serif;
@@ -3615,4 +3615,79 @@ textarea {
   font-size: 16px;
   font-style: italic;
   color: var(--ink-secondary);
+}
+
+/* ============================================================================
+   Printed Invitation Card Details: Parents Credit & 4-Step Itinerary Strip
+   ============================================================================ */
+
+.welcome-parents {
+  margin: 18px auto 0;
+  max-width: 640px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+}
+
+.welcome-parents strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.schedule-lunar-note {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold);
+}
+
+.invite-itinerary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.invite-step {
+  background: var(--bg-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px 14px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  position: relative;
+}
+
+.invite-step__time {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold);
+  margin-bottom: 4px;
+}
+
+.invite-step__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.invite-step__sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 760px) {
+  .invite-itinerary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
