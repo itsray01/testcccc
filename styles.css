@@ -4132,3 +4132,49 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   font-size: 12.5px;
   letter-spacing: 0.06em;
 }
+
+/* Our Story Card Accents: Hinge Badge + Low-Opacity Cafe Illustration */
+.story-step__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hinge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.45);
+}
+
+.story-step--cafe {
+  position: relative;
+  overflow: hidden;
+}
+
+.story-step--cafe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("assets/images/story-cafe.jpg");
+  background-size: cover;
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.story-step--cafe > * {
+  position: relative;
+  z-index: 1;
+}
