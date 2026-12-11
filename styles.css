@@ -4136,7 +4136,8 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   background-size: 320px auto;
   background-position: right 8px bottom 6px;
   background-repeat: no-repeat;
-  opacity: 0.85;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
   pointer-events: none;
   z-index: 0;
 }
