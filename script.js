@@ -363,7 +363,7 @@
       "footer.meta": "Seah Yi & Charlene · 12 June 2027 · <strong>Andaz by Hyatt</strong>",
     },
     zh: {
-      pageTitle: "Seah Yi & Charlene 婚礼请柬 | 2027年6月12日 · 新加坡安达仕酒店",
+      pageTitle: "Seah Yi & Charlene 婚礼请柬 | 2027年6月12日 · 新加坡安达仕酒店（Andaz by Hyatt）",
       skip: "跳至主要内容",
       "nav.welcome": "欢迎",
       "nav.couple": "新人介绍",
@@ -381,7 +381,7 @@
       "hero.rsvpCta": "立即回复出席",
       "hero.scheduleCta": "查看婚礼流程",
       "hero.deadline": "敬请于 2027年3月12日 前回复",
-      "hero.captionVenue": "新加坡安达仕酒店",
+      "hero.captionVenue": "新加坡安达仕酒店（Andaz by Hyatt）",
       "countdown.days": "天",
       "countdown.hours": "时",
       "countdown.mins": "分",
@@ -484,7 +484,7 @@
       "venue.name": "<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
       "venue.mrtTitle": "乘搭地铁（MRT）",
       "venue.mrtDesc":
-        "搭乘地铁至武吉士站（Bugis MRT，EW12 / DT14）由 D 出口出站，沿 DUO Galleria 室内有盖通道即可直达新加坡安达仕酒店。",
+        "搭乘地铁至武吉士站（Bugis MRT，EW12 / DT14）由 D 出口出站，沿 DUO Galleria 室内有盖通道即可直达<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>。",
       "venue.carTitle": "自驾与停车",
       "venue.carDesc":
         "沿桥北路（North Bridge Road）行至莱佛士医院（Raffles Hospital）转角处转入 Fraser Street，继续前行并由第二个地下入口驶入 DUO 停车场，电梯可直达酒店大堂。",
@@ -559,7 +559,7 @@
       "trivia.eyebrow": "五题小测验",
       "trivia.title": "您有多了解我们？",
       "trivia.desc": "猜猜关于 Seah Yi & Charlene 的趣事，看看您能得几分！",
-      "games.chibiCaption": "Seah Yi & Charlene · 2027年6月12日，安达仕不见不散",
+      "games.chibiCaption": "Seah Yi & Charlene · 2027年6月12日，新加坡安达仕酒店（Andaz by Hyatt）不见不散",
       "games.chibiTab": "Q版纪念画",
       "dock.rsvpSub": "3月12日前回复",
       "dock.wishesSub": "送上祝福",
@@ -587,18 +587,18 @@
         "非常欢迎携带您的配偶或伴侣一同出席！请在填写出席回复时附上伴侣的姓名与饮食需求，方便我们为您妥善安排。",
       "faq.q3": "驾车前往可以在哪里停车？",
       "faq.a3a":
-        "酒店旁 DUO 大厦设有地下停车场。请沿桥北路（North Bridge Road）驶至莱佛士医院转角处转入 Fraser Street，继续直行并从第二个地下停车场入口进入，电梯可直达安达仕酒店大堂。",
+        "酒店旁 DUO 大厦设有地下停车场。请沿桥北路（North Bridge Road）驶至莱佛士医院转角处转入 Fraser Street，继续直行并从第二个地下停车场入口进入，电梯可直达<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>大堂。",
       "faq.a3b": "婚礼当天可向 3楼 接待处咨询免费停车券相关安排。",
       "faq.q4": "乘搭地铁或 Grab 怎么去最方便？",
       "faq.a4a":
-        "地铁（MRT）：乘搭东西线（EW12）或市区线（DT14）至武吉士站（Bugis MRT），从 D 出口经 DUO Galleria 室内有盖连道直达安达仕酒店，风雨无阻。",
+        "地铁（MRT）：乘搭东西线（EW12）或市区线（DT14）至武吉士站（Bugis MRT），从 D 出口经 DUO Galleria 室内有盖连道直达<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>，风雨无阻。",
       "faq.a4bPrefix": "德士 / Grab：请将下车点设为<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>，地址：",
       "faq.q5": "婚礼着装要求是什么？",
       "faq.a5":
         "正式礼服（Formal Attire）—— 西装套装、鸡尾酒裙或优雅晚礼服皆宜。The Glasshouse 室内冷气较足，建议准备一件轻便披肩或外套。",
       "faq.q6": "可以安排素食、清真或过敏餐食吗？",
       "faq.a6":
-        "当然可以！请在下方出席回复中注明您的饮食需求（如素食、清真/无猪肉无猪油，或海鲜等食物过敏），我们将提前请酒店厨师团队为您单独准备。",
+        "当然可以！请在下方出席回复中注明您的饮食需求（如素食、清真/无猪肉无猪油，或海鲜等食物过敏），我们将提前请<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>厨师团队为您单独准备。",
       "faq.q7": "如果有其他问题可以联系谁？",
       "faq.a7": "如行程有变动或对婚礼有任何疑问，欢迎随时直接联系 Seah Yi 或 Charlene。",
       "rsvp.eyebrow": "请于 2027年3月12日 前回复",
@@ -639,7 +639,7 @@
       "rsvp.errName": "请填写您的名字与姓氏。",
       "rsvp.errPartner": "请至少填写一位同行宾客的姓名（或选择“仅我一人”）。",
       "rsvp.confirmYesTitle": "期待与您相见，{name}！",
-      "rsvp.confirmYesSub": "已记录您于 2027年6月12日 新加坡安达仕酒店的出席回复。",
+      "rsvp.confirmYesSub": "已记录您于 2027年6月12日 新加坡安达仕酒店（Andaz by Hyatt）的出席回复。",
       "rsvp.confirmNoTitle": "感谢您的回复，{name}",
       "rsvp.confirmNoSub": "很遗憾您无法到场，由衷感谢您的温暖祝福。",
       "rsvp.summaryGuest": "主要宾客",
