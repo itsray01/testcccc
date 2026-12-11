@@ -7,12 +7,12 @@
   --bg-cream: #fbf9f4;
   --bg-sand: #e8e3d8;
   --surface: #ffffff;
-  --ink-primary: #1d283a;
-  --ink-secondary: #435066;
-  --ink-muted: #697488;
+  --ink-primary: #182336;
+  --ink-secondary: #334157;
+  --ink-muted: #4b586e;
   --accent-olive: #253b61;
   --accent-olive-hover: #1a2c4a;
-  --accent-gold: #b08b46;
+  --accent-gold: #946f2b;
   --accent-gold-soft: #f6eedb;
   --border-subtle: rgba(37, 59, 97, 0.14);
   --border-medium: rgba(37, 59, 97, 0.26);
@@ -719,4 +719,38 @@ body {
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
+}
+
+/* Readability boost on Find My Seat (EN & 中文) */
+.seat-eyebrow {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.seat-subtitle {
+  font-size: 15.5px;
+  color: var(--ink-secondary);
+}
+
+.seat-privacy-note {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.seat-back-link {
+  font-size: 14px;
+}
+
+.seat-footer {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+html[lang="zh-Hans"] .seat-eyebrow {
+  font-size: 14.5px;
+}
+
+html[lang="zh-Hans"] .seat-subtitle,
+html[lang="zh-Hans"] .seat-privacy-note {
+  font-size: 15.5px;
 }

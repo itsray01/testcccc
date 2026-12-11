@@ -10,14 +10,14 @@
   --bg-sand: #e8e3d8;
   --bg-white: #ffffff;
 
-  --ink-primary: #1d283a;
-  --ink-secondary: #435066;
-  --ink-muted: #697488;
+  --ink-primary: #182336;
+  --ink-secondary: #334157;
+  --ink-muted: #4b586e;
 
   --accent-olive: #253b61;
   --accent-olive-hover: #1a2c4a;
-  --accent-gold: #b08b46;
-  --accent-gold-soft: rgba(176, 139, 70, 0.25);
+  --accent-gold: #946f2b;
+  --accent-gold-soft: rgba(148, 111, 43, 0.22);
 
   --border-subtle: rgba(37, 59, 97, 0.14);
   --border-medium: rgba(37, 59, 97, 0.28);
@@ -4204,4 +4204,274 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 12px !important;
   }
+}
+
+
+/* ============================================================================
+   Whole-Site Typography & Contrast Readability Upgrade (EN & 中文)
+   ============================================================================ */
+
+body {
+  font-size: 16.5px;
+  color: var(--ink-primary);
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.section-subtitle {
+  font-size: 16.5px;
+  color: var(--ink-secondary);
+}
+
+/* Header & Navigation */
+.nav-link {
+  font-size: 13.5px;
+  color: var(--ink-primary);
+}
+
+.lang-toggle__btn {
+  font-size: 12.5px;
+}
+
+.nav-rsvp-btn {
+  font-size: 13px;
+}
+
+/* Buttons */
+.btn {
+  font-size: 14px;
+}
+
+.btn--sm {
+  font-size: 13px;
+}
+
+.btn--text {
+  font-size: 13.5px;
+}
+
+/* Hero & Countdown */
+.countdown-label {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.porcelain-rsvp-deadline {
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+}
+
+.porcelain-dock__kicker {
+  font-size: 12px;
+  color: var(--accent-gold);
+}
+
+.porcelain-dock__label {
+  font-size: 15.5px;
+}
+
+/* Couple & Our Story */
+.portrait-card__role {
+  font-size: 13px;
+  color: var(--accent-gold);
+}
+
+.story-step__tag {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.story-step__desc {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+/* Schedule, Attire & Venue Map */
+.schedule-date-pill {
+  font-size: 14px;
+}
+
+.schedule-lunar-note {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.event-time {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.event-meta__label {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.event-desc {
+  font-size: 15.5px;
+  color: var(--ink-secondary);
+}
+
+.swatch-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.arrival-list strong,
+.transit-eyebrow {
+  font-size: 12.5px;
+  color: var(--accent-gold);
+}
+
+.transit-meta,
+.transit-step__foot {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.transit-step__desc {
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+}
+
+.map-directions-box__eyebrow {
+  font-size: 11.5px;
+  color: var(--accent-gold);
+}
+
+.map-postal-input {
+  font-size: 14px;
+}
+
+.map-route-btn,
+.route-mode-tab {
+  font-size: 12.5px;
+}
+
+/* Gallery */
+.gallery-tile__title {
+  font-size: 14.5px;
+}
+
+.gallery-tile__zoom {
+  font-size: 12px;
+}
+
+/* Interactive Games Hub */
+.games-tab {
+  font-size: 14px;
+}
+
+.game-card__desc {
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+
+.poll-item__q {
+  font-size: 15.5px;
+}
+
+.poll-btn {
+  font-size: 14.5px;
+}
+
+.poll-bar-meta,
+.trivia-progress {
+  font-size: 13px;
+}
+
+.trivia-opt-btn {
+  font-size: 15px;
+}
+
+.trivia-feedback {
+  font-size: 14.5px;
+}
+
+/* FAQ, RSVP, Wishes & Footer */
+.faq-question {
+  font-size: 17px;
+}
+
+.faq-answer-inner {
+  font-size: 15.5px;
+  color: var(--ink-secondary);
+}
+
+.form-label {
+  font-size: 13px;
+  color: var(--ink-primary);
+}
+
+.form-optional {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.choice-card__sub,
+.anon-toggle__hint {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.anon-toggle__title {
+  font-size: 14.5px;
+}
+
+.wishes-count,
+.wish-card__meta {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.footer-meta {
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+}
+
+.footer-links a {
+  font-size: 13.5px;
+  color: var(--ink-primary);
+}
+
+/* Extra Chinese (中文) Typography Comfort Boost */
+html[lang="zh-SG"] .nav-link {
+  font-size: 15px;
+}
+
+html[lang="zh-SG"] .eyebrow {
+  font-size: 16px;
+}
+
+html[lang="zh-SG"] .countdown-label,
+html[lang="zh-SG"] .portrait-card__role,
+html[lang="zh-SG"] .story-step__tag,
+html[lang="zh-SG"] .event-meta__label,
+html[lang="zh-SG"] .form-label,
+html[lang="zh-SG"] .footer-links a {
+  font-size: 14.5px;
+}
+
+html[lang="zh-SG"] .porcelain-dock__kicker {
+  font-size: 13.5px;
+}
+
+html[lang="zh-SG"] .porcelain-dock__label {
+  font-size: 16px;
+}
+
+html[lang="zh-SG"] .story-step__desc,
+html[lang="zh-SG"] .event-desc,
+html[lang="zh-SG"] .faq-answer-inner,
+html[lang="zh-SG"] .game-card__desc {
+  font-size: 16px;
+  line-height: 1.75;
 }
