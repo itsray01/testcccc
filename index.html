@@ -52,7 +52,7 @@
       crossorigin=""
     />
 
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=9" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -182,12 +182,15 @@
               </div>
             </div>
 
-            <!-- Instant Interactive 5-Tile Porcelain Dock -->
-            <nav class="porcelain-dock" aria-label="Quick actions">
-              <a href="#rsvp" class="porcelain-dock__tile porcelain-dock__tile--primary" id="hero-rsvp-cta">
-                <span class="porcelain-dock__kicker" data-i18n="dock.rsvpSub">By 12 Mar 2027</span>
-                <strong class="porcelain-dock__label" data-i18n="hero.rsvpCta">RSVP Now</strong>
+            <!-- Prominent Primary RSVP CTA + 4-Tile Porcelain Quick-Jump Dock -->
+            <div class="porcelain-primary-cta">
+              <a href="#rsvp" class="btn btn--primary porcelain-rsvp-btn" id="hero-rsvp-cta" data-i18n="hero.rsvpCta">
+                RSVP Now
               </a>
+              <span class="porcelain-rsvp-deadline" data-i18n="hero.deadline">Kindly respond by 12 March 2027</span>
+            </div>
+
+            <nav class="porcelain-dock porcelain-dock--four" aria-label="Quick actions">
               <a href="#gallery" class="porcelain-dock__tile">
                 <span class="porcelain-dock__kicker" data-i18n="dock.photosSub">29 Moments</span>
                 <strong class="porcelain-dock__label" data-i18n="nav.moments">Photos</strong>
