@@ -4116,15 +4116,19 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   letter-spacing: 0.06em;
 }
 
-/* Our Story Card Illustrations: Phone Chat (01) + Cafe Date (02) */
+/* Our Story Card Illustrations: Complete 4-Chapter Watercolor Set */
 .story-step--hinge,
-.story-step--cafe {
+.story-step--cafe,
+.story-step--christmas,
+.story-step--proposal {
   position: relative;
   overflow: hidden;
 }
 
 .story-step--hinge::after,
-.story-step--cafe::after {
+.story-step--cafe::after,
+.story-step--christmas::after,
+.story-step--proposal::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -4144,8 +4148,18 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   background-image: url("assets/images/story-cafe.jpg");
 }
 
+.story-step--christmas::after {
+  background-image: url("assets/images/story-christmas.jpg");
+}
+
+.story-step--proposal::after {
+  background-image: url("assets/images/story-proposal.jpg");
+}
+
 .story-step--hinge > *,
-.story-step--cafe > * {
+.story-step--cafe > *,
+.story-step--christmas > *,
+.story-step--proposal > * {
   position: relative;
   z-index: 1;
 }
