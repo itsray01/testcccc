@@ -1801,7 +1801,7 @@ textarea {
   color: var(--ink-secondary);
 }
 
-.arrival-list strong {
+.arrival-list li > strong {
   display: block;
   font-size: 11px;
   font-weight: 600;
@@ -4340,7 +4340,7 @@ body {
   color: var(--ink-secondary);
 }
 
-.arrival-list strong,
+.arrival-list li > strong,
 .transit-eyebrow {
   font-size: 12.5px;
   color: var(--accent-gold);
@@ -5141,5 +5141,261 @@ html[lang="zh-SG"] .game-card__desc {
   }
   .couple-triptych__item--tall img {
     aspect-ratio: 2 / 3;
+  }
+}
+
+/* ==========================================================================
+   Comprehensive Mobile Responsive Polish (<= 720px / 390px iPhone)
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* 1. Soften fixed porcelain background on narrow screens so leaves never clash with text */
+  body::before {
+    opacity: 0.08 !important;
+  }
+
+  /* 2. Tighten vertical rhythm across all sections (eliminates 180px+ blank gaps) */
+  .section {
+    padding: 46px 0 !important;
+  }
+
+  .section-header {
+    margin-bottom: 26px !important;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 7.5vw, 34px) !important;
+  }
+
+  /* 3. Clean mobile nav drawer (full-width solid frosted backdrop with crisp shadow) */
+  .mobile-nav.is-open {
+    background: rgba(251, 249, 244, 0.98) !important;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 24px 48px rgba(24, 35, 54, 0.18);
+    border-bottom: 1px solid rgba(176, 139, 70, 0.28);
+  }
+
+  /* 4. Hero: tight, balanced above-the-fold framing on 390x844 phones */
+  .porcelain-crane-card {
+    padding: 18px 16px 26px !important;
+    min-height: auto !important;
+  }
+
+  .syc-seal {
+    width: 92px !important;
+    height: 92px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .porcelain-hero__names {
+    font-size: clamp(32px, 8.8vw, 40px) !important;
+    line-height: 1.12 !important;
+    margin-bottom: 10px !important;
+  }
+
+  .porcelain-hero__parents {
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+    margin-bottom: 12px !important;
+  }
+
+  .porcelain-hero__meta {
+    margin-bottom: 12px !important;
+  }
+
+  .porcelain-hero__date {
+    font-size: 20px !important;
+  }
+
+  .porcelain-hero__lunar {
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+
+  .porcelain-hero__venue {
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .porcelain-countdown {
+    margin: 4px 0 14px !important;
+    gap: 8px !important;
+  }
+
+  .countdown-unit {
+    padding: 10px 6px !important;
+    min-width: 0 !important;
+  }
+
+  .countdown-value {
+    font-size: 24px !important;
+  }
+
+  .porcelain-primary-cta {
+    margin-bottom: 14px !important;
+  }
+
+  /* 4-Tile Dock: full width, uniform borders, crisp single-line eyebrows */
+  .porcelain-dock {
+    max-width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .porcelain-dock__tile {
+    padding: 12px 8px !important;
+    border: 1px solid rgba(176, 139, 70, 0.34) !important;
+  }
+
+  .porcelain-dock__kicker {
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+    white-space: nowrap;
+  }
+
+  .porcelain-dock__label {
+    font-size: 13.5px !important;
+    white-space: nowrap;
+  }
+
+  /* Hero photo: crisp framed rounded banner instead of raw edge-to-edge cut */
+  .porcelain-hero-photo {
+    width: calc(100% - 32px) !important;
+    margin: 0 auto !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+    aspect-ratio: 3 / 2 !important;
+    box-shadow: 0 16px 36px -22px rgba(24, 35, 54, 0.32);
+  }
+
+  .hero-showcase__badge {
+    bottom: 10px !important;
+    padding: 5px 12px !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.1em !important;
+  }
+
+  /* 5. The Couple: sleek 2-column side-by-side Groom & Bride cards + balanced triptych */
+  .couple-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .portrait-card {
+    padding: 10px 10px 14px !important;
+  }
+
+  .portrait-card__image {
+    margin-bottom: 10px !important;
+    aspect-ratio: 3 / 4 !important;
+  }
+
+  .portrait-card__role {
+    font-size: 10.5px !important;
+    letter-spacing: 0.14em !important;
+  }
+
+  .portrait-card__name {
+    font-size: 22px !important;
+    margin-top: 2px !important;
+  }
+
+  .couple-triptych {
+    margin-top: 20px !important;
+    gap: 12px !important;
+  }
+
+  .couple-triptych__item {
+    padding: 6px !important;
+  }
+
+  .couple-triptych__item--tall img {
+    aspect-ratio: 4 / 5 !important;
+  }
+
+  /* 6. Schedule, Event Buttons, Interactive Map & Transit */
+  .schedule-lunar-note {
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+
+  .event-actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px !important;
+  }
+
+  .event-actions .btn--text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px !important;
+    border: 1px solid rgba(176, 139, 70, 0.45) !important;
+    border-radius: 999px !important;
+    text-decoration: none !important;
+    font-size: 12px !important;
+  }
+
+  .map-directions-box {
+    left: 10px !important;
+    right: 10px !important;
+    top: 10px !important;
+    max-width: none !important;
+    padding: 10px !important;
+  }
+
+  .map-mode-toggle {
+    top: auto !important;
+    bottom: 44px !important;
+    left: 10px !important;
+    right: auto !important;
+  }
+
+  .map-controls-stack {
+    top: auto !important;
+    bottom: 44px !important;
+    right: 10px !important;
+  }
+
+  .maplibregl-ctrl-attrib {
+    font-size: 10px !important;
+    max-width: calc(100% - 16px);
+  }
+
+  /* 7. RSVP: prevent + Add Guest button and labels from awkward 2-line wrapping */
+  .party-members-head {
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  .party-members-head .form-label {
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  .party-add-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 7px 12px !important;
+    font-size: 12px !important;
+  }
+
+  /* 8. Wishes Wall: align count + filter pills cleanly on one balanced row */
+  .wishes-wall-header {
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  /* 9. Footer: tidy spacing & non-breaking date */
+  .site-footer {
+    padding: 36px 0 42px !important;
+  }
+
+  .footer-links {
+    gap: 10px 18px !important;
+    justify-content: center !important;
   }
 }
