@@ -228,6 +228,20 @@
       "gallery.cap27": "Beneath the snow peaks",
       "gallery.cap28": "By the alpine river",
       "gallery.view": "View",
+      "cd.days": "Days",
+      "cd.hours": "Hours",
+      "cd.mins": "Minutes",
+      "cd.secs": "Seconds",
+      "cd.today": "Today is the day! We can’t wait to celebrate with you.",
+      "games.eyebrow": "Play Along",
+      "games.title": "A Little Fun Before Dinner",
+      "games.subtitle": "Cast your live vote on the couple and test how well you really know Seah Yi & Charlene.",
+      "poll.eyebrow": "Live Guest Poll",
+      "poll.title": "Who’s More Likely To…",
+      "poll.desc": "Tap your pick to see how everyone else voted in real time.",
+      "trivia.eyebrow": "5-Question Quiz",
+      "trivia.title": "How Well Do You Know Us?",
+      "trivia.desc": "Guess the right answers about Seah Yi & Charlene to see your score.",
       "faq.eyebrow": "Good to Know",
       "faq.title": "General Information",
       "faq.subtitle": "Everything you need to know ahead of Saturday, 12 June 2027.",
@@ -512,6 +526,20 @@
       "gallery.cap27": "雪山下的飞扬头纱",
       "gallery.cap28": "溪畔相视而笑",
       "gallery.view": "放大",
+      "cd.days": "天",
+      "cd.hours": "小时",
+      "cd.mins": "分钟",
+      "cd.secs": "秒",
+      "cd.today": "今天就是大喜之日！期待与您一同庆祝。",
+      "games.eyebrow": "宾客互动",
+      "games.title": "开席前的小互动",
+      "games.subtitle": "参与实时趣味投票，测测您有多了解 Seah Yi & Charlene。",
+      "poll.eyebrow": "实时趣味投票",
+      "poll.title": "谁更有可能……",
+      "poll.desc": "点击您的选择，立即查看所有宾客的实时投票结果。",
+      "trivia.eyebrow": "五题小测验",
+      "trivia.title": "您有多了解我们？",
+      "trivia.desc": "猜猜关于 Seah Yi & Charlene 的趣事，看看您能得几分！",
       "faq.eyebrow": "宾客须知",
       "faq.title": "温馨提示",
       "faq.subtitle": "关于 2027年6月12日 婚礼当天的常见问题与贴心提醒。",
@@ -652,6 +680,8 @@
     // Refresh dynamic components in new language
     refreshMapLanguage();
     renderWishes();
+    if (typeof renderCouplePoll === "function") renderCouplePoll();
+    if (typeof renderCoupleTrivia === "function") renderCoupleTrivia();
     if (lastSavedRsvp && !rsvpConfirmation.hidden) {
       showConfirmation(lastSavedRsvp);
     }
@@ -676,19 +706,24 @@
     return String(num).padStart(2, "0");
   }
 
+  const countdownEl = document.getElementById("countdown");
   function updateCountdown() {
     const diff = weddingTimestamp - Date.now();
     if (diff <= 0) {
-      cdDays.textContent = "00";
-      cdHours.textContent = "00";
-      cdMins.textContent = "00";
-      cdSecs.textContent = "00";
+      if (countdownEl && !countdownEl.dataset.flipped) {
+        countdownEl.dataset.flipped = "1";
+        countdownEl.innerHTML =
+          '<div class="countdown-today">' +
+          '<span data-i18n="cd.today">' + t("cd.today") + "</span>" +
+          '<a href="seat.html" class="btn btn--primary" data-i18n="nav.seat">' + t("nav.seat") + "</a>" +
+          "</div>";
+      }
       return;
     }
-    cdDays.textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24)));
-    cdHours.textContent = pad(Math.floor((diff / (1000 * 60 * 60)) % 24));
-    cdMins.textContent = pad(Math.floor((diff / (1000 * 60)) % 60));
-    cdSecs.textContent = pad(Math.floor((diff / 1000) % 60));
+    if (cdDays) cdDays.textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24)));
+    if (cdHours) cdHours.textContent = pad(Math.floor((diff / (1000 * 60 * 60)) % 24));
+    if (cdMins) cdMins.textContent = pad(Math.floor((diff / (1000 * 60)) % 60));
+    if (cdSecs) cdSecs.textContent = pad(Math.floor((diff / 1000) % 60));
   }
 
   updateCountdown();
@@ -3845,6 +3880,318 @@
 
   loadLocalWishes();
   fetchRemoteWishes();
+
+  // --------------------------------------------------------------------------
+  // 8. "Who's More Likely To..." Live Guest Poll (Synced via Supabase)
+  // --------------------------------------------------------------------------
+  const POLL_STORAGE_KEY = "seahyi_charlene_poll_my_votes_v1";
+  const POLL_REMOTE_KEY = "__poll_votes_v1";
+  const POLL_QUESTIONS = [
+    { id: "q1", en: "Who will cry first during the march-in?", zh: "进场时谁会先感动落泪？" },
+    { id: "q2", en: "Who takes longer to get ready?", zh: "谁出门准备得更久？" },
+    { id: "q3", en: "Who is always planning the next holiday?", zh: "谁最爱策划下一次旅行？" },
+    { id: "q4", en: "Who usually wins an argument?", zh: "吵架时通常谁会赢？" },
+    { id: "q5", en: "Who is the better cook?", zh: "谁的厨艺更好？" },
+  ];
+
+  const pollListEl = document.getElementById("couple-poll-list");
+  let pollTallies = {};
+  let myPollVotes = {};
+
+  POLL_QUESTIONS.forEach(function (q) {
+    pollTallies[q.id] = { sy: 0, ch: 0 };
+  });
+
+  try {
+    myPollVotes = JSON.parse(localStorage.getItem(POLL_STORAGE_KEY) || "{}") || {};
+  } catch (e) {
+    myPollVotes = {};
+  }
+
+  async function fetchPollTallies() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    try {
+      const res = await fetch(
+        SUPABASE_URL + "/rest/v1/table_labels?select=label&table_id=eq." + encodeURIComponent(POLL_REMOTE_KEY),
+        { headers: buildSupabaseHeaders() }
+      );
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (rows && rows[0] && rows[0].label) {
+        const parsed = JSON.parse(rows[0].label);
+        if (parsed && typeof parsed === "object") {
+          POLL_QUESTIONS.forEach(function (q) {
+            if (parsed[q.id]) {
+              pollTallies[q.id] = {
+                sy: Math.max(0, Number(parsed[q.id].sy) || 0),
+                ch: Math.max(0, Number(parsed[q.id].ch) || 0),
+              };
+            }
+          });
+          renderCouplePoll();
+        }
+      }
+    } catch (e) {
+      // ignore offline
+    }
+  }
+
+  async function savePollTallies() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    try {
+      await fetch(SUPABASE_URL + "/rest/v1/table_labels", {
+        method: "POST",
+        headers: buildSupabaseHeaders({
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        }),
+        body: JSON.stringify([
+          {
+            table_id: POLL_REMOTE_KEY,
+            label: JSON.stringify(pollTallies),
+            updated_at: new Date().toISOString(),
+          },
+        ]),
+      });
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function renderCouplePoll() {
+    if (!pollListEl) return;
+    const isZh = currentLang === "zh";
+    pollListEl.innerHTML = POLL_QUESTIONS.map(function (q) {
+      const pick = myPollVotes[q.id] || "";
+      const tally = pollTallies[q.id] || { sy: 0, ch: 0 };
+      const total = tally.sy + tally.ch;
+      const syPct = total ? Math.round((tally.sy / total) * 100) : 50;
+      const chPct = total ? 100 - syPct : 50;
+
+      const barsHtml = pick
+        ? '<div class="poll-bars">' +
+          '<div class="poll-bar-track">' +
+          '<div class="poll-bar-sy" style="width:' + syPct + '%"></div>' +
+          '<div class="poll-bar-ch" style="width:' + chPct + '%"></div>' +
+          "</div>" +
+          '<div class="poll-bar-meta">' +
+          "<span>Seah Yi " + syPct + "%</span>" +
+          "<span>" + total + (isZh ? " 票" : total === 1 ? " vote" : " votes") + "</span>" +
+          "<span>Charlene " + chPct + "%</span>" +
+          "</div>" +
+          "</div>"
+        : "";
+
+      return (
+        '<div class="poll-item">' +
+        '<p class="poll-item__q">' + (isZh ? q.zh : q.en) + "</p>" +
+        '<div class="poll-item__btns">' +
+        '<button type="button" class="poll-btn js-poll-vote' +
+        (pick === "sy" ? " is-picked" : "") +
+        '" data-qid="' + q.id + '" data-choice="sy">Seah Yi</button>' +
+        '<button type="button" class="poll-btn js-poll-vote' +
+        (pick === "ch" ? " is-picked" : "") +
+        '" data-qid="' + q.id + '" data-choice="ch">Charlene</button>' +
+        "</div>" +
+        barsHtml +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  if (pollListEl) {
+    pollListEl.addEventListener("click", function (event) {
+      const btn = event.target.closest(".js-poll-vote");
+      if (!btn) return;
+      const qid = btn.getAttribute("data-qid");
+      const choice = btn.getAttribute("data-choice");
+      if (!qid || (choice !== "sy" && choice !== "ch")) return;
+
+      const prev = myPollVotes[qid];
+      if (prev === choice) return;
+
+      if (!pollTallies[qid]) pollTallies[qid] = { sy: 0, ch: 0 };
+      if (prev === "sy" || prev === "ch") {
+        pollTallies[qid][prev] = Math.max(0, pollTallies[qid][prev] - 1);
+      }
+      pollTallies[qid][choice] += 1;
+      myPollVotes[qid] = choice;
+
+      try {
+        localStorage.setItem(POLL_STORAGE_KEY, JSON.stringify(myPollVotes));
+      } catch (e) {
+        // ignore
+      }
+      renderCouplePoll();
+      savePollTallies();
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 9. Mini Couple Trivia Quiz (Edit questions & answers easily right here!)
+  // --------------------------------------------------------------------------
+  const COUPLE_TRIVIA = [
+    {
+      q: { en: "Where were Seah Yi & Charlene’s mountain pre-wedding photos taken?", zh: "Seah Yi 和 Charlene 的雪山婚纱照是在哪里拍摄的？" },
+      options: [
+        { en: "Swiss Alps, Switzerland", zh: "瑞士阿尔卑斯山" },
+        { en: "Yunnan snow mountains, China", zh: "中国云南雪山" },
+        { en: "Queenstown, New Zealand", zh: "新西兰皇后镇" },
+        { en: "Hokkaido, Japan", zh: "日本北海道" },
+      ],
+      answer: 1,
+      note: { en: "Spot on! Shot beneath the dramatic snow-capped peaks and golden alpine meadows.", zh: "答对啦！在壮丽的雪山与金色高山草甸拍摄的。" },
+    },
+    {
+      q: { en: "Which ballroom at Andaz Singapore is hosting the wedding banquet?", zh: "婚宴将在新加坡安达仕酒店的哪一间宴会厅举行？" },
+      options: [
+        { en: "The Glasshouse (Level 3)", zh: "The Glasshouse（3楼）" },
+        { en: "Mr. Stork Rooftop (Level 39)", zh: "Mr. Stork 顶楼（39楼）" },
+        { en: "Alley on 25 (Level 25)", zh: "Alley on 25（25楼）" },
+        { en: "Studio 1 (Level 2)", zh: "Studio 1（2楼）" },
+      ],
+      answer: 0,
+      note: { en: "Yes — The Glasshouse on Level 3, surrounded by floor-to-ceiling glass and greenery!", zh: "没错！就在3楼充满自然采光与绿意的 The Glasshouse！" },
+    },
+    {
+      q: { en: "What is the couple’s wedding date?", zh: "两人的大喜之日是哪一天？" },
+      options: [
+        { en: "Saturday, 12 June 2027", zh: "2027年6月12日（星期六）" },
+        { en: "Sunday, 20 June 2027", zh: "2027年6月20日（星期日）" },
+        { en: "Saturday, 12 July 2027", zh: "2027年7月12日（星期六）" },
+        { en: "Saturday, 6 June 2027", zh: "2027年6月6日（星期六）" },
+      ],
+      answer: 0,
+      note: { en: "Saturday, 12 June 2027 — don’t forget to mark your calendar!", zh: "2027年6月12日星期六，记得留好时间哦！" },
+    },
+    {
+      q: { en: "Which iconic vehicle joined them for their sunrise proposal shoot?", zh: "在日出求婚大片中一起出镜的是哪款经典座驾？" },
+      options: [
+        { en: "A vintage red convertible", zh: "复古红色敞篷车" },
+        { en: "A white Mercedes G-Wagon", zh: "白色奔驰大G越野车" },
+        { en: "A classic Vespa scooter", zh: "经典伟士牌踏板车" },
+        { en: "A yellow campervan", zh: "黄色露营车" },
+      ],
+      answer: 1,
+      note: { en: "A white G-Wagon — complete with roof-rack sunset photos!", zh: "白色大G越野车，还在车顶拍了超美的雪山大片！" },
+    },
+    {
+      q: { en: "What is the couple’s fun portmanteau nickname?", zh: "两人名字合起来的甜蜜昵称是什么？" },
+      options: [
+        { en: "CharSeah", zh: "CharSeah" },
+        { en: "Seahlene", zh: "Seahlene" },
+        { en: "YiChar", zh: "YiChar" },
+        { en: "SeahChar", zh: "SeahChar" },
+      ],
+      answer: 1,
+      note: { en: "Seahlene — even the website URL is seahlene.vercel.app!", zh: "Seahlene —— 连婚礼网站网址都是 seahlene.vercel.app！" },
+    },
+  ];
+
+  const triviaBoxEl = document.getElementById("couple-trivia-box");
+  let triviaIndex = 0;
+  let triviaScore = 0;
+  let triviaPicked = null;
+
+  function renderCoupleTrivia() {
+    if (!triviaBoxEl) return;
+    const isZh = currentLang === "zh";
+
+    if (triviaIndex >= COUPLE_TRIVIA.length) {
+      const badge =
+        triviaScore === COUPLE_TRIVIA.length
+          ? isZh ? "绝对铁杆亲友！" : "True Inner Circle!"
+          : triviaScore >= 3
+          ? isZh ? "超级懂他们！" : "Certified Bestie!"
+          : isZh ? "婚礼上多聊聊吧！" : "Time to Catch Up at Dinner!";
+      triviaBoxEl.innerHTML =
+        '<div class="trivia-score-card">' +
+        '<div class="trivia-score-num">' + triviaScore + " / " + COUPLE_TRIVIA.length + "</div>" +
+        '<h4 class="trivia-score-badge">' + badge + "</h4>" +
+        '<p class="trivia-score-copy">' +
+        (isZh ? "感谢参与！6月12日我们安达仕见！" : "Thanks for playing — see you at Andaz Singapore on 12 June 2027!") +
+        "</p>" +
+        '<button type="button" class="btn btn--outline js-trivia-restart">' +
+        (isZh ? "再玩一次" : "Play Again") +
+        "</button>" +
+        "</div>";
+      return;
+    }
+
+    const item = COUPLE_TRIVIA[triviaIndex];
+    const optsHtml = item.options
+      .map(function (opt, idx) {
+        let cls = "trivia-opt-btn js-trivia-opt";
+        if (triviaPicked !== null) {
+          if (idx === item.answer) cls += " is-correct";
+          else if (idx === triviaPicked) cls += " is-wrong";
+        }
+        return (
+          '<button type="button" class="' +
+          cls +
+          '" data-idx="' +
+          idx +
+          '"' +
+          (triviaPicked !== null ? " disabled" : "") +
+          ">" +
+          (isZh ? opt.zh : opt.en) +
+          "</button>"
+        );
+      })
+      .join("");
+
+    const feedbackHtml =
+      triviaPicked !== null
+        ? '<div class="trivia-feedback">' +
+          (isZh ? item.note.zh : item.note.en) +
+          "</div>" +
+          '<div class="trivia-nav">' +
+          '<button type="button" class="btn btn--primary js-trivia-next">' +
+          (triviaIndex === COUPLE_TRIVIA.length - 1
+            ? isZh ? "查看总分" : "See My Score"
+            : isZh ? "下一题 →" : "Next Question →") +
+          "</button>" +
+          "</div>"
+        : "";
+
+    triviaBoxEl.innerHTML =
+      '<div class="trivia-progress">' +
+      "<span>" + (isZh ? "第 " + (triviaIndex + 1) + " / " + COUPLE_TRIVIA.length + " 题" : "Question " + (triviaIndex + 1) + " of " + COUPLE_TRIVIA.length) + "</span>" +
+      "<span>" + (isZh ? "得分：" : "Score: ") + triviaScore + "</span>" +
+      "</div>" +
+      '<h4 class="trivia-question">' + (isZh ? item.q.zh : item.q.en) + "</h4>" +
+      '<div class="trivia-options">' + optsHtml + "</div>" +
+      feedbackHtml;
+  }
+
+  if (triviaBoxEl) {
+    triviaBoxEl.addEventListener("click", function (event) {
+      const optBtn = event.target.closest(".js-trivia-opt");
+      if (optBtn && triviaPicked === null) {
+        const idx = parseInt(optBtn.getAttribute("data-idx"), 10);
+        triviaPicked = idx;
+        if (idx === COUPLE_TRIVIA[triviaIndex].answer) triviaScore += 1;
+        renderCoupleTrivia();
+        return;
+      }
+      if (event.target.closest(".js-trivia-next")) {
+        triviaIndex += 1;
+        triviaPicked = null;
+        renderCoupleTrivia();
+        return;
+      }
+      if (event.target.closest(".js-trivia-restart")) {
+        triviaIndex = 0;
+        triviaScore = 0;
+        triviaPicked = null;
+        renderCoupleTrivia();
+      }
+    });
+  }
+
+  renderCouplePoll();
+  fetchPollTallies();
+  renderCoupleTrivia();
 
   // Apply initial language (populates wishes, map labels, and all text cleanly)
   applyLanguage(currentLang);

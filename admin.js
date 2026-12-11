@@ -385,7 +385,7 @@
         } else if (row.table_id.startsWith(CHECKIN_PREFIX)) {
           const gId = row.table_id.slice(CHECKIN_PREFIX.length);
           if (row.label) checkins[gId] = row.label;
-        } else {
+        } else if (!row.table_id.startsWith("__")) {
           tableLabels[row.table_id] = row.label || "";
         }
       });

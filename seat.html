@@ -24,7 +24,7 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="seat.css?v=1" />
+    <link rel="stylesheet" href="seat.css?v=2" />
   </head>
   <body>
     <header class="seat-header">
@@ -53,7 +53,7 @@
         <span class="seat-eyebrow" data-i18n="eyebrow">The Glasshouse · Level 3 · Andaz Singapore</span>
         <h1 class="seat-title" data-i18n="title">Find Your Seat</h1>
         <p class="seat-subtitle" data-i18n="subtitle">
-          Enter your name below to see your table and location inside The Glasshouse.
+          Enter the email address you used to RSVP to see your table inside The Glasshouse.
         </p>
       </section>
 
@@ -74,33 +74,34 @@
 
       <!-- Active Lookup Panel -->
       <section class="seat-lookup" id="seat-lookup" hidden>
-        <div class="seat-search-box">
-          <label for="seat-search-input" class="sr-only" data-i18n="searchLabel">Search your name</label>
+        <form class="seat-search-box" id="seat-lookup-form" novalidate>
+          <label for="seat-search-input" class="sr-only" data-i18n="searchLabel">Enter your RSVP email</label>
           <div class="seat-search-wrap">
             <svg class="seat-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="M20 20l-3.5-3.5"></path>
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="M3 7l9 6 9-6"></path>
             </svg>
             <input
-              type="search"
+              type="email"
               id="seat-search-input"
-              class="seat-search-input"
-              placeholder="Type your name (e.g. Emilin, Tan, 大舅)..."
-              autocomplete="off"
+              class="seat-search-input seat-search-input--with-btn"
+              placeholder="Enter your RSVP email (e.g. alex.lim@email.com)..."
+              autocomplete="email"
               spellcheck="false"
+              required
             />
-            <button type="button" id="seat-clear-btn" class="seat-clear-btn" hidden aria-label="Clear search">&times;</button>
+            <button type="submit" id="seat-submit-btn" class="seat-submit-btn" data-i18n="findBtn">
+              Find Seat
+            </button>
           </div>
           <p class="seat-privacy-note" data-i18n="privacy">
-            For guest privacy, only your own party&rsquo;s seating details are shown.
+            For guest privacy, your RSVP email is required and only your own party&rsquo;s seating details are shown.
           </p>
 
-          <!-- Matching Suggestions -->
-          <div class="seat-suggestions" id="seat-suggestions" role="listbox" hidden></div>
           <p class="seat-no-match" id="seat-no-match" hidden data-i18n="noMatch">
-            No matching guest found. Try a shorter part of your name, or ask our reception helpers at the door.
+            No RSVP found for that email. Please check the email you used to RSVP, or ask our reception helpers at the door.
           </p>
-        </div>
+        </form>
 
         <!-- Selected Guest Result -->
         <div class="seat-result" id="seat-result" hidden>
@@ -170,6 +171,6 @@
     </footer>
 
     <script src="supabase-config.js"></script>
-    <script src="seat.js?v=1"></script>
+    <script src="seat.js?v=2"></script>
   </body>
 </html>

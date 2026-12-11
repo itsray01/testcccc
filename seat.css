@@ -684,3 +684,28 @@ body {
     align-items: flex-start;
   }
 }
+
+.seat-search-input--with-btn {
+  padding-right: 122px;
+}
+
+.seat-submit-btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  bottom: 6px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-olive);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.seat-submit-btn:hover {
+  background: var(--accent-olive-hover);
+}
