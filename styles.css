@@ -4060,7 +4060,7 @@ body {
   background-color: #f5f2eb;
   background-image: url("assets/images/porcelain-wallpaper.jpg");
   background-repeat: repeat;
-  background-size: 560px 560px;
+  background-size: 680px 680px;
 }
 
 .site-header,
@@ -4071,15 +4071,15 @@ main,
 }
 
 .section {
-  background-color: rgba(245, 242, 235, 0.42);
+  background-color: rgba(245, 242, 235, 0.74);
 }
 
 .section--alt {
-  background-color: rgba(251, 249, 244, 0.54);
+  background-color: rgba(251, 249, 244, 0.78);
 }
 
 #gallery.section {
-  background-color: rgba(245, 242, 235, 0.38);
+  background-color: rgba(245, 242, 235, 0.74);
 }
 
 .section-header {

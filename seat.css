@@ -713,8 +713,8 @@ body {
 body {
   background-color: #f5f2eb;
   background-image:
-    linear-gradient(rgba(245, 242, 235, 0.45), rgba(245, 242, 235, 0.45)),
+    linear-gradient(rgba(245, 242, 235, 0.76), rgba(245, 242, 235, 0.76)),
     url("assets/images/porcelain-wallpaper.jpg");
   background-repeat: repeat;
-  background-size: 520px 520px;
+  background-size: 640px 640px;
 }
