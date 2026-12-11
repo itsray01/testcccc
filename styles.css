@@ -4068,7 +4068,7 @@ body::before {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  opacity: 0.28;
+  opacity: 0.18;
   pointer-events: none;
   z-index: 0;
 }
@@ -4116,13 +4116,14 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   letter-spacing: 0.06em;
 }
 
-/* Our Story Card Illustrations: Complete 4-Chapter Watercolor Set */
+/* Our Story Card Illustrations: Complete 4-Chapter Watercolor Set (Zero Text Overlap) */
 .story-step--hinge,
 .story-step--cafe,
 .story-step--christmas,
 .story-step--proposal {
   position: relative;
   overflow: hidden;
+  padding-bottom: 132px !important;
 }
 
 .story-step--hinge::after,
@@ -4132,10 +4133,10 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   content: "";
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: right bottom;
+  background-size: 320px auto;
+  background-position: right 8px bottom 6px;
   background-repeat: no-repeat;
-  opacity: 0.5;
+  opacity: 0.85;
   pointer-events: none;
   z-index: 0;
 }
