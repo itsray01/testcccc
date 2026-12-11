@@ -4176,10 +4176,25 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
 }
 
 .syc-seal {
-  width: 54px;
-  height: 54px;
-  font-size: 19px;
-  margin-bottom: 10px;
+  width: 92px;
+  height: 92px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(176, 139, 70, 0.78);
+  background: #fbf9f3;
+  box-shadow:
+    0 6px 20px rgba(37, 59, 97, 0.1),
+    0 0 0 4px rgba(251, 249, 243, 0.85);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.syc-seal--chibi img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+  display: block;
 }
 
 .porcelain-hero__parents {
