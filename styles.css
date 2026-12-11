@@ -4490,3 +4490,574 @@ html[lang="zh-SG"] .game-card__desc {
   font-size: 16px;
   line-height: 1.75;
 }
+
+/* ==========================================================================
+   Couture Porcelain & Antique-Gold Wax-Seal Envelope Reveal Overlay
+   ========================================================================== */
+.envelope-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #faf7f0;
+  overflow: hidden;
+  transition: opacity 0.8s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s ease;
+}
+
+.envelope-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("assets/images/porcelain-toile-frame.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.envelope-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(251, 249, 244, 0.22) 0%,
+    rgba(243, 237, 224, 0.54) 100%
+  );
+  pointer-events: none;
+}
+
+.envelope-overlay.is-done {
+  opacity: 0;
+  transform: scale(1.04);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.envelope-overlay[hidden] {
+  display: none !important;
+}
+
+.envelope-skip-btn {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: 20px;
+  z-index: 20;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 139, 70, 0.55);
+  background: rgba(255, 253, 249, 0.82);
+  color: var(--ink-primary);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.envelope-skip-btn:hover {
+  background: #ffffff;
+  border-color: var(--accent-gold);
+}
+
+.envelope-stage-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1600px;
+  width: 100%;
+}
+
+.envelope-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin: 0 0 28px;
+  text-align: center;
+}
+
+.envelope-box {
+  position: relative;
+  width: min(490px, 88vw);
+  aspect-ratio: 1.44 / 1;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 28px 46px rgba(32, 28, 22, 0.2)) drop-shadow(0 6px 14px rgba(32, 28, 22, 0.08));
+}
+
+.envelope-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background-color: #faf6ee;
+  background-image: url("assets/images/envelope-porcelain-liner.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(164, 136, 86, 0.4);
+  overflow: hidden;
+}
+
+.envelope-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.1) 0%, rgba(255, 253, 248, 0.34) 100%);
+  box-shadow: inset 0 0 28px rgba(37, 59, 97, 0.14);
+}
+
+.envelope-letter {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  top: 7%;
+  bottom: 7%;
+  z-index: 3;
+  border-radius: 4px;
+  background-color: #fffdf9;
+  background-image: url("assets/images/porcelain-cranes-frame.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(176, 139, 70, 0.55);
+  box-shadow: 0 12px 32px rgba(24, 35, 54, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  text-align: center;
+  transform: translateY(0);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.3s, box-shadow 0.5s ease;
+}
+
+.envelope-letter::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(176, 139, 70, 0.3);
+  background: rgba(255, 253, 249, 0.78);
+  pointer-events: none;
+}
+
+.envelope-letter > * {
+  position: relative;
+  z-index: 1;
+}
+
+.envelope-letter__kicker {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.envelope-letter__names {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 5vw, 36px);
+  font-weight: 500;
+  color: var(--ink-primary);
+  margin-top: 4px;
+  line-height: 1.15;
+}
+
+.envelope-letter__rule {
+  width: 40px;
+  height: 1px;
+  background: rgba(176, 139, 70, 0.65);
+  margin: 10px 0;
+}
+
+.envelope-letter__date {
+  font-family: var(--font-serif);
+  font-size: clamp(14px, 3vw, 18px);
+  font-weight: 500;
+  color: var(--accent-gold);
+}
+
+.envelope-letter__venue {
+  font-size: 12px;
+  color: var(--ink-primary);
+  margin-top: 2px;
+}
+
+.envelope-box.is-open .envelope-letter {
+  transform: translateY(-56%);
+  box-shadow: 0 28px 54px rgba(24, 35, 54, 0.24);
+}
+
+.envelope-pocket-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 6px;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 57%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  z-index: 6;
+  transition: transform 0.8s cubic-bezier(0.32, 0.08, 0.24, 1);
+}
+
+.envelope-flap__front,
+.envelope-flap__back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.envelope-flap__front {
+  filter: drop-shadow(0 8px 14px rgba(38, 30, 18, 0.18));
+}
+
+.envelope-flap__front svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.envelope-flap__back {
+  transform: rotateX(180deg);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background-image: url("assets/images/envelope-porcelain-liner.jpg");
+  background-size: cover;
+  background-position: center top;
+  box-shadow: inset 0 -10px 24px rgba(37, 59, 97, 0.14);
+}
+
+.envelope-box.is-open .envelope-flap {
+  transform: rotateX(176deg);
+  z-index: 2;
+}
+
+.envelope-wax-btn {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: clamp(86px, 20vw, 108px);
+  height: clamp(86px, 20vw, 108px);
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+  filter: drop-shadow(0 12px 18px rgba(45, 32, 12, 0.34));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease, filter 0.3s ease;
+}
+
+.envelope-wax-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Soft candlelight gold sheen sweep (no pulsing ring) */
+.envelope-wax-btn::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    118deg,
+    transparent 38%,
+    rgba(255, 248, 224, 0.42) 49%,
+    rgba(255, 255, 255, 0.58) 51%,
+    transparent 62%
+  );
+  transform: translateX(-130%);
+  animation: envGoldSheen 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes envGoldSheen {
+  0%, 62% {
+    transform: translateX(-130%);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  88% {
+    transform: translateX(130%);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+}
+
+.envelope-wax-btn:hover {
+  transform: translate(-50%, -50%) scale(1.045);
+  filter: drop-shadow(0 16px 24px rgba(45, 32, 12, 0.4));
+}
+
+.envelope-wax-btn.is-pressing {
+  transform: translate(-50%, -50%) scale(0.94);
+  filter: drop-shadow(0 6px 10px rgba(45, 32, 12, 0.3));
+}
+
+.envelope-wax-btn.is-broken {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.88) translateY(-10px);
+  pointer-events: none;
+}
+
+.envelope-hint {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 28px 0 0;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Editorial Photo Wishes Wall (Optional Photo Dropzone, Filters & Lightbox)
+   ========================================================================== */
+.wish-photo-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.wish-photo-dropzone {
+  position: relative;
+  border: 1px dashed rgba(176, 139, 70, 0.58);
+  border-radius: 10px;
+  background: #faf7f0;
+  padding: 16px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wish-photo-dropzone:hover,
+.wish-photo-dropzone:focus-visible {
+  background: #f5efe2;
+  border-color: var(--accent-gold);
+  outline: none;
+}
+
+.wish-photo-dropzone__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.wish-photo-dropzone__icon {
+  color: var(--accent-gold);
+  margin-bottom: 2px;
+}
+
+.wish-photo-dropzone__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.wish-photo-dropzone__sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.wish-photo-dropzone__preview {
+  position: relative;
+}
+
+.wish-photo-dropzone__preview img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+.wish-photo-remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 5px 11px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(24, 35, 54, 0.84);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wish-photo-remove-btn:hover {
+  background: #182336;
+}
+
+.wishes-wall-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wishes-wall-header__left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.wishes-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 139, 70, 0.35);
+  background: rgba(255, 253, 249, 0.92);
+}
+
+.wishes-filter-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wishes-filter-btn.is-active {
+  background: var(--accent-indigo, #253b61);
+  color: #ffffff;
+}
+
+.wish-card--photo {
+  padding: 12px 12px 18px !important;
+}
+
+.wish-card__photo-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  cursor: zoom-in;
+}
+
+.wish-card__photo-btn img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wish-card__photo-btn:hover img {
+  transform: scale(1.03);
+}
+
+.wish-card--photo .wish-card__quote,
+.wish-card--photo .wish-card__meta {
+  padding-inline: 6px;
+}
+
+/* Wish Photo Lightbox Modal */
+.wish-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  background: rgba(16, 24, 38, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wish-lightbox[hidden] {
+  display: none !important;
+}
+
+.wish-lightbox__card {
+  width: min(520px, 100%);
+  background: #fffdf9;
+  border: 1px solid rgba(176, 139, 70, 0.45);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+}
+
+.wish-lightbox__img-wrap {
+  padding: 12px 12px 0;
+}
+
+.wish-lightbox__img-wrap img {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+.wish-lightbox__body {
+  padding: 16px 20px 20px;
+}
+
+.wish-lightbox__quote {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  margin: 0 0 14px;
+}
+
+.wish-lightbox__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(176, 139, 70, 0.25);
+}
+
+.wish-lightbox__author {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-indigo, #253b61);
+}

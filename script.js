@@ -360,6 +360,19 @@
       "wishes.errEmpty": "Please write a short blessing before posting.",
       "wishes.posted": "Your wish has been added to the wall.",
       "wishes.justNow": "Just now",
+      "env.top": "A Wedding Invitation",
+      "env.cardSub": "You Are Warmly Invited",
+      "env.hint": "Tap the wax seal to open",
+      "env.skip": "Skip",
+      "wishes.photoLabel": "Photograph",
+      "wishes.photoOpt": "(optional)",
+      "wishes.photoCta": "Attach a selfie or throwback photo",
+      "wishes.photoSub": "Optional · Auto-framed",
+      "wishes.photoRemove": "Remove",
+      "wishes.filterAll": "All",
+      "wishes.filterPhotos": "Photos",
+      "wishes.filterNotes": "Notes",
+      "wishes.close": "Close",
       "footer.meta": "Seah Yi & Charlene · 12 June 2027 · <strong>Andaz by Hyatt</strong>",
     },
     zh: {
@@ -674,6 +687,19 @@
       "wishes.errEmpty": "请先写下您的祝福内容再提交。",
       "wishes.posted": "您的祝福已展示在祝福墙上！",
       "wishes.justNow": "刚刚",
+      "env.top": "婚礼喜帖 · 敬启",
+      "env.cardSub": "诚挚邀请您见证我们的幸福",
+      "env.hint": "轻触火漆印章开启请柬",
+      "env.skip": "跳过",
+      "wishes.photoLabel": "附上一张照片",
+      "wishes.photoOpt": "（选填）",
+      "wishes.photoCta": "上传合影或婚礼现场自拍",
+      "wishes.photoSub": "选填 · 自动裁切装裱",
+      "wishes.photoRemove": "移除",
+      "wishes.filterAll": "全部",
+      "wishes.filterPhotos": "含照片",
+      "wishes.filterNotes": "文字",
+      "wishes.close": "关闭",
       "footer.meta": "Seah Yi & Charlene · 2027年6月12日 · <strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
     },
   };
@@ -3720,8 +3746,155 @@
   const wishesGrid = document.getElementById("wishes-grid");
   const wishesCountEl = document.getElementById("wishes-count");
 
+  const wishPhotoDropzone = document.getElementById("wish-photo-dropzone");
+  const wishPhotoInput = document.getElementById("wish-photo-input");
+  const wishPhotoEmpty = document.getElementById("wish-photo-empty");
+  const wishPhotoPreview = document.getElementById("wish-photo-preview");
+  const wishPhotoPreviewImg = document.getElementById("wish-photo-preview-img");
+  const wishPhotoRemoveBtn = document.getElementById("wish-photo-remove-btn");
+  const wishLightbox = document.getElementById("wish-lightbox");
+  const wishLightboxImg = document.getElementById("wish-lightbox-img");
+  const wishLightboxQuote = document.getElementById("wish-lightbox-quote");
+  const wishLightboxAuthor = document.getElementById("wish-lightbox-author");
+  const wishLightboxClose = document.getElementById("wish-lightbox-close");
+
   let wishesList = [];
   let hasPostedWish = false;
+  let pendingWishPhoto = "";
+  let activeWishFilter = "all";
+
+  function parseWishMessage(raw) {
+    const str = String(raw || "");
+    const match = str.match(/__PHOTO__(data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+)__ENDPHOTO__/);
+    if (!match) return { text: str, photo: "" };
+    const cleanText = str.replace(match[0], "").trim();
+    return { text: cleanText, photo: match[1] };
+  }
+
+  function encodeWishMessage(text, photoDataUrl) {
+    const clean = String(text || "").trim();
+    if (!photoDataUrl) return clean;
+    return clean + "\n__PHOTO__" + photoDataUrl + "__ENDPHOTO__";
+  }
+
+  function compressWishPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onerror = function () {
+        reject(new Error("Read failed"));
+      };
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = function () {
+          reject(new Error("Image decode failed"));
+        };
+        img.onload = function () {
+          const maxDim = 720;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function setPendingWishPhoto(dataUrl) {
+    pendingWishPhoto = dataUrl || "";
+    if (!wishPhotoEmpty || !wishPhotoPreview || !wishPhotoPreviewImg) return;
+    if (pendingWishPhoto) {
+      wishPhotoPreviewImg.src = pendingWishPhoto;
+      wishPhotoEmpty.hidden = true;
+      wishPhotoPreview.hidden = false;
+    } else {
+      wishPhotoPreviewImg.src = "";
+      wishPhotoPreview.hidden = true;
+      wishPhotoEmpty.hidden = false;
+      if (wishPhotoInput) wishPhotoInput.value = "";
+    }
+  }
+
+  if (wishPhotoDropzone && wishPhotoInput) {
+    wishPhotoDropzone.addEventListener("click", function (event) {
+      if (event.target.closest("#wish-photo-remove-btn")) return;
+      wishPhotoInput.click();
+    });
+    wishPhotoDropzone.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        wishPhotoInput.click();
+      }
+    });
+    wishPhotoInput.addEventListener("change", async function () {
+      const file = wishPhotoInput.files && wishPhotoInput.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressWishPhoto(file);
+        setPendingWishPhoto(compressed);
+      } catch (e) {
+        setPendingWishPhoto("");
+      }
+    });
+  }
+
+  if (wishPhotoRemoveBtn) {
+    wishPhotoRemoveBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      setPendingWishPhoto("");
+    });
+  }
+
+  function openWishLightbox(photoUrl, quoteText, authorText) {
+    if (!wishLightbox || !wishLightboxImg) return;
+    wishLightboxImg.src = photoUrl;
+    if (wishLightboxQuote) wishLightboxQuote.textContent = "“" + quoteText + "”";
+    if (wishLightboxAuthor) wishLightboxAuthor.textContent = authorText;
+    wishLightbox.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeWishLightbox() {
+    if (!wishLightbox) return;
+    wishLightbox.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  if (wishLightboxClose) {
+    wishLightboxClose.addEventListener("click", closeWishLightbox);
+  }
+  if (wishLightbox) {
+    wishLightbox.addEventListener("click", function (event) {
+      if (event.target === wishLightbox) closeWishLightbox();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !wishLightbox.hidden) closeWishLightbox();
+    });
+  }
+
+  document.querySelectorAll(".js-wish-filter").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeWishFilter = btn.getAttribute("data-wish-filter") || "all";
+      document.querySelectorAll(".js-wish-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b === btn);
+      });
+      renderWishes();
+    });
+  });
 
   function loadLocalWishes() {
     try {
@@ -3749,7 +3922,7 @@
     try {
       localStorage.setItem(WISHES_STORAGE_KEY, JSON.stringify(wishesList));
     } catch (e) {
-      // ignore
+      // ignore quota errors when photos are cached
     }
   }
 
@@ -3768,13 +3941,21 @@
     if (hasPostedWish && wishFeedback) {
       wishFeedback.textContent = t("wishes.posted");
     }
-    const count = wishesList.length;
+
+    const filtered = wishesList.filter(function (item) {
+      const hasPhoto = Boolean(item.photo);
+      if (activeWishFilter === "photo") return hasPhoto;
+      if (activeWishFilter === "text") return !hasPhoto;
+      return true;
+    });
+
+    const count = filtered.length;
     wishesCountEl.textContent =
       count === 1
         ? t("wishes.countSingular")
         : t("wishes.countPlural").replace("{n}", String(count));
 
-    wishesGrid.innerHTML = wishesList
+    wishesGrid.innerHTML = filtered
       .map(function (item) {
         const msg =
           item.message ||
@@ -3791,8 +3972,23 @@
             ? item.dateZh
             : item.date || "";
 
+        const photoHtml = item.photo
+          ? '<button type="button" class="wish-card__photo-btn js-wish-photo-open" data-wish-id="' +
+            escapeHtml(String(item.id)) +
+            '" aria-label="View photograph">' +
+            '<img src="' +
+            item.photo +
+            '" alt="Photograph shared by ' +
+            escapeHtml(authorLabel) +
+            '" loading="lazy" />' +
+            "</button>"
+          : "";
+
         return (
-          '<article class="wish-card">' +
+          '<article class="wish-card' +
+          (item.photo ? " wish-card--photo" : "") +
+          '">' +
+          photoHtml +
           '<p class="wish-card__quote">&ldquo;' +
           escapeHtml(msg) +
           "&rdquo;</p>" +
@@ -3808,6 +4004,19 @@
         );
       })
       .join("");
+
+    wishesGrid.querySelectorAll(".js-wish-photo-open").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-wish-id");
+        const found = wishesList.find(function (w) {
+          return String(w.id) === String(id);
+        });
+        if (!found || !found.photo) return;
+        const authorLabel =
+          found.anonymous || !found.author ? t("wishes.anonymous") : found.author;
+        openWishLightbox(found.photo, found.message || "", authorLabel);
+      });
+    });
   }
 
   async function fetchRemoteWishes() {
@@ -3825,11 +4034,13 @@
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length > 0) {
             wishesList = rows.map(function (r) {
+              const parsed = parseWishMessage(r.message);
               return {
                 id: r.id,
                 author: r.is_anonymous ? "" : r.author || "",
                 anonymous: Boolean(r.is_anonymous),
-                message: r.message,
+                message: parsed.text,
+                photo: parsed.photo,
                 date: r.created_at
                   ? new Date(r.created_at).toLocaleDateString("en-SG", {
                       day: "numeric",
@@ -3873,6 +4084,7 @@
     const msg = wishMessageInput.value.trim();
     const isAnon = wishAnonCheckbox.checked;
     const author = isAnon ? "" : wishAuthorInput.value.trim();
+    const photoData = pendingWishPhoto;
 
     if (!msg) {
       wishError.textContent = t("wishes.errEmpty");
@@ -3885,6 +4097,7 @@
       author: author,
       anonymous: isAnon || !author,
       message: msg,
+      photo: photoData,
       date: new Date().toLocaleDateString("en-SG", {
         day: "numeric",
         month: "short",
@@ -3903,7 +4116,7 @@
           body: JSON.stringify({
             author: newWish.anonymous ? "Anonymous" : newWish.author,
             is_anonymous: newWish.anonymous,
-            message: newWish.message,
+            message: encodeWishMessage(newWish.message, newWish.photo),
           }),
         });
       } catch (e) {
@@ -3929,12 +4142,76 @@
     wishAuthorInput.value = "";
     wishAnonCheckbox.checked = true;
     wishNameField.hidden = true;
+    setPendingWishPhoto("");
     hasPostedWish = true;
     wishFeedback.textContent = t("wishes.posted");
   });
 
   loadLocalWishes();
   fetchRemoteWishes();
+
+  // --------------------------------------------------------------------------
+  // 7b. Couture Porcelain & Antique-Gold Wax-Seal Envelope Reveal
+  // --------------------------------------------------------------------------
+  (function initEnvelopeReveal() {
+    const overlay = document.getElementById("envelope-overlay");
+    const envBox = document.getElementById("envelope-box");
+    const waxBtn = document.getElementById("envelope-wax-btn");
+    const skipBtn = document.getElementById("envelope-skip-btn");
+    if (!overlay || !envBox || !waxBtn) return;
+
+    const ENV_KEY = "seahlene_env_opened_v1";
+    let alreadyOpened = false;
+    try {
+      alreadyOpened = sessionStorage.getItem(ENV_KEY) === "1";
+    } catch (e) {
+      alreadyOpened = false;
+    }
+
+    // Skip immediately if returning in same session or arriving via a direct #section hash
+    if (alreadyOpened || (window.location.hash && window.location.hash.length > 1)) {
+      overlay.hidden = true;
+      return;
+    }
+
+    document.body.style.overflow = "hidden";
+    let opening = false;
+
+    function finishReveal() {
+      try {
+        sessionStorage.setItem(ENV_KEY, "1");
+      } catch (e) {
+        // ignore
+      }
+      overlay.classList.add("is-done");
+      document.body.style.overflow = "";
+      setTimeout(function () {
+        overlay.hidden = true;
+      }, 850);
+    }
+
+    waxBtn.addEventListener("click", function () {
+      if (opening) return;
+      opening = true;
+      waxBtn.classList.add("is-pressing");
+      setTimeout(function () {
+        waxBtn.classList.remove("is-pressing");
+        waxBtn.classList.add("is-broken");
+      }, 120);
+      setTimeout(function () {
+        envBox.classList.add("is-open");
+      }, 300);
+      setTimeout(finishReveal, 1320);
+    });
+
+    if (skipBtn) {
+      skipBtn.addEventListener("click", function () {
+        if (opening) return;
+        opening = true;
+        finishReveal();
+      });
+    }
+  })();
 
   // --------------------------------------------------------------------------
   // 8. "Who's More Likely To..." Live Guest Poll (Synced via Supabase)

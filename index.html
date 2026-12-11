@@ -52,9 +52,78 @@
       crossorigin=""
     />
 
-    <link rel="stylesheet" href="styles.css?v=28" />
+    <link rel="stylesheet" href="styles.css?v=29" />
   </head>
   <body>
+    <!-- Couture Porcelain & Antique-Gold Wax-Seal Envelope Reveal (plays once per session) -->
+    <div class="envelope-overlay" id="envelope-overlay" role="dialog" aria-modal="true" aria-label="Wedding invitation envelope">
+      <button type="button" class="envelope-skip-btn" id="envelope-skip-btn" data-i18n="env.skip">
+        Skip
+      </button>
+
+      <div class="envelope-stage-inner">
+        <p class="envelope-eyebrow" data-i18n="env.top">A Wedding Invitation</p>
+
+        <div class="envelope-box" id="envelope-box">
+          <!-- Back shell with hand-painted Chinoiserie porcelain crane & peony liner -->
+          <div class="envelope-body"></div>
+
+          <!-- Inner sliding invitation card -->
+          <div class="envelope-letter">
+            <span class="envelope-letter__kicker" data-i18n="env.cardSub">You Are Warmly Invited</span>
+            <div class="envelope-letter__names">
+              Seah Yi <span class="hero-amp">&amp;</span> Charlene
+            </div>
+            <div class="envelope-letter__rule" aria-hidden="true"></div>
+            <div class="envelope-letter__date" data-i18n="hero.date">Saturday, 12 June 2027</div>
+            <div class="envelope-letter__venue"><strong>Andaz by Hyatt</strong></div>
+          </div>
+
+          <!-- Seamless Euro-flap cotton-paper pocket (clean front, no bottom diagonal lines) -->
+          <svg class="envelope-pocket-svg" viewBox="0 0 500 347" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="envPocketSmooth" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fbf8f1" />
+                <stop offset="55%" stop-color="#f5efe2" />
+                <stop offset="100%" stop-color="#eee6d5" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 250,188 500,0 500,347 0,347" fill="url(#envPocketSmooth)" />
+          </svg>
+
+          <!-- 3D Hinged Top V-Flap (reveals Chinoiserie crane liner when opened) -->
+          <div class="envelope-flap">
+            <div class="envelope-flap__front">
+              <svg viewBox="0 0 500 200" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="envTopFlapGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fffdf9" />
+                    <stop offset="65%" stop-color="#f8f2e6" />
+                    <stop offset="100%" stop-color="#efe6d4" />
+                  </linearGradient>
+                </defs>
+                <polygon points="0,0 500,0 250,198" fill="url(#envTopFlapGrad)" />
+                <polyline points="2,1 250,196 498,1" fill="none" stroke="rgba(176,139,70,0.42)" stroke-width="1.2" />
+              </svg>
+            </div>
+            <div class="envelope-flap__back"></div>
+          </div>
+
+          <!-- Photorealistic Embossed Antique-Gold S&C Wax Seal -->
+          <button
+            type="button"
+            class="envelope-wax-btn"
+            id="envelope-wax-btn"
+            aria-label="Tap wax seal to open wedding invitation"
+          >
+            <img src="assets/images/wax-seal-sc.png" alt="Antique gold S&amp;C wax seal" width="112" height="112" />
+          </button>
+        </div>
+
+        <p class="envelope-hint" data-i18n="env.hint">Tap the wax seal to open</p>
+      </div>
+    </div>
+
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
 
     <!-- Sticky Navigation -->
@@ -1178,6 +1247,42 @@
               </p>
 
               <form id="wish-form" novalidate>
+                <!-- Optional Photo Attachment -->
+                <div class="form-group">
+                  <div class="wish-photo-label-row">
+                    <label class="form-label" for="wish-photo-input" data-i18n="wishes.photoLabel">
+                      Photograph
+                    </label>
+                    <span class="form-optional" data-i18n="wishes.photoOpt">(optional)</span>
+                  </div>
+                  <div class="wish-photo-dropzone" id="wish-photo-dropzone" role="button" tabindex="0" aria-label="Attach an optional photograph">
+                    <input
+                      type="file"
+                      id="wish-photo-input"
+                      accept="image/*"
+                      hidden
+                    />
+                    <div class="wish-photo-dropzone__empty" id="wish-photo-empty">
+                      <svg class="wish-photo-dropzone__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1z" />
+                        <circle cx="12" cy="13" r="3.5" />
+                      </svg>
+                      <span class="wish-photo-dropzone__title" data-i18n="wishes.photoCta">
+                        Attach a selfie or throwback photo
+                      </span>
+                      <span class="wish-photo-dropzone__sub" data-i18n="wishes.photoSub">
+                        Optional &middot; Auto-framed
+                      </span>
+                    </div>
+                    <div class="wish-photo-dropzone__preview" id="wish-photo-preview" hidden>
+                      <img id="wish-photo-preview-img" src="" alt="Selected photograph preview" />
+                      <button type="button" class="wish-photo-remove-btn" id="wish-photo-remove-btn" data-i18n="wishes.photoRemove">
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
                 <label class="anon-toggle" for="wish-anon-checkbox">
                   <span class="anon-toggle__text">
                     <span class="anon-toggle__title" data-i18n="wishes.anonTitle">
@@ -1239,8 +1344,21 @@
             <!-- Live Wall -->
             <div class="reveal">
               <div class="wishes-wall-header">
-                <span class="eyebrow" data-i18n="wishes.wallHeading">Guestbook Wall</span>
-                <span class="wishes-count" id="wishes-count">3 Wishes</span>
+                <div class="wishes-wall-header__left">
+                  <span class="eyebrow" data-i18n="wishes.wallHeading">Guestbook Wall</span>
+                  <span class="wishes-count" id="wishes-count">3 Wishes</span>
+                </div>
+                <div class="wishes-filter-group" role="tablist" aria-label="Filter wishes">
+                  <button type="button" class="wishes-filter-btn is-active js-wish-filter" data-wish-filter="all" data-i18n="wishes.filterAll">
+                    All
+                  </button>
+                  <button type="button" class="wishes-filter-btn js-wish-filter" data-wish-filter="photo" data-i18n="wishes.filterPhotos">
+                    Photos
+                  </button>
+                  <button type="button" class="wishes-filter-btn js-wish-filter" data-wish-filter="text" data-i18n="wishes.filterNotes">
+                    Notes
+                  </button>
+                </div>
               </div>
               <div class="wishes-grid" id="wishes-grid"></div>
             </div>
@@ -1248,6 +1366,31 @@
         </div>
       </section>
     </main>
+
+    <!-- Wish Photo Lightbox Modal -->
+    <div
+      class="wish-lightbox"
+      id="wish-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Guest wish photograph"
+      hidden
+    >
+      <div class="wish-lightbox__card">
+        <div class="wish-lightbox__img-wrap">
+          <img id="wish-lightbox-img" src="" alt="Guest wish photograph" />
+        </div>
+        <div class="wish-lightbox__body">
+          <p class="wish-lightbox__quote" id="wish-lightbox-quote"></p>
+          <div class="wish-lightbox__foot">
+            <span class="wish-lightbox__author" id="wish-lightbox-author"></span>
+            <button type="button" class="btn btn--outline btn--sm" id="wish-lightbox-close" data-i18n="wishes.close">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Footer -->
     <footer class="site-footer">
@@ -1297,6 +1440,6 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=18"></script>
+    <script src="script.js?v=19"></script>
   </body>
 </html>
