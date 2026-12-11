@@ -1797,7 +1797,7 @@
       '<div class="bq-doc-header">' +
       "<div>" +
       '<h2 class="bq-doc-title">Seah Yi &amp; Charlene — Banquet Seating &amp; Dietary Sheet</h2>' +
-      '<p class="bq-doc-meta">Saturday, 12 June 2027 &middot; The Glasshouse (Level 3), <strong>Andaz by Hyatt</strong> &middot; <strong>5 Fraser Street, Singapore 189354</strong></p>' +
+      '<p class="bq-doc-meta">Saturday, 12 June 2027 &middot; The Glasshouse (Level 3), <strong>Andaz by Hyatt</strong> &middot; 5 Fraser Street, Singapore 189354</p>' +
       "</div>" +
       '<p class="bq-doc-meta">Generated: ' +
       escapeHtml(generatedAt) +
