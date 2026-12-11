@@ -5369,6 +5369,13 @@ html[lang="zh-SG"] .game-card__desc {
 
   .map-postal-input {
     font-size: 13px !important;
+    padding-left: 32px !important;
+    padding-right: 8px !important;
+  }
+
+  .map-route-btn {
+    padding: 0 14px !important;
+    flex-shrink: 0;
   }
 
   .map-canvas {
