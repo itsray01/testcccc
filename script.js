@@ -243,6 +243,12 @@
       "trivia.title": "How Well Do You Know Us?",
       "trivia.desc": "Guess the right answers about Seah Yi & Charlene to see your score.",
       "games.chibiCaption": "Seah Yi & Charlene · See you at The Glasshouse, 12 June 2027",
+      "games.chibiTab": "Chibi Keepsake",
+      "dock.rsvpSub": "By 12 Mar 2027",
+      "dock.photosSub": "29 Moments",
+      "dock.schedSub": "10:00 – 15:30",
+      "dock.seatSub": "The Glasshouse",
+      "dock.gamesSub": "Live Poll & Quiz",
       "welcome.parents": "Together with our parents, <strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong> and <strong>Mdm Ng Siok Hiang Emilin</strong>, we request the honour of your presence at our wedding celebration.",
       "schedule.lunar": "12.06.2027 · 农历丁未年五月初八 星期六",
       "itinerary.rom": "ROM Ceremony",
@@ -552,6 +558,12 @@
       "trivia.title": "您有多了解我们？",
       "trivia.desc": "猜猜关于 Seah Yi & Charlene 的趣事，看看您能得几分！",
       "games.chibiCaption": "Seah Yi & Charlene · 2027年6月12日，安达仕不见不散",
+      "games.chibiTab": "Q版纪念画",
+      "dock.rsvpSub": "3月12日前回复",
+      "dock.photosSub": "29张精选大片",
+      "dock.schedSub": "10:00 – 15:30",
+      "dock.seatSub": "安达仕 3楼",
+      "dock.gamesSub": "投票与小测验",
       "welcome.parents": "谨携男方父母 <strong>谢德顺、陈雪珠</strong> 及女方父母 <strong>黄嬿慈</strong>，诚挚邀请您莅临 <strong>谢诣 &amp; 陈思伶</strong> 的婚礼午宴，共同见证这份幸福与喜悦。",
       "schedule.lunar": "12.06.2027 · 农历丁未年五月初八 星期六",
       "itinerary.rom": "证婚仪式",
@@ -679,6 +691,10 @@
     document.documentElement.lang = currentLang === "zh" ? "zh-SG" : "en";
     document.title = t("pageTitle");
 
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n-html");
+      if (key && dict[key]) el.innerHTML = dict[key];
+    });
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       const key = el.getAttribute("data-i18n");
       el.textContent = t(key);
@@ -3950,7 +3966,21 @@
               };
             }
           });
-          renderCouplePoll();
+        
+  // Games Hub Tabs (Poll | Quiz | Chibi)
+  document.querySelectorAll(".js-game-tab").forEach(function (tabBtn) {
+    tabBtn.addEventListener("click", function () {
+      const target = tabBtn.getAttribute("data-game-tab");
+      document.querySelectorAll(".js-game-tab").forEach(function (b) {
+        b.setAttribute("aria-selected", String(b.getAttribute("data-game-tab") === target));
+      });
+      document.querySelectorAll(".js-game-panel").forEach(function (panel) {
+        panel.hidden = panel.id !== "game-panel-" + target;
+      });
+    });
+  });
+
+  renderCouplePoll();
         }
       }
     } catch (e) {

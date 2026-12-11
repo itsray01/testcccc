@@ -3691,3 +3691,340 @@ textarea {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ============================================================================
+   Whole-Site Porcelain, Chinoiserie Floral & Two-Cranes Redesign
+   ============================================================================ */
+
+.porcelain-hero {
+  padding: calc(var(--nav-height) + 26px) 0 44px;
+  background: var(--bg-linen);
+}
+
+.porcelain-crane-card {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid rgba(176, 139, 70, 0.42);
+  background-color: #fbf9f4;
+  background-image: url("assets/images/porcelain-cranes-frame.jpg");
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 28px 70px -32px rgba(29, 40, 58, 0.22);
+  overflow: hidden;
+  padding: clamp(34px, 5vw, 68px) clamp(20px, 14vw, 180px);
+  text-align: center;
+}
+
+.porcelain-crane-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 54% 80% at 50% 50%,
+    rgba(251, 249, 244, 0.92) 0%,
+    rgba(251, 249, 244, 0.68) 65%,
+    rgba(251, 249, 244, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+.porcelain-crane-card__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.syc-seal {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(176, 139, 70, 0.72);
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent-gold);
+  box-shadow: 0 8px 24px -10px rgba(176, 139, 70, 0.45);
+  margin-bottom: 14px;
+}
+
+.porcelain-hero__names {
+  margin: 4px 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 6vw, 72px);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--ink-primary);
+  letter-spacing: 0.01em;
+}
+
+.porcelain-hero__parents {
+  margin: 0 auto 14px;
+  max-width: 560px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.porcelain-hero__parents strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.porcelain-hero__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 18px;
+}
+
+.porcelain-hero__date {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.porcelain-hero__lunar {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+.porcelain-hero__venue {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.porcelain-countdown {
+  justify-content: center;
+  margin: 6px 0 24px;
+}
+
+/* 5-Tile Instant Interactive Porcelain Dock */
+.porcelain-dock {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.porcelain-dock__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 13px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(37, 59, 97, 0.18);
+  text-decoration: none;
+  color: var(--ink-primary);
+  box-shadow: 0 10px 26px -18px rgba(29, 40, 58, 0.28);
+  transition: transform 0.2s var(--ease-editorial), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.porcelain-dock__tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-gold);
+  box-shadow: 0 16px 32px -18px rgba(29, 40, 58, 0.36);
+}
+
+.porcelain-dock__tile--primary {
+  background: var(--accent-olive);
+  border-color: var(--accent-olive);
+  color: #ffffff;
+}
+
+.porcelain-dock__tile--primary:hover {
+  background: var(--accent-olive-hover);
+  border-color: var(--accent-olive-hover);
+}
+
+.porcelain-dock__kicker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.porcelain-dock__tile--primary .porcelain-dock__kicker {
+  color: #ecd6a7;
+}
+
+.porcelain-dock__label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Full-Bleed Yunnan Veil Showcase Below Porcelain Frame */
+.porcelain-hero-photo {
+  position: relative;
+  margin: 22px 0 0;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(176, 139, 70, 0.35);
+  box-shadow: var(--shadow-soft);
+  aspect-ratio: 16 / 9;
+  max-height: 620px;
+  width: 100%;
+}
+
+.porcelain-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+}
+
+/* Porcelain Floral Tabbed Interactive Hub (#games) — Zero Empty Space */
+.porcelain-toile-hub {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid rgba(176, 139, 70, 0.42);
+  background-color: #fbf9f4;
+  background-image: url("assets/images/porcelain-toile-frame.jpg");
+  background-size: cover;
+  background-position: center;
+  padding: clamp(28px, 4.5vw, 56px) clamp(18px, 6vw, 72px);
+  box-shadow: 0 24px 60px -30px rgba(29, 40, 58, 0.18);
+  overflow: hidden;
+}
+
+.porcelain-toile-hub::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 74% 84% at 50% 50%,
+    rgba(251, 249, 244, 0.94) 0%,
+    rgba(251, 249, 244, 0.82) 72%,
+    rgba(251, 249, 244, 0.35) 100%
+  );
+  pointer-events: none;
+}
+
+.porcelain-hub-head,
+.games-tabs,
+.games-hub-body {
+  position: relative;
+  z-index: 2;
+}
+
+.porcelain-hub-head {
+  margin-bottom: 22px;
+}
+
+.games-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.games-tab {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border-medium);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.games-tab:hover {
+  border-color: var(--accent-gold);
+}
+
+.games-tab[aria-selected="true"] {
+  background: var(--accent-olive);
+  border-color: var(--accent-olive);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -12px rgba(37, 59, 97, 0.55);
+}
+
+.games-hub-body {
+  max-width: 720px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(176, 139, 70, 0.32);
+  border-radius: 18px;
+  padding: clamp(20px, 3vw, 30px);
+  box-shadow: 0 18px 42px -26px rgba(29, 40, 58, 0.18);
+}
+
+.game-panel-head {
+  text-align: center;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.game-chibi-showcase {
+  margin: 0;
+  text-align: center;
+}
+
+.game-chibi-showcase img {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(176, 139, 70, 0.35);
+}
+
+.game-chibi-showcase figcaption {
+  margin-top: 14px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-style: italic;
+  color: var(--ink-secondary);
+}
+
+/* Subtle Porcelain Floral corner framing on RSVP card */
+.rsvp-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(176, 139, 70, 0.35) !important;
+}
+
+@media (max-width: 900px) {
+  .porcelain-crane-card {
+    padding: 30px 20px;
+    background-size: cover;
+  }
+  .porcelain-crane-card::before {
+    background: rgba(251, 249, 244, 0.84);
+  }
+  .porcelain-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .porcelain-dock__tile--primary {
+    grid-column: span 2;
+  }
+  .porcelain-hero-photo {
+    aspect-ratio: 4 / 3;
+  }
+}

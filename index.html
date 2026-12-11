@@ -52,7 +52,7 @@
       crossorigin=""
     />
 
-    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="styles.css?v=7" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -138,25 +138,33 @@
     </div>
 
     <main id="main-content">
-      <!-- Hero Section -->
-      <section class="hero" id="welcome">
-        <div class="hero-grid">
-          <div class="hero-content">
-            <div class="hero-content__inner">
+      <!-- Porcelain & Two-Cranes Interactive Opening -->
+      <section class="porcelain-hero" id="welcome">
+        <div class="container">
+          <div class="porcelain-crane-card">
+            <div class="porcelain-crane-card__inner">
+              <div class="syc-seal" aria-hidden="true">SYC</div>
               <span class="eyebrow" data-i18n="hero.eyebrow">You Are Warmly Invited</span>
-              <h1 class="hero-names">
+              <h1 class="porcelain-hero__names">
                 Seah Yi <span class="hero-amp">&amp;</span> Charlene
               </h1>
 
-              <div class="hero-details">
-                <div class="hero-date" data-i18n="hero.date">Saturday, 12 June 2027</div>
-                <div class="hero-venue">
+              <p class="porcelain-hero__parents" data-i18n-html="welcome.parents">
+                Together with our parents, <strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong> and
+                <strong>Mdm Ng Siok Hiang Emilin</strong>, we request the honour of your presence at our
+                wedding celebration.
+              </p>
+
+              <div class="porcelain-hero__meta">
+                <span class="porcelain-hero__date" data-i18n="hero.date">Saturday, 12 June 2027</span>
+                <span class="porcelain-hero__lunar" data-i18n="schedule.lunar">12.06.2027 &middot; 农历丁未年五月初八 星期六</span>
+                <div class="porcelain-hero__venue">
                   <span data-i18n="hero.venuePrefix">Andaz Singapore</span> &middot;
                   <strong class="address-strong">5 Fraser Street, Singapore 189354</strong>
                 </div>
               </div>
 
-              <div class="countdown" id="countdown" aria-label="Countdown to the wedding">
+              <div class="countdown porcelain-countdown" id="countdown" aria-label="Countdown to the wedding">
                 <div class="countdown-unit">
                   <span class="countdown-value" id="cd-days">--</span>
                   <span class="countdown-label" data-i18n="countdown.days">Days</span>
@@ -175,64 +183,47 @@
                 </div>
               </div>
 
-              <div class="hero-actions">
-                <a href="#rsvp" class="btn btn--primary" id="hero-rsvp-cta" data-i18n="hero.rsvpCta">
-                  RSVP Now
+              <!-- Instant Interactive 5-Tile Porcelain Dock -->
+              <nav class="porcelain-dock" aria-label="Quick actions">
+                <a href="#rsvp" class="porcelain-dock__tile porcelain-dock__tile--primary" id="hero-rsvp-cta">
+                  <span class="porcelain-dock__kicker" data-i18n="dock.rsvpSub">By 12 Mar 2027</span>
+                  <strong class="porcelain-dock__label" data-i18n="hero.rsvpCta">RSVP Now</strong>
                 </a>
-                <a href="#schedule" class="btn btn--outline" data-i18n="hero.scheduleCta">
-                  View Schedule
+                <a href="#gallery" class="porcelain-dock__tile">
+                  <span class="porcelain-dock__kicker" data-i18n="dock.photosSub">29 Moments</span>
+                  <strong class="porcelain-dock__label" data-i18n="nav.moments">Photos</strong>
                 </a>
-              </div>
-              <p class="hero-deadline" data-i18n="hero.deadline">Kindly respond by 12 March 2027</p>
+                <a href="#schedule" class="porcelain-dock__tile">
+                  <span class="porcelain-dock__kicker" data-i18n="dock.schedSub">10:00 – 15:30</span>
+                  <strong class="porcelain-dock__label" data-i18n="nav.schedule">Schedule &amp; Map</strong>
+                </a>
+                <a href="seat.html" class="porcelain-dock__tile">
+                  <span class="porcelain-dock__kicker" data-i18n="dock.seatSub">The Glasshouse</span>
+                  <strong class="porcelain-dock__label" data-i18n="nav.seat">Find My Seat</strong>
+                </a>
+                <a href="#games" class="porcelain-dock__tile">
+                  <span class="porcelain-dock__kicker" data-i18n="dock.gamesSub">Live Poll &amp; Quiz</span>
+                  <strong class="porcelain-dock__label" data-i18n="games.eyebrow">Play Along</strong>
+                </a>
+              </nav>
             </div>
           </div>
 
-          <div class="hero-media">
-            <figure class="hero-showcase">
-              <img
-                src="assets/images/hero-veil-kiss.jpg?v=3"
-                alt="Seah Yi and Charlene sharing a kiss beneath a billowing veil against snow-capped mountains"
-                width="1280"
-                height="853"
-                fetchpriority="high"
-              />
-              <figcaption class="hero-showcase__badge">
-                <span>12 &middot; 06 &middot; 2027</span>
-                <span class="hero-showcase__sep" aria-hidden="true">&bull;</span>
-                <span data-i18n="hero.captionVenue">Andaz Singapore</span>
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <!-- Welcome Stationery Band -->
-      <section class="welcome-band" aria-label="Welcome message">
-        <div class="container container--narrow reveal">
-          <div class="botanical-divider" aria-hidden="true">
-            <svg width="26" height="20" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M13 18C13 11 17 5 24 3C22 10 18 15 13 18ZM13 18C13 11 9 5 2 3C4 10 8 15 13 18Z"
-                stroke="currentColor"
-                stroke-width="1.2"
-                stroke-linejoin="round"
-              />
-              <path d="M13 18V2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
-            </svg>
-          </div>
-          <p class="welcome-quote" data-i18n="welcome.quote">
-            &ldquo;With joyful hearts, we invite you to celebrate our wedding.&rdquo;
-          </p>
-          <p class="welcome-subcopy" data-i18n="welcome.subcopy">
-            Your presence and blessings would mean so much to us as we begin this beautiful journey
-            together. We look forward to sharing an unforgettable afternoon with our dearest family
-            and friends.
-          </p>
-          <p class="welcome-parents" data-i18n-html="welcome.parents">
-            Together with our parents, <strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong> and
-            <strong>Mdm Ng Siok Hiang Emilin</strong>, we request the honour of your presence at our
-            wedding celebration.
-          </p>
+          <!-- Cinematic Pre-Wedding Hero Portrait Showcase -->
+          <figure class="porcelain-hero-photo reveal">
+            <img
+              src="assets/images/hero-veil-kiss.jpg?v=3"
+              alt="Seah Yi and Charlene sharing a kiss beneath a billowing veil against snow-capped mountains"
+              width="2400"
+              height="1600"
+              fetchpriority="high"
+            />
+            <figcaption class="hero-showcase__badge">
+              <span>12 &middot; 06 &middot; 2027</span>
+              <span class="hero-showcase__sep" aria-hidden="true">&bull;</span>
+              <span data-i18n="hero.captionVenue">Andaz Singapore</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -1057,37 +1048,68 @@
         </div>
       </section>
 
-      <!-- Interactive Couple Games: Live Poll + Trivia Quiz -->
+      <!-- Interactive Couple Games: Porcelain Floral Tabbed Hub (Zero Empty Space) -->
       <section class="section games-section" id="games">
         <div class="container">
-          <div class="section-header reveal">
-            <span class="eyebrow" data-i18n="games.eyebrow">Play Along</span>
-            <h2 class="section-title" data-i18n="games.title">A Little Fun Before Lunch</h2>
-            <p class="section-subtitle" data-i18n="games.subtitle">
-              Cast your live vote on the couple and test how well you really know Seah Yi &amp; Charlene.
-            </p>
-          </div>
+          <div class="porcelain-toile-hub reveal">
+            <div class="section-header porcelain-hub-head">
+              <span class="eyebrow" data-i18n="games.eyebrow">Play Along</span>
+              <h2 class="section-title" data-i18n="games.title">A Little Fun Before Lunch</h2>
+              <p class="section-subtitle" data-i18n="games.subtitle">
+                Cast your live vote on the couple and test how well you really know Seah Yi &amp; Charlene.
+              </p>
+            </div>
 
-          <div class="games-grid">
-            <!-- Card 1: "Who's More Likely To..." Live Guest Poll -->
-            <article class="game-card reveal" aria-labelledby="poll-title">
-              <div class="game-card__head">
-                <span class="eyebrow" data-i18n="poll.eyebrow">Live Guest Poll</span>
-                <h3 class="game-card__title" id="poll-title" data-i18n="poll.title">
-                  Who&rsquo;s More Likely To&hellip;
-                </h3>
-                <p class="game-card__desc" data-i18n="poll.desc">
-                  Tap your pick to see how everyone else voted in real time.
-                </p>
+            <div class="games-tabs" role="tablist" aria-label="Interactive wedding games">
+              <button
+                type="button"
+                role="tab"
+                class="games-tab js-game-tab"
+                data-game-tab="poll"
+                aria-selected="true"
+                data-i18n="poll.eyebrow"
+              >
+                Live Guest Poll
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="games-tab js-game-tab"
+                data-game-tab="quiz"
+                aria-selected="false"
+                data-i18n="trivia.eyebrow"
+              >
+                5-Question Quiz
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="games-tab js-game-tab"
+                data-game-tab="chibi"
+                aria-selected="false"
+                data-i18n="games.chibiTab"
+              >
+                Chibi Keepsake
+              </button>
+            </div>
+
+            <div class="games-hub-body">
+              <!-- Tab 1: Live Guest Poll -->
+              <div class="games-panel js-game-panel" id="game-panel-poll" role="tabpanel">
+                <div class="game-panel-head">
+                  <h3 class="game-card__title" id="poll-title" data-i18n="poll.title">
+                    Who&rsquo;s More Likely To&hellip;
+                  </h3>
+                  <p class="game-card__desc" data-i18n="poll.desc">
+                    Tap your pick to see how everyone else voted in real time.
+                  </p>
+                </div>
+                <div class="poll-list" id="couple-poll-list"></div>
               </div>
-              <div class="poll-list" id="couple-poll-list"></div>
-            </article>
 
-            <!-- Right Column: Mini Couple Trivia Quiz + Chibi Keepsake Card -->
-            <div class="games-col-right">
-              <article class="game-card reveal" aria-labelledby="trivia-title">
-                <div class="game-card__head">
-                  <span class="eyebrow" data-i18n="trivia.eyebrow">5-Question Quiz</span>
+              <!-- Tab 2: 5-Question Quiz -->
+              <div class="games-panel js-game-panel" id="game-panel-quiz" role="tabpanel" hidden>
+                <div class="game-panel-head">
                   <h3 class="game-card__title" id="trivia-title" data-i18n="trivia.title">
                     How Well Do You Know Us?
                   </h3>
@@ -1096,18 +1118,21 @@
                   </p>
                 </div>
                 <div class="trivia-box" id="couple-trivia-box"></div>
-              </article>
+              </div>
 
-              <figure class="game-chibi-card reveal">
-                <img
-                  src="assets/images/chibi-kebaya-couple.jpg"
-                  alt="Cute watercolor chibi illustration of Seah Yi and Charlene holding hands by the alpine lake"
-                  loading="lazy"
-                />
-                <figcaption data-i18n="games.chibiCaption">
-                  Seah Yi &amp; Charlene &middot; See you at The Glasshouse, 12 June 2027
-                </figcaption>
-              </figure>
+              <!-- Tab 3: Chibi Kebaya Keepsake -->
+              <div class="games-panel js-game-panel" id="game-panel-chibi" role="tabpanel" hidden>
+                <figure class="game-chibi-showcase">
+                  <img
+                    src="assets/images/chibi-kebaya-couple.jpg"
+                    alt="Cute watercolor chibi illustration of Seah Yi and Charlene holding hands by the alpine lake"
+                    loading="lazy"
+                  />
+                  <figcaption data-i18n="games.chibiCaption">
+                    Seah Yi &amp; Charlene &middot; See you at The Glasshouse, 12 June 2027
+                  </figcaption>
+                </figure>
+              </div>
             </div>
           </div>
         </div>
@@ -1706,6 +1731,6 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=5"></script>
+    <script src="script.js?v=6"></script>
   </body>
 </html>
