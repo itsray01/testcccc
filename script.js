@@ -279,7 +279,7 @@
       "faq.a4bPrefix": "By Taxi or Grab: Set your destination to <strong>Andaz by Hyatt</strong>,",
       "faq.q5": "What is the dress code?",
       "faq.a5":
-        "Formal Attire — lounge suits, cocktail dresses, or evening gowns. As The Glasshouse is air-conditioned, you may wish to bring a light shawl or jacket.",
+        "Formal Attire. As The Glasshouse is air-conditioned, you may wish to bring a light shawl or jacket.",
       "faq.q6": "Are dietary restrictions accommodated?",
       "faq.a6":
         "Yes, of course. Please indicate any allergies or dietary preferences (such as vegetarian or halal / no pork, no lard menus) in the RSVP form below so we can arrange your meal with the <strong>Andaz by Hyatt</strong> culinary team.",
@@ -595,7 +595,7 @@
       "faq.a4bPrefix": "德士 / Grab：请将下车点设为<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>，地址：",
       "faq.q5": "婚礼着装要求是什么？",
       "faq.a5":
-        "正式礼服（Formal Attire）—— 西装套装、鸡尾酒裙或优雅晚礼服皆宜。The Glasshouse 室内冷气较足，建议准备一件轻便披肩或外套。",
+        "正式礼服（Formal Attire）。The Glasshouse 室内冷气较足，建议准备一件轻便披肩或外套。",
       "faq.q6": "可以安排素食、清真或过敏餐食吗？",
       "faq.a6":
         "当然可以！请在下方出席回复中注明您的饮食需求（如素食、清真/无猪肉无猪油，或海鲜等食物过敏），我们将提前请<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>厨师团队为您单独准备。",
