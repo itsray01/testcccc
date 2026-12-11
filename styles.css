@@ -4109,3 +4109,26 @@ main,
   backdrop-filter: blur(6px);
   border-top: 1px solid rgba(176, 139, 70, 0.28);
 }
+
+/* Larger, more legible Chinese eyebrows & micro-labels */
+html[lang="zh-SG"] .eyebrow {
+  font-size: 15px;
+  letter-spacing: 0.18em;
+}
+
+html[lang="zh-SG"] .porcelain-crane-card .eyebrow {
+  font-family: var(--font-serif);
+  font-size: clamp(16.5px, 1.35vw, 19px);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  margin-bottom: 4px;
+}
+
+html[lang="zh-SG"] .countdown-label {
+  font-size: 13px;
+}
+
+html[lang="zh-SG"] .porcelain-dock__kicker {
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
