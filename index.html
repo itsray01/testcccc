@@ -198,10 +198,6 @@
             </div>
 
             <nav class="porcelain-dock porcelain-dock--four" aria-label="Quick actions">
-              <a href="#wishes" class="porcelain-dock__tile">
-                <span class="porcelain-dock__kicker" data-i18n="dock.wishesSub">Leave a Note</span>
-                <strong class="porcelain-dock__label" data-i18n="nav.wishes">Wishes</strong>
-              </a>
               <a href="#schedule" class="porcelain-dock__tile">
                 <span class="porcelain-dock__kicker" data-i18n="dock.schedSub">11:00 – 15:30</span>
                 <strong class="porcelain-dock__label" data-i18n="nav.schedule">Schedule &amp; Map</strong>
@@ -210,9 +206,13 @@
                 <span class="porcelain-dock__kicker" data-i18n="dock.seatSub">The Glasshouse</span>
                 <strong class="porcelain-dock__label" data-i18n="nav.seat">Find My Seat</strong>
               </a>
-              <a href="#games" class="porcelain-dock__tile">
-                <span class="porcelain-dock__kicker" data-i18n="dock.gamesSub">Live Poll &amp; Quiz</span>
-                <strong class="porcelain-dock__label" data-i18n="games.eyebrow">Play Along</strong>
+              <a href="#faq" class="porcelain-dock__tile">
+                <span class="porcelain-dock__kicker" data-i18n="dock.faqSub">Parking &amp; FAQ</span>
+                <strong class="porcelain-dock__label" data-i18n="nav.faq">General Info</strong>
+              </a>
+              <a href="#wishes" class="porcelain-dock__tile">
+                <span class="porcelain-dock__kicker" data-i18n="dock.wishesSub">Leave a Note</span>
+                <strong class="porcelain-dock__label" data-i18n="nav.wishes">Wishes</strong>
               </a>
             </nav>
           </div>
@@ -718,96 +718,6 @@
                 <div class="transit-step__foot" data-i18n="transit.step3Foot">
                   Reception Area &middot; The Glasshouse
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Interactive Couple Games: Porcelain Floral Tabbed Hub (Zero Empty Space) -->
-      <section class="section games-section" id="games">
-        <div class="container">
-          <div class="porcelain-toile-hub reveal">
-            <div class="section-header porcelain-hub-head">
-              <span class="eyebrow" data-i18n="games.eyebrow">Play Along</span>
-              <h2 class="section-title" data-i18n="games.title">A Little Fun Before Lunch</h2>
-              <p class="section-subtitle" data-i18n="games.subtitle">
-                Cast your live vote on the couple and test how well you really know Seah Yi &amp; Charlene.
-              </p>
-            </div>
-
-            <div class="games-tabs" role="tablist" aria-label="Interactive wedding games">
-              <button
-                type="button"
-                role="tab"
-                class="games-tab js-game-tab"
-                data-game-tab="poll"
-                aria-selected="true"
-                data-i18n="poll.eyebrow"
-              >
-                Live Guest Poll
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="games-tab js-game-tab"
-                data-game-tab="quiz"
-                aria-selected="false"
-                data-i18n="trivia.eyebrow"
-              >
-                5-Question Quiz
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="games-tab js-game-tab"
-                data-game-tab="chibi"
-                aria-selected="false"
-                data-i18n="games.chibiTab"
-              >
-                Chibi Keepsake
-              </button>
-            </div>
-
-            <div class="games-hub-body">
-              <!-- Tab 1: Live Guest Poll -->
-              <div class="games-panel js-game-panel" id="game-panel-poll" role="tabpanel">
-                <div class="game-panel-head">
-                  <h3 class="game-card__title" id="poll-title" data-i18n="poll.title">
-                    Who&rsquo;s More Likely To&hellip;
-                  </h3>
-                  <p class="game-card__desc" data-i18n="poll.desc">
-                    Tap your pick to see how everyone else voted in real time.
-                  </p>
-                </div>
-                <div class="poll-list" id="couple-poll-list"></div>
-              </div>
-
-              <!-- Tab 2: 5-Question Quiz -->
-              <div class="games-panel js-game-panel" id="game-panel-quiz" role="tabpanel" hidden>
-                <div class="game-panel-head">
-                  <h3 class="game-card__title" id="trivia-title" data-i18n="trivia.title">
-                    How Well Do You Know Us?
-                  </h3>
-                  <p class="game-card__desc" data-i18n="trivia.desc">
-                    Guess the right answers about Seah Yi &amp; Charlene to see your score.
-                  </p>
-                </div>
-                <div class="trivia-box" id="couple-trivia-box"></div>
-              </div>
-
-              <!-- Tab 3: Chibi Kebaya Keepsake -->
-              <div class="games-panel js-game-panel" id="game-panel-chibi" role="tabpanel" hidden>
-                <figure class="game-chibi-showcase">
-                  <img
-                    src="assets/images/chibi-kebaya-couple.jpg"
-                    alt="Cute watercolor chibi illustration of Seah Yi and Charlene holding hands by the alpine lake"
-                    loading="lazy"
-                  />
-                  <figcaption data-i18n="games.chibiCaption">
-                    Seah Yi &amp; Charlene &middot; See you at The Glasshouse, 12 June 2027
-                  </figcaption>
-                </figure>
               </div>
             </div>
           </div>
@@ -1387,6 +1297,6 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=16"></script>
+    <script src="script.js?v=17"></script>
   </body>
 </html>
