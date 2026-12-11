@@ -4593,31 +4593,8 @@ html[lang="zh-SG"] .game-card__desc {
   width: min(460px, 86%);
   max-width: 100%;
   aspect-ratio: 1.44 / 1;
-  transform-style: preserve-3d;
-  filter: drop-shadow(0 28px 46px rgba(32, 28, 22, 0.2)) drop-shadow(0 6px 14px rgba(32, 28, 22, 0.08));
-}
-
-@media (max-width: 520px) {
-  .envelope-overlay {
-    padding: 20px 16px;
-  }
-  .envelope-box {
-    width: min(320px, 88%);
-  }
-  .envelope-eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    margin-bottom: 20px;
-  }
-  .envelope-wax-btn {
-    width: 74px;
-    height: 74px;
-  }
-  .envelope-hint {
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    margin-top: 22px;
-  }
+  perspective: 1600px;
+  -webkit-perspective: 1600px;
 }
 
 .envelope-body {
@@ -4629,6 +4606,7 @@ html[lang="zh-SG"] .game-card__desc {
   background-size: cover;
   background-position: center;
   border: 1px solid rgba(164, 136, 86, 0.4);
+  box-shadow: 0 28px 50px rgba(32, 28, 22, 0.22), 0 6px 14px rgba(32, 28, 22, 0.08);
   overflow: hidden;
 }
 
@@ -4778,8 +4756,9 @@ html[lang="zh-SG"] .game-card__desc {
   position: absolute;
   left: 50%;
   top: 56%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
+  transform: translate3d(-50%, -50%, 40px);
+  -webkit-transform: translate3d(-50%, -50%, 40px);
+  z-index: 30;
   width: clamp(86px, 20vw, 108px);
   height: clamp(86px, 20vw, 108px);
   padding: 0;
@@ -4836,18 +4815,18 @@ html[lang="zh-SG"] .game-card__desc {
 }
 
 .envelope-wax-btn:hover {
-  transform: translate(-50%, -50%) scale(1.045);
+  transform: translate3d(-50%, -50%, 40px) scale(1.045);
   filter: drop-shadow(0 16px 24px rgba(45, 32, 12, 0.4));
 }
 
 .envelope-wax-btn.is-pressing {
-  transform: translate(-50%, -50%) scale(0.94);
+  transform: translate3d(-50%, -50%, 40px) scale(0.94);
   filter: drop-shadow(0 6px 10px rgba(45, 32, 12, 0.3));
 }
 
 .envelope-wax-btn.is-broken {
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.88) translateY(-10px);
+  transform: translate3d(-50%, -50%, 40px) scale(0.88) translateY(-10px);
   pointer-events: none;
 }
 
@@ -4860,6 +4839,29 @@ html[lang="zh-SG"] .game-card__desc {
   color: var(--ink-muted);
   margin: 28px 0 0;
   text-align: center;
+}
+
+@media (max-width: 520px) {
+  .envelope-overlay {
+    padding: 20px 16px;
+  }
+  .envelope-box {
+    width: min(320px, 88%);
+  }
+  .envelope-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    margin-bottom: 20px;
+  }
+  .envelope-wax-btn {
+    width: 78px;
+    height: 78px;
+  }
+  .envelope-hint {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    margin-top: 22px;
+  }
 }
 
 /* ==========================================================================

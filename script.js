@@ -4160,7 +4160,7 @@
     const skipBtn = document.getElementById("envelope-skip-btn");
     if (!overlay || !envBox || !waxBtn) return;
 
-    const ENV_KEY = "seahlene_env_opened_v1";
+    const ENV_KEY = "seahlene_env_opened_v2";
     let alreadyOpened = false;
     try {
       alreadyOpened = sessionStorage.getItem(ENV_KEY) === "1";
@@ -4168,8 +4168,10 @@
       alreadyOpened = false;
     }
 
-    // Skip immediately if returning in same session or arriving via a direct #section hash
-    if (alreadyOpened || (window.location.hash && window.location.hash.length > 1)) {
+    // Skip immediately if returning in same session or arriving via a deep section hash (other than #welcome)
+    const h = (window.location.hash || "").toLowerCase();
+    const isDeepHash = h.length > 1 && h !== "#welcome";
+    if (alreadyOpened || isDeepHash) {
       overlay.hidden = true;
       return;
     }
