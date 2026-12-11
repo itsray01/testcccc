@@ -4792,21 +4792,21 @@ html[lang="zh-SG"] .game-card__desc {
     transparent 62%
   );
   transform: translateX(-130%);
-  animation: envGoldSheen 4.8s ease-in-out infinite;
+  animation: envGoldSheen 2.4s ease-in-out infinite;
   pointer-events: none;
 }
 
 @keyframes envGoldSheen {
-  0%, 62% {
+  0%, 28% {
     transform: translateX(-130%);
     opacity: 0;
   }
-  70% {
+  42% {
     opacity: 1;
   }
-  88% {
+  78% {
     transform: translateX(130%);
-    opacity: 0.9;
+    opacity: 0.95;
   }
   100% {
     transform: translateX(130%);
