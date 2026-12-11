@@ -246,7 +246,7 @@
       "games.chibiTab": "Chibi Keepsake",
       "dock.rsvpSub": "By 12 Mar 2027",
       "dock.photosSub": "29 Moments",
-      "dock.schedSub": "10:00 – 15:30",
+      "dock.schedSub": "11:00 – 15:30",
       "dock.seatSub": "The Glasshouse",
       "dock.gamesSub": "Live Poll & Quiz",
       "welcome.parents": "Together with our parents,<br/><strong>Mr Seah Teck Soon &amp; Mdm Tan Say Choo</strong><br/>and <strong>Mdm Ng Siok Hiang Emilin</strong><br/>request the honour of your presence at our wedding celebration.",
@@ -561,7 +561,7 @@
       "games.chibiTab": "Q版纪念画",
       "dock.rsvpSub": "3月12日前回复",
       "dock.photosSub": "29张精选大片",
-      "dock.schedSub": "10:00 – 15:30",
+      "dock.schedSub": "11:00 – 15:30",
       "dock.seatSub": "安达仕 3楼",
       "dock.gamesSub": "投票与小测验",
       "welcome.parents": "男方父母：<strong>谢德顺、陈雪珠</strong> &nbsp;&middot;&nbsp; 女方父母：<strong>黄嬿慈</strong><br/>诚挚邀请您莅临 <strong>谢诣 &amp; 陈思伶</strong> 的婚礼午宴<br/>共同分享见证这份幸福与喜悦",
@@ -734,7 +734,7 @@
   // --------------------------------------------------------------------------
   // 2. Live Countdown (Saturday, 12 June 2027, 11:00 AM SGT / UTC+8)
   // --------------------------------------------------------------------------
-  const weddingTimestamp = new Date("2027-06-12T10:00:00+08:00").getTime();
+  const weddingTimestamp = new Date("2027-06-12T11:00:00+08:00").getTime();
   const cdDays = document.getElementById("cd-days");
   const cdHours = document.getElementById("cd-hours");
   const cdMins = document.getElementById("cd-mins");

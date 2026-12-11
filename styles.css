@@ -4050,3 +4050,39 @@ textarea {
     aspect-ratio: 4 / 3;
   }
 }
+
+/* ============================================================================
+   Subtle Ambient Porcelain Cranes & Floral Background Watermark
+   ============================================================================ */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("assets/images/porcelain-toile-frame.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.section {
+  background-color: rgba(242, 239, 232, 0.78);
+}
+
+.section--alt {
+  background-color: rgba(251, 249, 244, 0.82);
+}
+
+#gallery.section {
+  background-color: var(--bg-linen);
+}
