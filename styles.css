@@ -4590,10 +4590,34 @@ html[lang="zh-SG"] .game-card__desc {
 
 .envelope-box {
   position: relative;
-  width: min(490px, 88vw);
+  width: min(460px, 86%);
+  max-width: 100%;
   aspect-ratio: 1.44 / 1;
   transform-style: preserve-3d;
   filter: drop-shadow(0 28px 46px rgba(32, 28, 22, 0.2)) drop-shadow(0 6px 14px rgba(32, 28, 22, 0.08));
+}
+
+@media (max-width: 520px) {
+  .envelope-overlay {
+    padding: 20px 16px;
+  }
+  .envelope-box {
+    width: min(320px, 88%);
+  }
+  .envelope-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    margin-bottom: 20px;
+  }
+  .envelope-wax-btn {
+    width: 74px;
+    height: 74px;
+  }
+  .envelope-hint {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    margin-top: 22px;
+  }
 }
 
 .envelope-body {
