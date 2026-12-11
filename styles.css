@@ -4136,26 +4136,25 @@ html[lang="zh-SG"] .porcelain-dock__kicker {
   background-size: 320px auto;
   background-position: right 8px bottom 6px;
   background-repeat: no-repeat;
-  opacity: 0.9;
-  mix-blend-mode: multiply;
+  opacity: 0.92;
   pointer-events: none;
   z-index: 0;
 }
 
 .story-step--hinge::after {
-  background-image: url("assets/images/story-phone-chat.jpg");
+  background-image: url("assets/images/story-phone-chat.png");
 }
 
 .story-step--cafe::after {
-  background-image: url("assets/images/story-cafe.jpg");
+  background-image: url("assets/images/story-cafe.png");
 }
 
 .story-step--christmas::after {
-  background-image: url("assets/images/story-christmas.jpg");
+  background-image: url("assets/images/story-christmas.png");
 }
 
 .story-step--proposal::after {
-  background-image: url("assets/images/story-proposal.jpg");
+  background-image: url("assets/images/story-proposal.png");
 }
 
 .story-step--hinge > *,

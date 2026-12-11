@@ -51,7 +51,7 @@
   const I18N = {
     en: {
       back: "← Wedding Invite",
-      eyebrow: "The Glasshouse · Level 3 · Andaz Singapore",
+      eyebrow: "The Glasshouse · Level 3 · Andaz by Hyatt",
       title: "Find Your Seat",
       subtitle: "Enter the email address you used to RSVP to see your table inside The Glasshouse.",
       loading: "Loading seating chart...",
@@ -73,7 +73,7 @@
       pendingNote:
         "Your table hasn’t been assigned just yet — please check back closer to the wedding or ask our reception desk on arrival.",
       yourParty: "Your Party",
-      floorplanEyebrow: "Level 3 · Andaz Singapore",
+      floorplanEyebrow: "Level 3 · Andaz by Hyatt",
       floorplanTitle: "Your Location in The Glasshouse",
       legendHighlight: "Your Table",
       youAreHere: "Your Table",

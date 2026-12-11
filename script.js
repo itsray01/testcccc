@@ -45,7 +45,7 @@
   // --------------------------------------------------------------------------
   const TRANSLATIONS = {
     en: {
-      pageTitle: "Seah Yi & Charlene | 12 June 2027 · Andaz Singapore",
+      pageTitle: "Seah Yi & Charlene | 12 June 2027 · Andaz by Hyatt",
       skip: "Skip to content",
       "nav.welcome": "Welcome",
       "nav.couple": "The Couple",
@@ -59,11 +59,11 @@
       "nav.mobileRsvp": "RSVP by 12 March 2027",
       "hero.eyebrow": "You Are Warmly Invited",
       "hero.date": "Saturday, 12 June 2027",
-      "hero.venuePrefix": "Andaz Singapore",
+      "hero.venuePrefix": "Andaz by Hyatt",
       "hero.rsvpCta": "RSVP Now",
       "hero.scheduleCta": "View Schedule",
       "hero.deadline": "Kindly respond by 12 March 2027",
-      "hero.captionVenue": "Andaz Singapore",
+      "hero.captionVenue": "Andaz by Hyatt",
       "countdown.days": "Days",
       "countdown.hours": "Hours",
       "countdown.mins": "Mins",
@@ -91,13 +91,13 @@
       "story.m4Desc": "While on a family trip together in Thailand, Seah Yi popped the question — surrounded by love, laughter, and our closest family.",
       "schedule.eyebrow": "The Wedding Day",
       "schedule.title": "Schedule & Venue",
-      "schedule.subtitle": "Join us at Andaz Singapore for an afternoon of cocktails, dining, and celebration.",
+      "schedule.subtitle": "Join us at <strong>Andaz by Hyatt</strong> for an afternoon of cocktails, dining, and celebration.",
       "schedule.cocktailTitle": "Cocktail Reception",
-      "schedule.cocktailVenue": "Reception Area, Level 3 · Andaz Singapore",
+      "schedule.cocktailVenue": "Reception Area, Level 3 · <strong>Andaz by Hyatt</strong>",
       "schedule.cocktailDesc":
         "Arrive early to mingle with loved ones, enjoy pre-lunch drinks and light refreshments, and capture photos with us before the ballroom doors open.",
       "schedule.banquetTitle": "Lunch Banquet",
-      "schedule.banquetVenue": "The Glasshouse, Level 3 · Andaz Singapore",
+      "schedule.banquetVenue": "The Glasshouse, Level 3 · <strong>Andaz by Hyatt</strong>",
       "schedule.banquetDesc":
         "Doors to The Glasshouse open at 11:45. Please be seated by 12:00 as we welcome you for our wedding lunch banquet, toasts, and afternoon celebration.",
       "schedule.labelVenue": "Venue",
@@ -126,7 +126,7 @@
       "map.fewestTransfers": "Fewest Transfers",
       "map.alternative": "Alternative",
       "map.searching": "Searching Singapore addresses...",
-      "map.calculating": "Calculating route to Andaz Singapore...",
+      "map.calculating": "Calculating route to Andaz by Hyatt...",
       "map.noMatches": "No matching Singapore address found. Try a 6-digit postal code or area.",
       "map.noRoute": "Unable to fetch route right now. Open Google Maps below for live directions.",
       "map.transferSingular": "1 transfer",
@@ -140,38 +140,38 @@
       "map.transitStartStep": "Depart from {origin}",
       "map.transitStartMeta": "Take nearest MRT or Bus toward Bugis MRT (EW12 / DT14)",
       "map.transitFinalStep": "Alight at Bugis MRT (EW12 / DT14), Exit D",
-      "map.transitFinalMeta": "3 min sheltered walk via DUO Galleria to Andaz Singapore",
-      "map.driveArrive": "Arrive at Andaz Singapore (DUO Car Park / Main Lobby)",
-      "map.venuePill": "Andaz Singapore · Bugis",
+      "map.transitFinalMeta": "3 min sheltered walk via DUO Galleria to Andaz by Hyatt",
+      "map.driveArrive": "Arrive at Andaz by Hyatt (DUO Car Park / Main Lobby)",
+      "map.venuePill": "Andaz by Hyatt · Bugis",
       "map.openMapsPill": "Open in Maps ↗",
       "map.focusOverview": "Overview",
-      "map.focusVenue": "Andaz Lobby",
+      "map.focusVenue": "Andaz by Hyatt",
       "map.focusMrt": "Bugis MRT",
       "map.focusParking": "Car Park",
       "map.legendWalk": "Sheltered MRT Linkway",
       "map.legendDrive": "Car Park Approach",
-      "map.pinVenue": "Andaz Singapore",
+      "map.pinVenue": "Andaz by Hyatt",
       "map.pinVenueDesc":
         "5 Fraser Street, Singapore 189354 · Main Lobby drop-off. Take the lifts to Level 3 for the Reception Area & The Glasshouse.",
       "map.pinMrt": "Bugis MRT (Exit D)",
       "map.pinMrtDesc":
-        "EW12 / DT14 · Follow the sheltered underground linkway through DUO Galleria straight into Andaz Singapore (~3 min walk).",
+        "EW12 / DT14 · Follow the sheltered underground linkway through DUO Galleria straight into Andaz by Hyatt (~3 min walk).",
       "map.pinParking": "DUO Car Park",
       "map.pinParkingDesc":
-        "Second basement entrance along Fraser Street — connects directly to the Andaz Singapore lift lobby.",
+        "Second basement entrance along Fraser Street — connects directly to the Andaz by Hyatt lift lobby.",
       "map.pinHospital": "Raffles Hospital Turn-In",
       "map.pinHospitalDesc":
         "Landmark on North Bridge Road — turn onto Fraser Street at this corner to reach the DUO car park.",
       "venue.eyebrow": "Getting There",
-      "venue.name": "Andaz Singapore, by Hyatt",
+      "venue.name": "<strong>Andaz by Hyatt</strong>",
       "venue.mrtTitle": "By MRT",
       "venue.mrtDesc":
-        "Bugis MRT Station (EW12 / DT14), Exit D — follow the sheltered underground linkway through DUO Galleria directly to Andaz Singapore.",
+        "Bugis MRT Station (EW12 / DT14), Exit D — follow the sheltered underground linkway through DUO Galleria directly to <strong>Andaz by Hyatt</strong>.",
       "venue.carTitle": "By Car & Parking",
       "venue.carDesc":
         "Turn onto Fraser Street from North Bridge Road near Raffles Hospital and enter the DUO basement car park via the second entrance for direct lift lobby access.",
       "venue.grabTitle": "By Taxi or Grab",
-      "venue.grabPrefix": "Drop off at Andaz Singapore Main Lobby,",
+      "venue.grabPrefix": "Drop off at <strong>Andaz by Hyatt</strong> Main Lobby,",
       "venue.openMaps": "Open in Google Maps",
       "transit.eyebrow": "By Public Transport",
       "transit.title": "Getting here from Bugis MRT",
@@ -190,7 +190,7 @@
       "transit.conn2Pill": "Walk ~2 min",
       "transit.conn2Sub": "Direct Lift Access",
       "transit.step3Badge": "Level 3",
-      "transit.step3Title": "Andaz Singapore",
+      "transit.step3Title": "<strong>Andaz by Hyatt</strong>",
       "transit.step3Desc": "Take the lifts up to Level 3 for the Reception Area & The Glasshouse.",
       "transit.step3Foot": "Reception Area · The Glasshouse",
       "gallery.eyebrow": "Pre-Wedding & Proposal",
@@ -270,26 +270,26 @@
         "Spouses and partners are warmly welcome! Kindly include their details when submitting your RSVP, and we’ll be happy to make the necessary arrangements.",
       "faq.q3": "Where can I park?",
       "faq.a3a":
-        "Parking is available at DUO. To access Fraser Street, turn from North Bridge Road at the corner near Raffles Hospital. Continue along Fraser Street and enter the car park through the second basement entrance, which leads directly to the lift lobby of Andaz Singapore.",
+        "Parking is available at DUO. To access Fraser Street, turn from North Bridge Road at the corner near Raffles Hospital. Continue along Fraser Street and enter the car park through the second basement entrance, which leads directly to the lift lobby of <strong>Andaz by Hyatt</strong>.",
       "faq.a3b":
         "Please check with our reception desk on Level 3 regarding complimentary parking coupons on the day.",
       "faq.q4": "How do I get there by MRT or Grab?",
       "faq.a4a":
-        "By MRT: Alight at Bugis MRT Station (East-West Line EW12 / Downtown Line DT14) and take Exit D. Follow the sheltered underground walkway through DUO Galleria straight into Andaz Singapore.",
-      "faq.a4bPrefix": "By Taxi or Grab: Set your destination to Andaz Singapore,",
+        "By MRT: Alight at Bugis MRT Station (East-West Line EW12 / Downtown Line DT14) and take Exit D. Follow the sheltered underground walkway through DUO Galleria straight into <strong>Andaz by Hyatt</strong>.",
+      "faq.a4bPrefix": "By Taxi or Grab: Set your destination to <strong>Andaz by Hyatt</strong>,",
       "faq.q5": "What is the dress code?",
       "faq.a5":
         "Formal Attire — lounge suits, cocktail dresses, or evening gowns. As The Glasshouse is air-conditioned, you may wish to bring a light shawl or jacket.",
       "faq.q6": "Are dietary restrictions accommodated?",
       "faq.a6":
-        "Yes, of course. Please indicate any allergies or dietary preferences (such as vegetarian or halal / no pork, no lard menus) in the RSVP form below so we can arrange your meal with the Andaz culinary team.",
+        "Yes, of course. Please indicate any allergies or dietary preferences (such as vegetarian or halal / no pork, no lard menus) in the RSVP form below so we can arrange your meal with the <strong>Andaz by Hyatt</strong> culinary team.",
       "faq.q7": "Who should I contact if I have questions?",
       "faq.a7":
         "If your plans change or you have any questions about the celebration, please feel free to reach out directly to Seah Yi or Charlene.",
       "rsvp.eyebrow": "Kindly Respond by 12 March 2027",
       "rsvp.title": "RSVP",
       "rsvp.subtitle":
-        "We would be honoured to celebrate with you on Saturday, 12 June 2027 at Andaz Singapore.",
+        "We would be honoured to celebrate with you on Saturday, 12 June 2027 at <strong>Andaz by Hyatt</strong>.",
       "rsvp.firstName": "First Name",
       "rsvp.firstNamePh": "e.g. Wei Lin",
       "rsvp.lastName": "Last Name",
@@ -325,7 +325,7 @@
       "rsvp.errName": "Please enter both your first and last name.",
       "rsvp.errPartner": "Please enter at least one additional guest’s name (or switch to Just Me).",
       "rsvp.confirmYesTitle": "We Can’t Wait to Celebrate, {name}!",
-      "rsvp.confirmYesSub": "Your RSVP for Saturday, 12 June 2027 at Andaz Singapore has been saved.",
+      "rsvp.confirmYesSub": "Your RSVP for Saturday, 12 June 2027 at Andaz by Hyatt has been saved.",
       "rsvp.confirmNoTitle": "Thank You for Letting Us Know, {name}",
       "rsvp.confirmNoSub": "We will miss having you there, and we truly appreciate your warm wishes.",
       "rsvp.summaryGuest": "Primary Guest",
@@ -360,7 +360,7 @@
       "wishes.errEmpty": "Please write a short blessing before posting.",
       "wishes.posted": "Your wish has been added to the wall.",
       "wishes.justNow": "Just now",
-      "footer.meta": "Seah Yi & Charlene · 12 June 2027 · Andaz Singapore",
+      "footer.meta": "Seah Yi & Charlene · 12 June 2027 · <strong>Andaz by Hyatt</strong>",
     },
     zh: {
       pageTitle: "Seah Yi & Charlene 婚礼请柬 | 2027年6月12日 · 新加坡安达仕酒店",
@@ -377,7 +377,7 @@
       "nav.mobileRsvp": "立即回复出席 · RSVP",
       "hero.eyebrow": "诚挚邀请您见证我们的幸福",
       "hero.date": "2027年6月12日（星期六）",
-      "hero.venuePrefix": "新加坡安达仕酒店 Andaz Singapore",
+      "hero.venuePrefix": "新加坡安达仕酒店 Andaz by Hyatt",
       "hero.rsvpCta": "立即回复出席",
       "hero.scheduleCta": "查看婚礼流程",
       "hero.deadline": "敬请于 2027年3月12日 前回复",
@@ -409,13 +409,13 @@
       "story.m4Desc": "在与家人同游泰国的旅途中，Seah Yi 浪漫求婚，在挚爱家人的见证与祝福下许下一生的约定。",
       "schedule.eyebrow": "婚礼当天",
       "schedule.title": "婚礼流程与交通指南",
-      "schedule.subtitle": "诚邀您莅临新加坡安达仕酒店，共赴鸡尾酒招待会与午宴庆典。",
+      "schedule.subtitle": "诚邀您莅临<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>，共赴鸡尾酒招待会与午宴庆典。",
       "schedule.cocktailTitle": "鸡尾酒招待会",
-      "schedule.cocktailVenue": "3楼迎宾区 Reception Area · 新加坡安达仕酒店",
+      "schedule.cocktailVenue": "3楼迎宾区 Reception Area · <strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
       "schedule.cocktailDesc":
         "欢迎提前到场与亲友寒暄小聚，享用午宴前饮品与茶点，并在宴会厅开门前与我们合影留念。",
       "schedule.banquetTitle": "婚宴午宴",
-      "schedule.banquetVenue": "3楼 The Glasshouse 宴会厅 · 新加坡安达仕酒店",
+      "schedule.banquetVenue": "3楼 The Glasshouse 宴会厅 · <strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
       "schedule.banquetDesc":
         "宴会厅将于 11:45 开放入场，敬请于 12:00 前入席，与我们共同举杯享用婚宴午宴、见证幸福时刻。",
       "schedule.labelVenue": "地点",
@@ -481,7 +481,7 @@
       "map.pinHospitalDesc":
         "位于桥北路（North Bridge Rd）的显著地标 —— 在此转角左转驶入 Fraser Street 前往 DUO 停车场。",
       "venue.eyebrow": "如何抵达",
-      "venue.name": "新加坡安达仕酒店 (Andaz Singapore)",
+      "venue.name": "<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
       "venue.mrtTitle": "乘搭地铁（MRT）",
       "venue.mrtDesc":
         "搭乘地铁至武吉士站（Bugis MRT，EW12 / DT14）由 D 出口出站，沿 DUO Galleria 室内有盖通道即可直达新加坡安达仕酒店。",
@@ -489,7 +489,7 @@
       "venue.carDesc":
         "沿桥北路（North Bridge Road）行至莱佛士医院（Raffles Hospital）转角处转入 Fraser Street，继续前行并由第二个地下入口驶入 DUO 停车场，电梯可直达酒店大堂。",
       "venue.grabTitle": "德士或 Grab",
-      "venue.grabPrefix": "请于新加坡安达仕酒店正门大堂下车，地址：",
+      "venue.grabPrefix": "请于<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>正门大堂下车，地址：",
       "venue.openMaps": "在 Google 地图中打开",
       "transit.eyebrow": "公共交通指引",
       "transit.title": "从武吉士地铁站（Bugis MRT）前往酒店",
@@ -507,7 +507,7 @@
       "transit.conn2Pill": "步行约 2 分钟",
       "transit.conn2Sub": "电梯直达酒店",
       "transit.step3Badge": "3 楼",
-      "transit.step3Title": "新加坡安达仕酒店",
+      "transit.step3Title": "<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
       "transit.step3Desc": "乘搭电梯至 3 楼，即可抵达迎宾区与 The Glasshouse 宴会厅。",
       "transit.step3Foot": "3楼迎宾区 · The Glasshouse",
       "gallery.eyebrow": "婚纱与求婚纪实",
@@ -592,7 +592,7 @@
       "faq.q4": "乘搭地铁或 Grab 怎么去最方便？",
       "faq.a4a":
         "地铁（MRT）：乘搭东西线（EW12）或市区线（DT14）至武吉士站（Bugis MRT），从 D 出口经 DUO Galleria 室内有盖连道直达安达仕酒店，风雨无阻。",
-      "faq.a4bPrefix": "德士 / Grab：请将下车点设为新加坡安达仕酒店（Andaz Singapore），地址：",
+      "faq.a4bPrefix": "德士 / Grab：请将下车点设为<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>，地址：",
       "faq.q5": "婚礼着装要求是什么？",
       "faq.a5":
         "正式礼服（Formal Attire）—— 西装套装、鸡尾酒裙或优雅晚礼服皆宜。The Glasshouse 室内冷气较足，建议准备一件轻便披肩或外套。",
@@ -603,7 +603,7 @@
       "faq.a7": "如行程有变动或对婚礼有任何疑问，欢迎随时直接联系 Seah Yi 或 Charlene。",
       "rsvp.eyebrow": "请于 2027年3月12日 前回复",
       "rsvp.title": "出席回复 · RSVP",
-      "rsvp.subtitle": "期待于 2027年6月12日（星期六）在新加坡安达仕酒店与您相聚。",
+      "rsvp.subtitle": "期待于 2027年6月12日（星期六）在<strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>与您相聚。",
       "rsvp.firstName": "名字",
       "rsvp.firstNamePh": "例如：伟林",
       "rsvp.lastName": "姓氏",
@@ -674,7 +674,7 @@
       "wishes.errEmpty": "请先写下您的祝福内容再提交。",
       "wishes.posted": "您的祝福已展示在祝福墙上！",
       "wishes.justNow": "刚刚",
-      "footer.meta": "Seah Yi & Charlene · 2027年6月12日 · 新加坡安达仕酒店",
+      "footer.meta": "Seah Yi & Charlene · 2027年6月12日 · <strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
     },
   };
 
@@ -1136,7 +1136,7 @@
 
   function buildVenuePinHtml() {
     return (
-      '<div class="venue-pin" aria-label="Andaz Singapore">' +
+      '<div class="venue-pin" aria-label="Andaz by Hyatt">' +
       '<span class="venue-pin__glow"></span>' +
       '<span class="venue-pin__ping"></span>' +
       '<span class="venue-pin__ping venue-pin__ping--b"></span>' +
@@ -2392,7 +2392,7 @@
   function cleanOneMapPlaceName(name) {
     if (!name) return "";
     const trimmed = String(name).trim();
-    if (/^destination$/i.test(trimmed)) return "Andaz Singapore";
+    if (/^destination$/i.test(trimmed)) return "Andaz by Hyatt";
     if (/^origin$/i.test(trimmed)) return selectedOrigin ? selectedOrigin.shortLabel || "Origin" : "Origin";
     // Convert ALL-CAPS station/stop names nicely while preserving short acronyms
     if (trimmed === trimmed.toUpperCase() && trimmed.length > 3) {
@@ -2943,7 +2943,7 @@
       summary: "Seah Yi & Charlene — Cocktail Reception",
       dtStart: "20270612T030000Z",
       dtEnd: "20270612T040000Z",
-      location: "Reception Area, Level 3, Andaz Singapore, 5 Fraser Street, Singapore 189354",
+      location: "Reception Area, Level 3, Andaz by Hyatt, 5 Fraser Street, Singapore 189354",
       description:
         "Cocktail Reception for Seah Yi & Charlene's Wedding. Attire: Formal Attire. Nearest MRT: Bugis (Exit D via DUO Galleria).",
     },
@@ -2952,7 +2952,7 @@
       summary: "Seah Yi & Charlene — Wedding Banquet",
       dtStart: "20270612T040000Z",
       dtEnd: "20270612T073000Z",
-      location: "The Glasshouse, Level 3, Andaz Singapore, 5 Fraser Street, Singapore 189354",
+      location: "The Glasshouse, Level 3, Andaz by Hyatt, 5 Fraser Street, Singapore 189354",
       description:
         "Wedding Lunch Banquet for Seah Yi & Charlene. Doors open at 11:45. Attire: Formal Attire.",
     },
@@ -2961,7 +2961,7 @@
       summary: "Seah Yi & Charlene's Wedding",
       dtStart: "20270612T030000Z",
       dtEnd: "20270612T073000Z",
-      location: "Andaz Singapore, Level 3, 5 Fraser Street, Singapore 189354",
+      location: "Andaz by Hyatt, Level 3, 5 Fraser Street, Singapore 189354",
       description:
         "11:00 Cocktail Reception (Reception Area, Level 3) & 12:00 Wedding Banquet (The Glasshouse, Level 3). Attire: Formal Attire.",
     },
@@ -4112,7 +4112,7 @@
       note: { en: "Spot on! Shot beneath the dramatic snow-capped peaks and golden alpine meadows.", zh: "答对啦！在壮丽的雪山与金色高山草甸拍摄的。" },
     },
     {
-      q: { en: "Which ballroom at Andaz Singapore is hosting the wedding banquet?", zh: "婚宴将在新加坡安达仕酒店的哪一间宴会厅举行？" },
+      q: { en: "Which ballroom at Andaz by Hyatt is hosting the wedding banquet?", zh: "婚宴将在新加坡安达仕酒店的哪一间宴会厅举行？" },
       options: [
         { en: "The Glasshouse (Level 3)", zh: "The Glasshouse（3楼）" },
         { en: "Mr. Stork Rooftop (Level 39)", zh: "Mr. Stork 顶楼（39楼）" },
@@ -4178,7 +4178,7 @@
         '<div class="trivia-score-num">' + triviaScore + " / " + COUPLE_TRIVIA.length + "</div>" +
         '<h4 class="trivia-score-badge">' + badge + "</h4>" +
         '<p class="trivia-score-copy">' +
-        (isZh ? "感谢参与！6月12日我们安达仕见！" : "Thanks for playing — see you at Andaz Singapore on 12 June 2027!") +
+        (isZh ? "感谢参与！6月12日我们安达仕见！" : "Thanks for playing — see you at Andaz by Hyatt on 12 June 2027!") +
         "</p>" +
         '<button type="button" class="btn btn--outline js-trivia-restart">' +
         (isZh ? "再玩一次" : "Play Again") +
