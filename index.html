@@ -79,31 +79,39 @@
             <div class="envelope-letter__venue"><strong>Andaz by Hyatt</strong></div>
           </div>
 
-          <!-- Seamless Euro-flap cotton-paper pocket (clean front, no bottom diagonal lines) -->
+          <!-- Seamless Euro-flap cotton-paper pocket with handmade cotton-rag texture -->
           <svg class="envelope-pocket-svg" viewBox="0 0 500 347" preserveAspectRatio="none" aria-hidden="true">
             <defs>
-              <linearGradient id="envPocketSmooth" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fbf8f1" />
-                <stop offset="55%" stop-color="#f5efe2" />
-                <stop offset="100%" stop-color="#eee6d5" />
+              <pattern id="envCottonPocket" patternUnits="userSpaceOnUse" width="500" height="347">
+                <image href="assets/images/cotton-paper-texture.jpg" x="0" y="0" width="500" height="347" preserveAspectRatio="xMidYMid slice" />
+              </pattern>
+              <linearGradient id="envPocketShade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffdf9" stop-opacity="0.18" />
+                <stop offset="60%" stop-color="#f2ead9" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#dfd2ba" stop-opacity="0.28" />
               </linearGradient>
             </defs>
-            <polygon points="0,0 250,188 500,0 500,347 0,347" fill="url(#envPocketSmooth)" />
+            <polygon points="0,0 250,188 500,0 500,347 0,347" fill="url(#envCottonPocket)" />
+            <polygon points="0,0 250,188 500,0 500,347 0,347" fill="url(#envPocketShade)" />
           </svg>
 
-          <!-- 3D Hinged Top V-Flap (reveals Chinoiserie crane liner when opened) -->
+          <!-- 3D Hinged Top V-Flap with handmade cotton-rag texture (reveals Chinoiserie crane liner when opened) -->
           <div class="envelope-flap">
             <div class="envelope-flap__front">
               <svg viewBox="0 0 500 200" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
-                  <linearGradient id="envTopFlapGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fffdf9" />
-                    <stop offset="65%" stop-color="#f8f2e6" />
-                    <stop offset="100%" stop-color="#efe6d4" />
+                  <pattern id="envCottonFlap" patternUnits="userSpaceOnUse" width="500" height="200">
+                    <image href="assets/images/cotton-paper-texture.jpg" x="0" y="0" width="500" height="347" preserveAspectRatio="xMidYMid slice" />
+                  </pattern>
+                  <linearGradient id="envTopFlapShade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30" />
+                    <stop offset="70%" stop-color="#f6efe0" stop-opacity="0.12" />
+                    <stop offset="100%" stop-color="#dfd2ba" stop-opacity="0.24" />
                   </linearGradient>
                 </defs>
-                <polygon points="0,0 500,0 250,198" fill="url(#envTopFlapGrad)" />
-                <polyline points="2,1 250,196 498,1" fill="none" stroke="rgba(176,139,70,0.42)" stroke-width="1.2" />
+                <polygon points="0,0 500,0 250,198" fill="url(#envCottonFlap)" />
+                <polygon points="0,0 500,0 250,198" fill="url(#envTopFlapShade)" />
+                <polyline points="2,1 250,196 498,1" fill="none" stroke="rgba(176,139,70,0.45)" stroke-width="1.2" />
               </svg>
             </div>
             <div class="envelope-flap__back"></div>
@@ -1440,6 +1448,6 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=20"></script>
+    <script src="script.js?v=21"></script>
   </body>
 </html>

@@ -4160,7 +4160,7 @@
     const skipBtn = document.getElementById("envelope-skip-btn");
     if (!overlay || !envBox || !waxBtn) return;
 
-    const ENV_KEY = "seahlene_env_opened_v2";
+    const ENV_KEY = "seahlene_env_opened_v3";
     let alreadyOpened = false;
     try {
       alreadyOpened = sessionStorage.getItem(ENV_KEY) === "1";
