@@ -2832,6 +2832,7 @@
   if (mapDirectionsForm && mapPostalInput) {
     mapDirectionsForm.addEventListener("submit", async function (event) {
       event.preventDefault();
+      trackVercelEvent("map_directions_search");
       const raw = mapPostalInput.value.trim();
       if (!raw) {
         mapPostalInput.focus();
@@ -2965,7 +2966,9 @@
 
   document.querySelectorAll(".js-map-mode").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      applyMapMode(btn.getAttribute("data-mode"), true);
+      const mode = btn.getAttribute("data-mode");
+      trackVercelEvent("map_mode_switch", { mode: mode });
+      applyMapMode(mode, true);
     });
   });
 
@@ -3045,8 +3048,24 @@
 
   document.querySelectorAll(".js-download-ics").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      downloadICS(btn.getAttribute("data-event"));
+      const ev = btn.getAttribute("data-event");
+      trackVercelEvent("calendar_download", { event: ev || "full" });
+      downloadICS(ev);
     });
+  });
+
+  // Track external Google Calendar & Google Maps clicks + Hero quick-dock clicks
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    if (href.indexOf("calendar.google.com") !== -1) {
+      trackVercelEvent("google_calendar_click");
+    } else if (href.indexOf("google.com/maps") !== -1) {
+      trackVercelEvent("google_maps_click");
+    } else if (link.classList.contains("porcelain-dock__tile") || link.id === "hero-rsvp-cta") {
+      trackVercelEvent("hero_cta_click", { target: href });
+    }
   });
 
   // --------------------------------------------------------------------------
@@ -3058,6 +3077,9 @@
       const isExpanded = trigger.getAttribute("aria-expanded") === "true";
       trigger.setAttribute("aria-expanded", String(!isExpanded));
       panel.classList.toggle("is-open", !isExpanded);
+      if (!isExpanded) {
+        trackVercelEvent("faq_open", { item: trigger.id || "faq" });
+      }
     });
   });
 
@@ -3879,6 +3901,7 @@
 
   function openWishLightbox(photoUrl, quoteText, authorText) {
     if (!wishLightbox || !wishLightboxImg) return;
+    trackVercelEvent("wish_photo_view");
     wishLightboxImg.src = photoUrl;
     if (wishLightboxQuote) wishLightboxQuote.textContent = "“" + quoteText + "”";
     if (wishLightboxAuthor) wishLightboxAuthor.textContent = authorText;
