@@ -7,6 +7,16 @@
 (function () {
   "use strict";
 
+  function trackVercelEvent(name, data) {
+    try {
+      if (typeof window.va === "function") {
+        window.va("event", data ? { name: name, data: data } : { name: name });
+      }
+    } catch (e) {
+      // ignore analytics errors
+    }
+  }
+
   // Optional external backends (leave blank for client-side localStorage mode):
   // Paste a Google Apps Script Web App URL or Supabase/Firebase REST endpoint
   // so RSVPs and public wishes sync live across all visitors.
@@ -757,7 +767,9 @@
 
   document.querySelectorAll(".js-lang-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      applyLanguage(btn.getAttribute("data-lang"));
+      const nextLang = btn.getAttribute("data-lang");
+      applyLanguage(nextLang);
+      trackVercelEvent("lang_switch", { lang: nextLang });
     });
   });
 
@@ -3695,6 +3707,12 @@
       // ignore
     }
 
+    trackVercelEvent("rsvp_submit", {
+      status: payload.attendance,
+      guests: payload.attendance === "attending" ? 1 + (payload.members ? payload.members.length : 0) : 0,
+      dietary: payload.dietary || "none",
+    });
+
     showConfirmation(payload);
   });
 
@@ -4138,6 +4156,11 @@
     saveLocalWishes();
     renderWishes();
 
+    trackVercelEvent("wish_post", {
+      has_photo: Boolean(newWish.photo),
+      anonymous: Boolean(newWish.anonymous),
+    });
+
     wishMessageInput.value = "";
     wishAuthorInput.value = "";
     wishAnonCheckbox.checked = true;
@@ -4195,6 +4218,7 @@
     waxBtn.addEventListener("click", function () {
       if (opening) return;
       opening = true;
+      trackVercelEvent("envelope_open");
       waxBtn.classList.add("is-pressing");
       setTimeout(function () {
         waxBtn.classList.remove("is-pressing");
@@ -4210,6 +4234,7 @@
       skipBtn.addEventListener("click", function () {
         if (opening) return;
         opening = true;
+        trackVercelEvent("envelope_skip");
         finishReveal();
       });
     }

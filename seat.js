@@ -404,6 +404,9 @@
       }
 
       if (!matched) {
+        if (typeof window.va === "function") {
+          window.va("event", { name: "seat_lookup", data: { found: false } });
+        }
         noMatchEl.textContent = t("noMatch");
         noMatchEl.hidden = false;
         resultEl.hidden = true;
@@ -411,6 +414,9 @@
         return;
       }
 
+      if (typeof window.va === "function") {
+        window.va("event", { name: "seat_lookup", data: { found: true } });
+      }
       noMatchEl.hidden = true;
       renderSelectedGroup(matched);
       resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
