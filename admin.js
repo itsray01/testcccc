@@ -1205,12 +1205,15 @@
 
             const rows = gList
               .map(function (g) {
-                const diet =
-                  g.dietary && g.dietary !== "none"
-                    ? '<span class="tag tag--diet">' +
-                      escapeHtml(DIETARY_LABELS[g.dietary] || g.dietary) +
-                      "</span>"
-                    : "";
+                const hasDiet = Boolean(g.dietary && g.dietary !== "none");
+                const dietCls = hasDiet ? "tag tag--diet tag--diet-" + escapeHtml(g.dietary) : "";
+                const diet = hasDiet
+                  ? '<span class="' +
+                    dietCls +
+                    '">' +
+                    escapeHtml(DIETARY_LABELS[g.dietary] || g.dietary) +
+                    "</span>"
+                  : "";
                 const seatCtrl = grp.attending
                   ? '<select class="move-select js-move-guest" data-guest-id="' +
                     escapeHtml(g.id) +
@@ -1222,7 +1225,9 @@
                   : '<span class="tag">—</span>';
 
                 return (
-                  '<div class="guest-mini-row">' +
+                  '<div class="guest-mini-row' +
+                  (hasDiet ? " guest-mini-row--diet" : "") +
+                  '">' +
                   '<div class="guest-mini-row__left">' +
                   '<span class="guest-mini-row__name">' +
                   escapeHtml(g.full_name) +
@@ -2269,7 +2274,15 @@
     lockAdminBtn.addEventListener("click", lockAdmin);
   }
 
-  // Top Workspace Tabs
+  // Sidebar Workspace Tabs + Editorial Page Title Sync
+  const adminPageTitleEl = document.getElementById("admin-page-title");
+  const syncStatusTextEl = document.getElementById("sync-status-text");
+  const VIEW_TITLES = {
+    seating: "Glasshouse Seating Chart",
+    tracker: "Guest & RSVP List",
+    checkin: "Reception Check-in",
+  };
+
   document.querySelectorAll(".js-admin-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
       const target = btn.getAttribute("data-view");
@@ -2277,6 +2290,9 @@
       document.querySelectorAll(".js-admin-tab").forEach(function (b) {
         b.setAttribute("aria-selected", String(b.getAttribute("data-view") === activeView));
       });
+      if (adminPageTitleEl) {
+        adminPageTitleEl.textContent = VIEW_TITLES[activeView] || VIEW_TITLES.seating;
+      }
       viewSeating.hidden = activeView !== "seating";
       viewTracker.hidden = activeView !== "tracker";
       if (viewCheckin) viewCheckin.hidden = activeView !== "checkin";
@@ -2285,6 +2301,33 @@
       }
     });
   });
+
+  // Automatic background sync every 30s + on tab focus (no manual Refresh needed)
+  let autoSyncBusy = false;
+  async function runQuietAutoSync() {
+    if (!IS_SUPABASE_LIVE || autoSyncBusy || !adminApp || adminApp.hidden) return;
+    // Pause while a modal is open so we don't disrupt typing
+    if (document.querySelector(".modal-backdrop:not([hidden])")) return;
+    autoSyncBusy = true;
+    try {
+      await loadState();
+      renderAll();
+      if (syncStatusTextEl) {
+        const nowStr = new Date().toLocaleTimeString("en-SG", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+        syncStatusTextEl.textContent = "Auto-synced · " + nowStr;
+      }
+    } catch (e) {
+      // ignore transient offline hiccups
+    } finally {
+      autoSyncBusy = false;
+    }
+  }
+  setInterval(runQuietAutoSync, 30000);
+  window.addEventListener("focus", runQuietAutoSync);
 
   // Party Sidebar Filter & Search
   document.querySelectorAll(".js-party-filter").forEach(function (btn) {
