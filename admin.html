@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=7" />
+    <link rel="stylesheet" href="admin.css?v=8" />
   </head>
   <body>
     <!-- Passcode Gate -->
@@ -55,13 +55,15 @@
     <div class="admin-shell admin-shell--sidebar" id="admin-app" hidden>
       <aside class="admin-sidebar" aria-label="Admin navigation and tools">
         <div class="admin-sidebar__top">
-          <div class="admin-sidebar__brand">
-            <a href="index.html" class="admin-sidebar__monogram" aria-label="Back to wedding site">
-              S<span>&amp;</span>C
-            </a>
-            <div class="admin-sidebar__brand-text">
-              <strong class="admin-sidebar__title">Couple Admin</strong>
-              <span class="admin-sidebar__eyebrow">Andaz by Hyatt &middot; L3</span>
+          <div class="admin-sidebar__brand-block">
+            <div class="admin-sidebar__brand">
+              <a href="index.html" class="admin-sidebar__monogram" aria-label="Back to wedding site">
+                S<span>&amp;</span>C
+              </a>
+              <div class="admin-sidebar__brand-text">
+                <strong class="admin-sidebar__title">Seah Yi &amp; Charlene</strong>
+                <span class="admin-sidebar__eyebrow">Andaz by Hyatt &middot; Level 3</span>
+              </div>
             </div>
             <button
               type="button"
@@ -70,7 +72,7 @@
               title="Database connection status"
             >
               <span class="status-pill__dot" aria-hidden="true"></span>
-              <span id="db-status-label">Local</span>
+              <span id="db-status-label">Local Mode</span>
             </button>
           </div>
 
@@ -86,7 +88,7 @@
                 aria-selected="true"
               >
                 <span class="admin-nav-item__left">
-                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="7" height="7" rx="1.5" />
                     <rect x="14" y="3" width="7" height="7" rx="1.5" />
                     <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -106,7 +108,7 @@
                 aria-selected="false"
               >
                 <span class="admin-nav-item__left">
-                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                     <circle cx="9" cy="7" r="4" />
                     <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
@@ -126,11 +128,11 @@
                 aria-selected="false"
               >
                 <span class="admin-nav-item__left">
-                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                     <polyline points="22 4 12 14.01 9 11.01" />
                   </svg>
-                  <span>Reception Check-in</span>
+                  <span>Check-in Desk</span>
                 </span>
                 <span class="admin-nav-badge admin-nav-badge--live" id="checkin-tab-count">0/0</span>
               </button>
