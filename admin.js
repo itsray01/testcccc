@@ -225,6 +225,8 @@
   const banquetSheetBody = document.getElementById("banquet-sheet-body");
   const printBanquetBtn = document.getElementById("print-banquet-btn");
   const copySheetsBtn = document.getElementById("copy-sheets-btn");
+  const modalExportPdfBtn = document.getElementById("modal-export-pdf-btn");
+  const modalExportExcelBtn = document.getElementById("modal-export-excel-btn");
   const modalExportCsvBtn = document.getElementById("modal-export-csv-btn");
   const openSheetLink = document.getElementById("open-sheet-link");
   const sheetsSyncForm = document.getElementById("sheets-sync-form");
@@ -1893,6 +1895,111 @@
     showToast("Exported seating plan CSV for Andaz by Hyatt.");
   }
 
+  function escapeXmlCell(val) {
+    return String(val == null ? "" : val)
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function buildExcelWorksheetXml(sheetName, headers, rows, colWidths) {
+    const colsXml = (colWidths || [])
+      .map(function (w) {
+        return '<Column ss:AutoFitWidth="0" ss:Width="' + w + '"/>';
+      })
+      .join("");
+
+    const headerCells = headers
+      .map(function (h) {
+        return '<Cell ss:StyleID="Header"><Data ss:Type="String">' + escapeXmlCell(h) + "</Data></Cell>";
+      })
+      .join("");
+
+    const bodyRows = rows
+      .map(function (cols) {
+        const cells = cols
+          .map(function (val) {
+            const isNum = typeof val === "number" && Number.isFinite(val);
+            const type = isNum ? "Number" : "String";
+            return '<Cell ss:StyleID="Cell"><Data ss:Type="' + type + '">' + escapeXmlCell(val) + "</Data></Cell>";
+          })
+          .join("");
+        return "<Row>" + cells + "</Row>";
+      })
+      .join("\n");
+
+    return (
+      '<Worksheet ss:Name="' +
+      escapeXmlCell(sheetName) +
+      '">' +
+      "<Table>" +
+      colsXml +
+      '<Row ss:Height="24">' +
+      headerCells +
+      "</Row>" +
+      bodyRows +
+      "</Table>" +
+      "</Worksheet>"
+    );
+  }
+
+  function exportExcel() {
+    const data = buildSheetExportPayload();
+    const rsvpHeaders = [
+      "RSVP Date (SGT)",
+      "Party / Group",
+      "Guest Name",
+      "Status",
+      "Dietary",
+      "Glasshouse Table",
+      "Table Label",
+      "Contact",
+      "Notes",
+    ];
+    const tableHeaders = [
+      "Glasshouse Table",
+      "Table Label",
+      "Seated",
+      "Capacity",
+      "Open Seats",
+      "Dietary Summary",
+      "Seated Guests",
+    ];
+
+    const workbookXml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<?mso-application progid="Excel.Sheet"?>\n' +
+      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n' +
+      ' xmlns:o="urn:schemas-microsoft-com:office:office"\n' +
+      ' xmlns:x="urn:schemas-microsoft-com:office:excel"\n' +
+      ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
+      "<Styles>\n" +
+      '  <Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="Calibri" ss:Size="11"/></Style>\n' +
+      '  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#253B61" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>\n' +
+      '  <Style ss:ID="Cell"><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>\n' +
+      "</Styles>\n" +
+      buildExcelWorksheetXml("RSVPs & Seating", rsvpHeaders, data.rsvpRows, [120, 150, 150, 90, 120, 110, 140, 160, 180]) +
+      "\n" +
+      buildExcelWorksheetXml("Table Summary", tableHeaders, data.tableRows, [120, 150, 65, 75, 80, 170, 320]) +
+      "\n</Workbook>";
+
+    const blob = new Blob([workbookXml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "seah-yi-charlene-andaz-seating-plan.xls";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+    showToast("Exported 2-tab Excel workbook (RSVPs & Table Summary).");
+  }
+
   // --------------------------------------------------------------------------
   // Google Sheet Copy (TSV) & Live Apps Script Sync
   // --------------------------------------------------------------------------
@@ -2094,7 +2201,7 @@
     } finally {
       if (syncSheetsBtn) {
         syncSheetsBtn.disabled = false;
-        syncSheetsBtn.textContent = "Sync Now to Google Sheet";
+        syncSheetsBtn.textContent = "Force Re-sync";
       }
     }
   }
@@ -2536,6 +2643,18 @@
   if (copySheetsBtn) {
     copySheetsBtn.addEventListener("click", copyForGoogleSheets);
   }
+  if (modalExportPdfBtn) {
+    modalExportPdfBtn.addEventListener("click", function () {
+      if (sheetsModal) sheetsModal.hidden = true;
+      openBanquetSheetModal();
+      setTimeout(function () {
+        window.print();
+      }, 180);
+    });
+  }
+  if (modalExportExcelBtn) {
+    modalExportExcelBtn.addEventListener("click", exportExcel);
+  }
   if (modalExportCsvBtn) {
     modalExportCsvBtn.addEventListener("click", exportCsv);
   }
@@ -2543,9 +2662,13 @@
     sheetsSyncForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       await syncToGoogleSheet(
-        sheetsWebhookInput ? sheetsWebhookInput.value : "",
-        sheetsUrlInput ? sheetsUrlInput.value : ""
+        sheetsWebhookInput ? sheetsWebhookInput.value : getSavedSheetsWebhook(),
+        sheetsUrlInput ? sheetsUrlInput.value : getSavedSheetUrl()
       );
+    });
+  } else if (syncSheetsBtn) {
+    syncSheetsBtn.addEventListener("click", async function () {
+      await syncToGoogleSheet(getSavedSheetsWebhook(), getSavedSheetUrl());
     });
   }
 
