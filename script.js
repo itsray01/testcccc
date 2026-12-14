@@ -333,7 +333,13 @@
       "rsvp.saveDay": "Save Wedding Day (.ics)",
       "rsvp.updateBtn": "Update Response",
       "rsvp.errName": "Please enter both your first and last name.",
+      "rsvp.errSide": "Please select whether you are from the Groom’s or Bride’s side.",
       "rsvp.errPartner": "Please enter at least one additional guest’s name (or switch to Just Me).",
+      "rsvp.sideLabel": "Guest of (Bride / Groom)",
+      "rsvp.sidePh": "Select Bride’s or Groom’s side...",
+      "rsvp.sideGroom": "Groom’s side (Seah Yi)",
+      "rsvp.sideBride": "Bride’s side (Charlene)",
+      "rsvp.sideBoth": "Both (Seah Yi & Charlene)",
       "rsvp.confirmYesTitle": "We Can’t Wait to Celebrate, {name}!",
       "rsvp.confirmYesSub": "Your RSVP for Saturday, 12 June 2027 at Andaz by Hyatt has been saved.",
       "rsvp.confirmNoTitle": "Thank You for Letting Us Know, {name}",
@@ -662,7 +668,13 @@
       "rsvp.saveDay": "保存婚礼日程 (.ics)",
       "rsvp.updateBtn": "修改回复",
       "rsvp.errName": "请填写您的名字与姓氏。",
+      "rsvp.errSide": "请选择您是男方或女方亲友。",
       "rsvp.errPartner": "请至少填写一位同行宾客的姓名（或选择“仅我一人”）。",
+      "rsvp.sideLabel": "受邀方（男方 / 女方）",
+      "rsvp.sidePh": "请选择男方或女方亲友...",
+      "rsvp.sideGroom": "男方亲友（Seah Yi）",
+      "rsvp.sideBride": "女方亲友（Charlene）",
+      "rsvp.sideBoth": "双方共同好友（Seah Yi & Charlene）",
       "rsvp.confirmYesTitle": "期待与您相见，{name}！",
       "rsvp.confirmYesSub": "已记录您于 2027年6月12日 新加坡安达仕酒店（Andaz by Hyatt）的出席回复。",
       "rsvp.confirmNoTitle": "感谢您的回复，{name}",
@@ -3452,6 +3464,8 @@
     document.getElementById("rsvp-first-name").value = data.firstName || "";
     document.getElementById("rsvp-last-name").value = data.lastName || "";
     document.getElementById("rsvp-contact").value = data.contact || "";
+    const rsvpSideEl = document.getElementById("rsvp-side");
+    if (rsvpSideEl && data.side) rsvpSideEl.value = data.side;
     document.getElementById("rsvp-attending-yes").checked = data.attendance !== "declining";
     document.getElementById("rsvp-attending-no").checked = data.attendance === "declining";
     const hasMembers = Array.isArray(data.members) && data.members.length > 0;
@@ -3474,6 +3488,11 @@
   async function saveRsvpToSupabaseOrAdminLocal(payload) {
     const fullName = payload.firstName + " " + payload.lastName;
     const isAttending = payload.attendance === "attending";
+    const combinedNotes = payload.side
+      ? payload.note
+        ? payload.side + " · " + payload.note
+        : payload.side
+      : payload.note || "";
     const allGuests = [
       { full_name: fullName, is_primary: true, dietary: isAttending ? payload.dietary || "none" : "none" },
     ];
@@ -3506,7 +3525,7 @@
                 group_name: derivedGroupName,
                 primary_contact: payload.contact || "",
                 attending: isAttending,
-                notes: payload.note || "",
+                notes: combinedNotes,
               }),
             }
           );
@@ -3535,7 +3554,7 @@
               group_name: derivedGroupName,
               primary_contact: payload.contact || "",
               attending: isAttending,
-              notes: payload.note || "",
+              notes: combinedNotes,
             }),
           });
           if (grpRes.ok) {
@@ -3590,7 +3609,7 @@
             groupName: derivedGroupName,
             attending: isAttending,
             contact: payload.contact || "",
-            notes: payload.note || "",
+            notes: combinedNotes,
             guests: allGuests.map(function (g) {
               return {
                 full_name: g.full_name,
@@ -3621,7 +3640,7 @@
         group_name: derivedGroupName,
         primary_contact: payload.contact || "",
         attending: isAttending,
-        notes: payload.note || "",
+        notes: combinedNotes,
         created_at: payload.submittedAt,
         guests: allGuests.map(function (g, idx) {
           return {
@@ -3667,6 +3686,8 @@
     const firstName = document.getElementById("rsvp-first-name").value.trim();
     const lastName = document.getElementById("rsvp-last-name").value.trim();
     const contact = document.getElementById("rsvp-contact").value.trim();
+    const sideEl = document.getElementById("rsvp-side");
+    const side = sideEl ? sideEl.value.trim() : "";
     const attendance = document.getElementById("rsvp-attending-yes").checked
       ? "attending"
       : "declining";
@@ -3678,6 +3699,13 @@
     if (!firstName || !lastName) {
       rsvpError.textContent = t("rsvp.errName");
       rsvpError.classList.add("is-visible");
+      return;
+    }
+
+    if (!side) {
+      rsvpError.textContent = t("rsvp.errSide");
+      rsvpError.classList.add("is-visible");
+      if (sideEl) sideEl.focus();
       return;
     }
 
@@ -3703,6 +3731,7 @@
       firstName: firstName,
       lastName: lastName,
       contact: contact,
+      side: side,
       attendance: attendance,
       groupName: attendance === "attending" && hasParty ? groupName : "",
       members: attendance === "attending" && hasParty ? members : [],

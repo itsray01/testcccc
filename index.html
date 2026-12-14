@@ -1093,6 +1093,26 @@
               </div>
 
               <div class="form-group">
+                <label class="form-label" for="rsvp-side">
+                  <span data-i18n="rsvp.sideLabel">Guest of (Bride / Groom)</span>
+                </label>
+                <select class="form-select" id="rsvp-side" name="side" required>
+                  <option value="" disabled selected data-i18n="rsvp.sidePh">
+                    Select Bride&rsquo;s or Groom&rsquo;s side...
+                  </option>
+                  <option value="Groom's side (Seah Yi)" data-i18n="rsvp.sideGroom">
+                    Groom&rsquo;s side (Seah Yi)
+                  </option>
+                  <option value="Bride's side (Charlene)" data-i18n="rsvp.sideBride">
+                    Bride&rsquo;s side (Charlene)
+                  </option>
+                  <option value="Both (Seah Yi & Charlene)" data-i18n="rsvp.sideBoth">
+                    Both (Seah Yi &amp; Charlene)
+                  </option>
+                </select>
+              </div>
+
+              <div class="form-group">
                 <span class="form-label" data-i18n="rsvp.attendingQ">Will you be attending?</span>
                 <div class="choice-grid">
                   <label class="choice-card">
@@ -1479,7 +1499,7 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=29"></script>
+    <script src="script.js?v=30"></script>
 
     <!-- Vercel Web Analytics -->
     <script>
