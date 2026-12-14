@@ -2044,6 +2044,22 @@ a {
   letter-spacing: 0.08em;
   color: var(--ink-muted);
   background: var(--bg-cream);
+  white-space: nowrap;
+}
+
+.bq-diet-table .bq-col-table,
+.bq-diet-table .bq-col-guest,
+.bq-diet-table .bq-col-diet {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.bq-diet-table .bq-col-diet .tag--diet {
+  white-space: nowrap;
+}
+
+.bq-diet-table .bq-col-notes--empty {
+  color: #9aa3b5;
 }
 
 .bq-tables-grid {

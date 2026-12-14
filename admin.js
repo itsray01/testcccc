@@ -1613,6 +1613,27 @@
       .join("");
   }
 
+  function parseGroupSideAndNote(rawNotes) {
+    const raw = String(rawNotes || "").trim();
+    if (!raw) return { side: "", note: "" };
+
+    const patterns = [
+      { re: /^bride['’]?s\s+side(?:\s*\([^)]*\)|\s+family|\s+friends)?\s*(?:[·•—–\-|:,]\s*)?/i, side: "Bride's side" },
+      { re: /^groom['’]?s\s+side(?:\s*\([^)]*\)|\s+family|\s+friends)?\s*(?:[·•—–\-|:,]\s*)?/i, side: "Groom's side" },
+      { re: /^both\s*\([^)]*\)\s*(?:[·•—–\-|:,]\s*)?/i, side: "Both" },
+      { re: /^seah\s*yi\s*(?:&|and)\s*charlene['’]?s\s+friends\s*(?:[·•—–\-|:,]\s*)?/i, side: "Mutual friends" },
+    ];
+
+    for (let i = 0; i < patterns.length; i++) {
+      if (patterns[i].re.test(raw)) {
+        const cleaned = raw.replace(patterns[i].re, "").trim();
+        return { side: patterns[i].side, note: cleaned };
+      }
+    }
+
+    return { side: "", note: raw };
+  }
+
   function openBanquetSheetModal() {
     if (!banquetSheetModal || !banquetSheetBody) return;
 
@@ -1695,26 +1716,33 @@
       "</div>";
 
     const specialRosterHtml = specialDietRows.length
-      ? '<table class="bq-diet-table"><thead><tr><th>Table</th><th>Guest Name</th><th>Dietary Requirement</th><th>Party</th><th>Notes</th></tr></thead><tbody>' +
+      ? '<table class="bq-diet-table"><thead><tr><th class="bq-col-table">Table</th><th class="bq-col-guest">Guest Name</th><th class="bq-col-diet">Dietary Requirement</th><th class="bq-col-party">Party</th><th class="bq-col-notes">Notes</th></tr></thead><tbody>' +
         specialDietRows
           .map(function (item) {
             const tb = item.guest.table_id ? getTableMeta(item.guest.table_id) : null;
+            const parsedNote = parseGroupSideAndNote(item.group.notes);
+            const dietKey = item.guest.dietary || "other";
+            const dietClass = "tag tag--diet tag--diet-" + escapeHtml(dietKey);
             return (
               "<tr>" +
-              "<td><strong>" +
+              '<td class="bq-col-table"><strong>' +
               escapeHtml(tb ? tb.display : "Unseated") +
               "</strong></td>" +
-              "<td>" +
+              '<td class="bq-col-guest">' +
               escapeHtml(item.guest.full_name) +
               "</td>" +
-              "<td><strong class=\"tag tag--diet\">" +
-              escapeHtml(DIETARY_LABELS[item.guest.dietary] || item.guest.dietary) +
+              '<td class="bq-col-diet"><strong class="' +
+              dietClass +
+              '">' +
+              escapeHtml(DIETARY_LABELS[dietKey] || dietKey) +
               "</strong></td>" +
-              "<td>" +
+              '<td class="bq-col-party">' +
               escapeHtml(item.group.group_name) +
               "</td>" +
-              "<td>" +
-              escapeHtml(item.group.notes || "—") +
+              '<td class="bq-col-notes' +
+              (parsedNote.note ? "" : " bq-col-notes--empty") +
+              '">' +
+              escapeHtml(parsedNote.note || "—") +
               "</td>" +
               "</tr>"
             );
@@ -1839,7 +1867,7 @@
   // --------------------------------------------------------------------------
   function exportCsv() {
     const rows = [
-      ["Table", "Table Label", "Party Group", "Guest Name", "Attendance", "Dietary", "Contact", "Notes"],
+      ["Table", "Table Label", "Party Group", "Side", "Guest Name", "Attendance", "Dietary", "Contact", "Notes"],
     ];
 
     const all = [];
@@ -1859,15 +1887,17 @@
     all.forEach(function (item) {
       const tId = item.guest.table_id || "";
       const tMeta = tId ? getTableMeta(tId) : null;
+      const parsed = parseGroupSideAndNote(item.group.notes);
       rows.push([
         tMeta ? tMeta.display : item.group.attending ? "Unseated" : "Declined",
         tId ? tableLabels[tId] || "" : "",
         item.group.group_name || "",
+        parsed.side || "",
         item.guest.full_name || "",
         item.group.attending ? "Attending" : "Declined",
         DIETARY_LABELS[item.guest.dietary] || item.guest.dietary || "Standard",
         item.group.primary_contact || "",
-        item.group.notes || "",
+        parsed.note || "—",
       ]);
     });
 
@@ -1953,6 +1983,7 @@
     const rsvpHeaders = [
       "RSVP Date (SGT)",
       "Party / Group",
+      "Side",
       "Guest Name",
       "Status",
       "Dietary",
@@ -1961,6 +1992,21 @@
       "Contact",
       "Notes",
     ];
+    const excelRsvpRows = data.rsvpRows.map(function (row) {
+      const parsed = parseGroupSideAndNote(row[8]);
+      return [
+        row[0],
+        row[1],
+        parsed.side || "—",
+        row[2],
+        row[3],
+        row[4],
+        row[5],
+        row[6],
+        row[7],
+        parsed.note || "—",
+      ];
+    });
     const tableHeaders = [
       "Glasshouse Table",
       "Table Label",
@@ -1983,7 +2029,7 @@
       '  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#253B61" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>\n' +
       '  <Style ss:ID="Cell"><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>\n' +
       "</Styles>\n" +
-      buildExcelWorksheetXml("RSVPs & Seating", rsvpHeaders, data.rsvpRows, [120, 150, 150, 90, 120, 110, 140, 160, 180]) +
+      buildExcelWorksheetXml("RSVPs & Seating", rsvpHeaders, excelRsvpRows, [120, 150, 100, 140, 85, 120, 110, 130, 155, 200]) +
       "\n" +
       buildExcelWorksheetXml("Table Summary", tableHeaders, data.tableRows, [120, 150, 65, 75, 80, 170, 320]) +
       "\n</Workbook>";
