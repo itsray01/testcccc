@@ -1012,17 +1012,19 @@
           '<div class="party-card__guests">' +
           guestsHtml +
           "</div>" +
-          '<div class="party-card__actions">' +
-          (allAlreadyAtSelected
-            ? '<button type="button" class="seat-party-btn seat-party-btn--secondary js-unseat-party" data-group-id="' +
-              escapeHtml(grp.id) +
-              '">Unseat Party</button>'
-            : '<button type="button" class="seat-party-btn js-seat-party" data-group-id="' +
-              escapeHtml(grp.id) +
-              '">Seat Whole Party &rarr; ' +
-              escapeHtml(selMeta ? selMeta.display : selectedTableId) +
-              "</button>") +
-          "</div>" +
+          (members.length > 1
+            ? '<div class="party-card__actions">' +
+              (allAlreadyAtSelected
+                ? '<button type="button" class="seat-party-btn seat-party-btn--secondary js-unseat-party" data-group-id="' +
+                  escapeHtml(grp.id) +
+                  '">Unseat Party</button>'
+                : '<button type="button" class="seat-party-btn js-seat-party" data-group-id="' +
+                  escapeHtml(grp.id) +
+                  '">Seat Whole Party &rarr; ' +
+                  escapeHtml(selMeta ? selMeta.display : selectedTableId) +
+                  "</button>") +
+              "</div>"
+            : "") +
           "</article>"
         );
       })
