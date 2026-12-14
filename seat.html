@@ -24,7 +24,7 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="seat.css?v=7" />
+    <link rel="stylesheet" href="seat.css?v=8" />
   </head>
   <body>
     <header class="seat-header">
@@ -85,7 +85,7 @@
               type="text"
               id="seat-search-input"
               class="seat-search-input seat-search-input--with-btn"
-              placeholder="Enter your RSVP email, phone, or full name (e.g. Alex Lim)..."
+              placeholder="RSVP email, phone, or full name..."
               autocomplete="off"
               spellcheck="false"
               required
@@ -102,6 +102,25 @@
             No RSVP found. Please enter your exact RSVP email, phone number, or full name as submitted, or ask our reception helpers at the door.
           </p>
         </form>
+
+        <!-- Initial Arrival Guide (hides once a seat result is displayed) -->
+        <div class="seat-arrival-preview" id="seat-arrival-preview">
+          <div class="seat-arrival-item">
+            <span class="seat-arrival-label" data-i18n="arrVenueLabel">Venue</span>
+            <strong class="seat-arrival-value" data-i18n="arrVenueVal">The Glasshouse · Level 3</strong>
+            <span class="seat-arrival-sub" data-i18n="arrVenueSub">Andaz by Hyatt, 5 Fraser St</span>
+          </div>
+          <div class="seat-arrival-item">
+            <span class="seat-arrival-label" data-i18n="arrTimeLabel">Lunch Banquet</span>
+            <strong class="seat-arrival-value" data-i18n="arrTimeVal">12:00 PM Cocktail</strong>
+            <span class="seat-arrival-sub" data-i18n="arrTimeSub">Seated lunch starts 12:30 PM</span>
+          </div>
+          <div class="seat-arrival-item">
+            <span class="seat-arrival-label" data-i18n="arrHelpLabel">Need Help?</span>
+            <strong class="seat-arrival-value" data-i18n="arrHelpVal">Reception Desk</strong>
+            <span class="seat-arrival-sub" data-i18n="arrHelpSub">Our helpers will guide you inside</span>
+          </div>
+        </div>
 
         <!-- Selected Guest Result -->
         <div class="seat-result" id="seat-result" hidden>
@@ -142,7 +161,7 @@
                 <span class="seat-eyebrow" data-i18n="floorplanEyebrow">Level 3 · Andaz by Hyatt</span>
                 <h3 class="seat-map-title" data-i18n="floorplanTitle">Your Location in The Glasshouse</h3>
               </div>
-              <span class="seat-map-legend">
+              <span class="seat-map-legend" id="seat-map-legend">
                 <span class="seat-legend-dot" aria-hidden="true"></span>
                 <span data-i18n="legendHighlight">Your Table</span>
               </span>
@@ -171,7 +190,7 @@
     </footer>
 
     <script src="supabase-config.js"></script>
-    <script src="seat.js?v=6"></script>
+    <script src="seat.js?v=7"></script>
 
     <!-- Vercel Web Analytics -->
     <script>

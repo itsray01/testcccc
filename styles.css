@@ -5442,3 +5442,93 @@ html[lang="zh-SG"] .game-card__desc {
     justify-content: center !important;
   }
 }
+
+/* ==========================================================================
+   Visual Consistency Polish: FAQ Card Backing, Indigo Map Controls,
+   Cohesive Calendar Buttons, Transit Captions & Countdown Contrast
+   ========================================================================== */
+
+/* Porcelain card backing for General Information (#faq) so florals never bleed behind text */
+.faq-list {
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(37, 59, 97, 0.14);
+  border-radius: 18px;
+  padding: 10px 30px 14px;
+  box-shadow: 0 18px 46px -26px rgba(28, 36, 52, 0.22);
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 640px) {
+  .faq-list {
+    padding: 6px 18px 10px;
+    border-radius: 14px;
+  }
+}
+
+/* Unify map Search & Bright/Satellite active state to Chinoiserie Indigo */
+.map-route-btn {
+  background: #253b61 !important;
+  border-color: #253b61 !important;
+  color: #ffffff !important;
+}
+
+.map-route-btn:hover {
+  background: #1b2c4a !important;
+  border-color: #1b2c4a !important;
+}
+
+.map-engine-btn[aria-pressed="true"] {
+  background: #253b61 !important;
+  color: #ffffff !important;
+}
+
+/* Tidy 3-step Bugis MRT transit footer captions */
+.transit-step__foot {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  line-height: 1.45;
+}
+
+/* Unify Google Calendar link to match Add to Calendar (.ics) pill */
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.event-actions .btn--text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 59, 97, 0.2);
+  background: rgba(255, 253, 249, 0.85);
+  color: #253b61;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.event-actions .btn--text:hover {
+  background: #f5f0e5;
+  border-color: #253b61;
+  transform: translateY(-1px);
+}
+
+/* Sharper countdown surfaces and readable labels over porcelain frame */
+.porcelain-countdown .countdown-unit {
+  background: rgba(255, 253, 249, 0.84);
+  border: 1px solid rgba(37, 59, 97, 0.16);
+  box-shadow: 0 8px 22px -16px rgba(28, 36, 52, 0.25);
+}
+
+.porcelain-countdown .countdown-label {
+  color: #42526e;
+  font-weight: 600;
+}
+

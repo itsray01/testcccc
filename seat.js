@@ -61,13 +61,22 @@
         "We are still finalising the seating arrangement for The Glasshouse. Please check back closer to our wedding day!",
       backToInvite: "Return to Wedding Invite",
       searchLabel: "Enter your RSVP email, phone, or full name",
-      searchPlaceholder: "Enter your RSVP email, phone, or full name (e.g. Alex Lim)...",
+      searchPlaceholder: "RSVP email, phone, or full name...",
       findBtn: "Find Seat",
       privacy:
         "For guest privacy, enter your exact RSVP email, phone, or full name — only your own party’s seating details are shown.",
       noMatch:
         "No RSVP found. Please enter your exact RSVP email, phone number, or full name as submitted, or ask our reception helpers at the door.",
       invalidQuery: "Please enter your RSVP email, phone number, or full name.",
+      arrVenueLabel: "Venue",
+      arrVenueVal: "The Glasshouse · Level 3",
+      arrVenueSub: "Andaz by Hyatt, 5 Fraser St",
+      arrTimeLabel: "Lunch Banquet",
+      arrTimeVal: "12:00 PM Cocktail",
+      arrTimeSub: "Seated lunch starts 12:30 PM",
+      arrHelpLabel: "Need Help?",
+      arrHelpVal: "Reception Desk",
+      arrHelpSub: "Our helpers will guide you inside",
       welcome: "Welcome",
       yourTable: "Your Table",
       pending: "Pending",
@@ -90,11 +99,20 @@
       soonCopy: "我们正在整理宴会厅的最终席位安排，请在婚礼临近时再回来查看！",
       backToInvite: "返回婚礼请柬",
       searchLabel: "输入您的 RSVP 邮箱、电话或完整姓名",
-      searchPlaceholder: "请输入 RSVP 邮箱、电话或完整姓名...",
+      searchPlaceholder: "RSVP 邮箱、电话或完整姓名...",
       findBtn: "查询席位",
       privacy: "为保护宾客隐私，需输入准确的 RSVP 邮箱、电话或完整姓名，且仅显示您同行亲友的席位信息。",
       noMatch: "未找到对应的出席记录。请确认您填写的邮箱、电话或完整姓名，或在入场处向接待人员查询。",
       invalidQuery: "请输入您的 RSVP 邮箱、电话号码或完整姓名。",
+      arrVenueLabel: "宴会地点",
+      arrVenueVal: "The Glasshouse · 3楼",
+      arrVenueSub: "新加坡安达仕酒店（Andaz by Hyatt）",
+      arrTimeLabel: "午宴时间",
+      arrTimeVal: "中午 12:00 迎宾酒会",
+      arrTimeSub: "12:30 午宴正式入席",
+      arrHelpLabel: "需要协助？",
+      arrHelpVal: "礼堂接待处",
+      arrHelpSub: "现场接待人员将为您带位",
       welcome: "欢迎莅临",
       yourTable: "您的桌号",
       pending: "待安排",
@@ -117,6 +135,8 @@
   const lookupForm = document.getElementById("seat-lookup-form");
   const searchInput = document.getElementById("seat-search-input");
   const noMatchEl = document.getElementById("seat-no-match");
+  const arrivalPreviewEl = document.getElementById("seat-arrival-preview");
+  const mapLegendEl = document.getElementById("seat-map-legend");
   const resultEl = document.getElementById("seat-result");
   const resWelcome = document.getElementById("res-welcome");
   const resGuestName = document.getElementById("res-guest-name");
@@ -359,7 +379,11 @@
       })
       .join("");
 
+    if (mapLegendEl) {
+      mapLegendEl.hidden = highlightedTables.length === 0;
+    }
     renderFloorplan(highlightedTables);
+    if (arrivalPreviewEl) arrivalPreviewEl.hidden = true;
     resultEl.hidden = false;
   }
 
@@ -378,6 +402,7 @@
         noMatchEl.textContent = t("invalidQuery");
         noMatchEl.hidden = false;
         resultEl.hidden = true;
+        if (arrivalPreviewEl) arrivalPreviewEl.hidden = false;
         selectedGroup = null;
         return;
       }
@@ -410,6 +435,7 @@
         noMatchEl.textContent = t("noMatch");
         noMatchEl.hidden = false;
         resultEl.hidden = true;
+        if (arrivalPreviewEl) arrivalPreviewEl.hidden = false;
         selectedGroup = null;
         return;
       }
@@ -419,7 +445,7 @@
       }
       noMatchEl.hidden = true;
       renderSelectedGroup(matched);
-      resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 

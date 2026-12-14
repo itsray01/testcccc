@@ -4,21 +4,21 @@
    ========================================================================== */
 
 :root {
-  --bg-linen: #f5f1e8;
-  --bg-cream: #faf7f0;
-  --bg-white: #fffdf8;
-  --bg-sand: #ebe4d5;
-  --ink-primary: #272c21;
-  --ink-secondary: #565d4f;
-  --ink-muted: #7e8476;
-  --accent-olive: #3a4430;
-  --accent-olive-hover: #2c3524;
-  --accent-gold: #b0883c;
-  --accent-gold-soft: #f5ecda;
-  --border-subtle: rgba(58, 68, 48, 0.13);
-  --border-medium: rgba(58, 68, 48, 0.24);
-  --shadow-card: 0 12px 30px -16px rgba(39, 44, 33, 0.2);
-  --shadow-soft: 0 18px 46px -22px rgba(39, 44, 33, 0.28);
+  --bg-linen: #f7f4ee;
+  --bg-cream: #fbf9f4;
+  --bg-white: #ffffff;
+  --bg-sand: #ede7db;
+  --ink-primary: #1c2434;
+  --ink-secondary: #4e596e;
+  --ink-muted: #6f7a8f;
+  --accent-olive: #253b61;
+  --accent-olive-hover: #1b2c4a;
+  --accent-gold: #946f2b;
+  --accent-gold-soft: #f6eedc;
+  --border-subtle: rgba(37, 59, 97, 0.13);
+  --border-medium: rgba(37, 59, 97, 0.24);
+  --shadow-card: 0 12px 30px -16px rgba(28, 36, 52, 0.14);
+  --shadow-soft: 0 18px 46px -22px rgba(28, 36, 52, 0.2);
   --font-serif: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   --radius-sm: 6px;
@@ -140,10 +140,10 @@ a {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  position: relative;
   background:
-    radial-gradient(circle at 18% 18%, rgba(176, 136, 60, 0.12), transparent 44%),
-    radial-gradient(circle at 82% 80%, rgba(58, 68, 48, 0.08), transparent 46%),
-    var(--bg-linen);
+    linear-gradient(180deg, rgba(251, 249, 244, 0.9), rgba(247, 244, 238, 0.92)),
+    url("assets/images/porcelain-toile-frame.jpg") center / cover no-repeat;
 }
 
 .gate-screen[hidden] {
@@ -153,12 +153,14 @@ a {
 .gate-card {
   width: 100%;
   max-width: 440px;
-  background: var(--bg-white);
-  border: 1px solid var(--border-subtle);
+  background: rgba(255, 253, 249, 0.97);
+  border: 1px solid rgba(37, 59, 97, 0.18);
+  outline: 1px solid rgba(148, 111, 43, 0.25);
+  outline-offset: -7px;
   border-radius: var(--radius-lg);
-  padding: 36px 32px 30px;
+  padding: 40px 34px 32px;
   text-align: center;
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 24px 60px -24px rgba(28, 36, 52, 0.24);
 }
 
 .gate-monogram {
@@ -503,11 +505,17 @@ a {
    ========================================================================== */
 .seating-workspace {
   display: grid;
-  grid-template-columns: clamp(320px, 25vw, 480px) minmax(480px, 1fr) clamp(320px, 25vw, 480px);
-  gap: 16px;
+  grid-template-columns: minmax(244px, 0.88fr) minmax(360px, 1.24fr) minmax(260px, 0.92fr);
+  gap: 14px;
   align-items: stretch;
   height: calc(100vh - 204px);
   min-height: 640px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.seating-workspace > * {
+  min-width: 0;
 }
 
 .seating-workspace[hidden],
@@ -519,8 +527,9 @@ a {
   background: var(--bg-white);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 16px 18px;
+  padding: 16px;
   box-shadow: var(--shadow-card);
+  min-width: 0;
 }
 
 .seating-workspace > .studio-panel {
@@ -995,14 +1004,14 @@ a {
 }
 
 .fp-table.is-full {
-  background: #3a4430;
+  background: var(--accent-olive);
   border-color: #caa256;
   color: #ffffff;
 }
 
 .fp-table.is-selected {
   z-index: 20;
-  box-shadow: 0 0 0 4px rgba(176, 136, 60, 0.45), 0 10px 24px -6px rgba(39, 44, 33, 0.45);
+  box-shadow: 0 0 0 4px rgba(148, 111, 43, 0.45), 0 10px 24px -6px rgba(28, 36, 52, 0.4);
   transform: translate(-50%, -50%) scale(1.09);
 }
 
@@ -1083,7 +1092,7 @@ a {
 .capacity-meter__fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #b0883c, #3a4430);
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-olive));
   transition: width 0.25s ease;
 }
 
@@ -2639,9 +2648,9 @@ a {
 }
 
 .tag--diet-other {
-  background: #f3e8ff !important;
-  color: #6b21a8 !important;
-  border-color: #c084fc !important;
+  background: #edf1f7 !important;
+  color: #253b61 !important;
+  border-color: #94a3b8 !important;
 }
 
 .guest-mini-row--diet {
@@ -2656,10 +2665,31 @@ a {
   color: #182336 !important;
 }
 
+.admin-shell--sidebar .admin-main-wrap {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+@media (max-width: 1280px) {
+  .admin-shell--sidebar .seating-workspace {
+    grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.35fr);
+    height: auto;
+  }
+
+  .admin-shell--sidebar .seating-workspace > .studio-panel:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Responsive: Collapses Sidebar Cleanly on Tablets & Phones */
 @media (max-width: 1024px) {
   .admin-shell--sidebar {
     flex-direction: column;
+  }
+
+  .admin-shell--sidebar .seating-workspace {
+    grid-template-columns: 1fr;
+    height: auto;
   }
 
   .admin-sidebar {

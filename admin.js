@@ -1592,15 +1592,17 @@
           (grp.notes ? '<span class="tag">' + escapeHtml(grp.notes.slice(0, 42)) + "</span>" : "") +
           "</div>" +
           "</div>" +
-          '<button type="button" class="checkin-party-btn js-checkin-party' +
-          (allArrived ? " is-done" : "") +
-          '" data-guest-ids="' +
-          escapeHtml(memberIdsAttr) +
-          '" data-all-arrived="' +
-          (allArrived ? "1" : "0") +
-          '">' +
-          (allArrived ? "All Arrived &#10003;" : "Check In Party") +
-          "</button>" +
+          (members.length > 1
+            ? '<button type="button" class="checkin-party-btn js-checkin-party' +
+              (allArrived ? " is-done" : "") +
+              '" data-guest-ids="' +
+              escapeHtml(memberIdsAttr) +
+              '" data-all-arrived="' +
+              (allArrived ? "1" : "0") +
+              '">' +
+              (allArrived ? "All Arrived &#10003;" : "Check In Party") +
+              "</button>"
+            : "") +
           "</div>" +
           '<div class="checkin-guests">' +
           rowsHtml +
