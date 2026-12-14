@@ -3228,4 +3228,40 @@ a {
   background: rgba(37, 59, 97, 0.34);
 }
 
+/* 8. Crisp Architectural Corners (replaces bubbly 999px pills) */
+.btn,
+.btn--lg-action,
+.sync-status-btn,
+.db-status-btn,
+.seat-toggle-card {
+  border-radius: 7px !important;
+}
+
+.filter-pill,
+.js-edit-party,
+.checkin-party-btn,
+.checkin-toggle-btn,
+.checkin-table-pill,
+.admin-nav-item,
+.admin-tool-item,
+.seat-party-btn,
+.admin-shell--sidebar .js-edit-group,
+.admin-shell--sidebar .js-tracker-edit,
+.admin-shell--sidebar .js-seat-group,
+.admin-shell--sidebar .js-delete-group,
+.admin-shell--sidebar .js-tracker-delete {
+  border-radius: 6px !important;
+}
+
+.panel-count,
+.admin-nav-badge {
+  border-radius: 5px !important;
+}
+
+.tag,
+.tag--diet {
+  border-radius: 3px !important;
+}
+
+
 
