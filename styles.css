@@ -5532,3 +5532,22 @@ html[lang="zh-SG"] .game-card__desc {
   font-weight: 600;
 }
 
+.wish-empty-state {
+  grid-column: 1 / -1;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px dashed rgba(37, 59, 97, 0.22);
+  border-radius: 16px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.wish-empty-state__copy {
+  margin: 0;
+  font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+  font-size: 20px;
+  font-style: italic;
+  color: #4e596e;
+  line-height: 1.5;
+}
+
+

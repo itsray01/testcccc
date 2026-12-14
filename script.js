@@ -383,6 +383,8 @@
       "wishes.filterPhotos": "Photos",
       "wishes.filterNotes": "Notes",
       "wishes.close": "Close",
+      "wishes.emptyAll": "Be the first to leave a warm blessing or photo for Seah Yi & Charlene.",
+      "wishes.emptyFilter": "No wishes in this category yet.",
       "footer.meta": "Seah Yi & Charlene · 12 June 2027 · <strong>Andaz by Hyatt</strong>",
     },
     zh: {
@@ -710,6 +712,8 @@
       "wishes.filterPhotos": "含照片",
       "wishes.filterNotes": "文字",
       "wishes.close": "关闭",
+      "wishes.emptyAll": "成为第一位为新人送上温暖祝福或照片的宾客吧。",
+      "wishes.emptyFilter": "此分类下暂无祝福留言。",
       "footer.meta": "Seah Yi & Charlene · 2027年6月12日 · <strong>新加坡安达仕酒店（Andaz by Hyatt）</strong>",
     },
   };
@@ -3942,13 +3946,9 @@
       const stored = localStorage.getItem(WISHES_STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const seedMap = {};
-          STARTER_WISHES.forEach(function (s) {
-            seedMap[s.id] = s;
-          });
-          wishesList = parsed.map(function (item) {
-            return seedMap[item.id] ? Object.assign({}, seedMap[item.id], item, seedMap[item.id]) : item;
+        if (Array.isArray(parsed)) {
+          wishesList = parsed.filter(function (item) {
+            return item && !String(item.id || "").startsWith("seed-");
           });
           return;
         }
@@ -3956,7 +3956,7 @@
     } catch (e) {
       // ignore
     }
-    wishesList = STARTER_WISHES.slice();
+    wishesList = [];
   }
 
   function saveLocalWishes() {
@@ -3995,6 +3995,17 @@
       count === 1
         ? t("wishes.countSingular")
         : t("wishes.countPlural").replace("{n}", String(count));
+
+    if (filtered.length === 0) {
+      const emptyCopy = wishesList.length === 0 ? t("wishes.emptyAll") : t("wishes.emptyFilter");
+      wishesGrid.innerHTML =
+        '<div class="wish-empty-state">' +
+        '<p class="wish-empty-state__copy">' +
+        escapeHtml(emptyCopy) +
+        "</p>" +
+        "</div>";
+      return;
+    }
 
     wishesGrid.innerHTML = filtered
       .map(function (item) {
@@ -4073,7 +4084,7 @@
         );
         if (res.ok) {
           const rows = await res.json();
-          if (Array.isArray(rows) && rows.length > 0) {
+          if (Array.isArray(rows)) {
             wishesList = rows.map(function (r) {
               const parsed = parseWishMessage(r.message);
               return {
