@@ -1012,7 +1012,7 @@
           '<div class="party-card__guests">' +
           guestsHtml +
           "</div>" +
-          (members.length > 1
+          (gList.length > 1
             ? '<div class="party-card__actions">' +
               (allAlreadyAtSelected
                 ? '<button type="button" class="seat-party-btn seat-party-btn--secondary js-unseat-party" data-group-id="' +
