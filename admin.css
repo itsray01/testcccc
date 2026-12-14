@@ -1980,21 +1980,85 @@ a {
 
 .bq-summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 22px;
 }
 
 .bq-stat {
   border: 1px solid var(--border-subtle);
+  border-top: 3px solid rgba(37, 59, 97, 0.22);
   border-radius: 10px;
   padding: 10px 12px;
   background: var(--bg-cream);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-.bq-stat--highlight {
-  background: #fdf6e9;
-  border-color: rgba(176, 136, 60, 0.45);
+.bq-stat--standard {
+  background: #f5f7fb;
+  border-color: rgba(37, 59, 97, 0.22);
+  border-top-color: #253b61;
+}
+
+.bq-stat--standard .bq-stat__label,
+.bq-stat--standard .bq-stat__val {
+  color: #253b61;
+}
+
+.bq-stat--vegetarian {
+  background: #f2fbf5;
+  border-color: rgba(21, 128, 61, 0.25);
+  border-top-color: #15803d;
+}
+
+.bq-stat--vegetarian .bq-stat__label,
+.bq-stat--vegetarian .bq-stat__val {
+  color: #14532d;
+}
+
+.bq-stat--halal {
+  background: #fff8f1;
+  border-color: rgba(194, 65, 12, 0.28);
+  border-top-color: #c2410c;
+}
+
+.bq-stat--halal .bq-stat__label,
+.bq-stat--halal .bq-stat__val {
+  color: #7c2d12;
+}
+
+.bq-stat--seafood {
+  background: #fff5f6;
+  border-color: rgba(190, 18, 60, 0.28);
+  border-top-color: #be123c;
+}
+
+.bq-stat--seafood .bq-stat__label,
+.bq-stat--seafood .bq-stat__val {
+  color: #881337;
+}
+
+.bq-stat--kids {
+  background: #f3f8ff;
+  border-color: rgba(37, 99, 235, 0.28);
+  border-top-color: #2563eb;
+}
+
+.bq-stat--kids .bq-stat__label,
+.bq-stat--kids .bq-stat__val {
+  color: #1e3a8a;
+}
+
+.bq-stat--other {
+  background: #f6f3ec;
+  border-color: rgba(148, 111, 43, 0.3);
+  border-top-color: #946f2b;
+}
+
+.bq-stat--other .bq-stat__label,
+.bq-stat--other .bq-stat__val {
+  color: #6f511c;
 }
 
 .bq-stat__label {

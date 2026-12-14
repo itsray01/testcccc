@@ -1685,31 +1685,31 @@
       '<div class="bq-stat"><span class="bq-stat__label">Seated</span><strong class="bq-stat__val">' +
       seatedCount +
       "</strong></div>" +
-      '<div class="bq-stat"><span class="bq-stat__label">Standard Meal</span><strong class="bq-stat__val">' +
+      '<div class="bq-stat bq-stat--standard"><span class="bq-stat__label">Standard Meal</span><strong class="bq-stat__val">' +
       dietCounts.none +
       "</strong></div>" +
-      '<div class="bq-stat' +
-      (dietCounts.vegetarian ? " bq-stat--highlight" : "") +
+      '<div class="bq-stat bq-stat--vegetarian' +
+      (dietCounts.vegetarian ? " is-active" : "") +
       '"><span class="bq-stat__label">Vegetarian</span><strong class="bq-stat__val">' +
       dietCounts.vegetarian +
       "</strong></div>" +
-      '<div class="bq-stat' +
-      (dietCounts.halal ? " bq-stat--highlight" : "") +
+      '<div class="bq-stat bq-stat--halal' +
+      (dietCounts.halal ? " is-active" : "") +
       '"><span class="bq-stat__label">Halal / No Pork</span><strong class="bq-stat__val">' +
       dietCounts.halal +
       "</strong></div>" +
-      '<div class="bq-stat' +
-      (dietCounts.seafood ? " bq-stat--highlight" : "") +
+      '<div class="bq-stat bq-stat--seafood' +
+      (dietCounts.seafood ? " is-active" : "") +
       '"><span class="bq-stat__label">Seafood Allergy</span><strong class="bq-stat__val">' +
       dietCounts.seafood +
       "</strong></div>" +
-      '<div class="bq-stat' +
-      (dietCounts.kids ? " bq-stat--highlight" : "") +
+      '<div class="bq-stat bq-stat--kids' +
+      (dietCounts.kids ? " is-active" : "") +
       '"><span class="bq-stat__label">Kids / Baby Chair</span><strong class="bq-stat__val">' +
       dietCounts.kids +
       "</strong></div>" +
-      '<div class="bq-stat' +
-      (dietCounts.other ? " bq-stat--highlight" : "") +
+      '<div class="bq-stat bq-stat--other' +
+      (dietCounts.other ? " is-active" : "") +
       '"><span class="bq-stat__label">Special Diet</span><strong class="bq-stat__val">' +
       dietCounts.other +
       "</strong></div>" +
