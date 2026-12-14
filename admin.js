@@ -2645,13 +2645,20 @@
   if (copySheetsBtn) {
     copySheetsBtn.addEventListener("click", copyForGoogleSheets);
   }
+  function printBanquetSheet() {
+    document.body.classList.add("printing-banquet-sheet");
+    const cleanup = function () {
+      document.body.classList.remove("printing-banquet-sheet");
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    window.print();
+  }
+
   if (modalExportPdfBtn) {
     modalExportPdfBtn.addEventListener("click", function () {
       if (sheetsModal) sheetsModal.hidden = true;
       openBanquetSheetModal();
-      setTimeout(function () {
-        window.print();
-      }, 180);
+      setTimeout(printBanquetSheet, 180);
     });
   }
   if (modalExportExcelBtn) {
@@ -2761,15 +2768,7 @@
   }
 
   if (printBanquetBtn) {
-    printBanquetBtn.addEventListener("click", function () {
-      document.body.classList.add("printing-banquet-sheet");
-      const cleanup = function () {
-        document.body.classList.remove("printing-banquet-sheet");
-      };
-      window.addEventListener("afterprint", cleanup, { once: true });
-      window.print();
-      setTimeout(cleanup, 1500);
-    });
+    printBanquetBtn.addEventListener("click", printBanquetSheet);
   }
 
   // Reception Check-in Filters, Search, Keyboard Shortcut & Toggles

@@ -2122,18 +2122,27 @@ a {
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
   body.printing-banquet-sheet > *:not(#banquet-sheet-modal) {
     display: none !important;
   }
 
   body.printing-banquet-sheet {
     background: #ffffff !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   body.printing-banquet-sheet #banquet-sheet-modal {
     position: static !important;
     inset: auto !important;
     display: block !important;
+    height: auto !important;
+    overflow: visible !important;
     background: #ffffff !important;
     padding: 0 !important;
   }
@@ -2142,9 +2151,11 @@ a {
     max-width: none !important;
     width: 100% !important;
     max-height: none !important;
+    height: auto !important;
     box-shadow: none !important;
     border: 0 !important;
     overflow: visible !important;
+    padding: 0 !important;
   }
 
   body.printing-banquet-sheet .no-print {
@@ -2158,6 +2169,21 @@ a {
 
   body.printing-banquet-sheet .bq-tables-grid {
     grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  body.printing-banquet-sheet .bq-table-card,
+  body.printing-banquet-sheet .bq-summary-grid,
+  body.printing-banquet-sheet .bq-kpi,
+  body.printing-banquet-sheet .bq-diet-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.printing-banquet-sheet .bq-section-title,
+  body.printing-banquet-sheet h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
   body.printing-banquet-sheet .tag--diet,
