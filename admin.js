@@ -2033,6 +2033,14 @@
       });
     });
 
+    // Sort chronologically (oldest -> newest) so live appended RSVPs at the bottom stay in exact order
+    all.sort(function (a, b) {
+      const ta = a.group.created_at ? new Date(a.group.created_at).getTime() : 0;
+      const tb = b.group.created_at ? new Date(b.group.created_at).getTime() : 0;
+      if (ta !== tb) return ta - tb;
+      return (a.group.group_name || "").localeCompare(b.group.group_name || "");
+    });
+
     const rsvpRows = all.map(function (item) {
       const tId = item.guest.table_id || "";
       const tMeta = tId ? getTableMeta(tId) : null;
