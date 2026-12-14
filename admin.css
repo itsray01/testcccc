@@ -2054,8 +2054,54 @@ a {
   width: 1%;
 }
 
-.bq-diet-table .bq-col-diet .tag--diet {
+.bq-diet-table .bq-col-diet .tag--diet,
+.bq-diet-table .bq-diet-stamp {
   white-space: nowrap;
+}
+
+.bq-diet-stamp {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid rgba(37, 59, 97, 0.25);
+  background: #fbf9f4;
+  color: #1c2434;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.bq-diet-stamp--kids {
+  border-color: rgba(37, 99, 235, 0.35);
+  background: #f8fbff;
+  color: #1e3a8a;
+}
+
+.bq-diet-stamp--seafood {
+  border-color: rgba(190, 18, 60, 0.35);
+  background: #fff8f9;
+  color: #881337;
+}
+
+.bq-diet-stamp--halal {
+  border-color: rgba(194, 65, 12, 0.35);
+  background: #fffaf5;
+  color: #7c2d12;
+}
+
+.bq-diet-stamp--vegetarian {
+  border-color: rgba(21, 128, 61, 0.35);
+  background: #f6fdf8;
+  color: #14532d;
+}
+
+.bq-diet-stamp--other {
+  border-color: rgba(37, 59, 97, 0.32);
+  background: #f4f6fa;
+  color: #253b61;
 }
 
 .bq-diet-table .bq-col-notes--empty {

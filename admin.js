@@ -1722,7 +1722,7 @@
             const tb = item.guest.table_id ? getTableMeta(item.guest.table_id) : null;
             const parsedNote = parseGroupSideAndNote(item.group.notes);
             const dietKey = item.guest.dietary || "other";
-            const dietClass = "tag tag--diet tag--diet-" + escapeHtml(dietKey);
+            const dietClass = "bq-diet-stamp bq-diet-stamp--" + escapeHtml(dietKey);
             return (
               "<tr>" +
               '<td class="bq-col-table"><strong>' +
@@ -1731,11 +1731,11 @@
               '<td class="bq-col-guest">' +
               escapeHtml(item.guest.full_name) +
               "</td>" +
-              '<td class="bq-col-diet"><strong class="' +
+              '<td class="bq-col-diet"><span class="' +
               dietClass +
               '">' +
               escapeHtml(DIETARY_LABELS[dietKey] || dietKey) +
-              "</strong></td>" +
+              "</span></td>" +
               '<td class="bq-col-party">' +
               escapeHtml(item.group.group_name) +
               "</td>" +
