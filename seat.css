@@ -561,7 +561,7 @@ body {
   position: relative;
   width: 100%;
   max-width: 640px;
-  aspect-ratio: 851 / 1028;
+  aspect-ratio: 785 / 874;
   user-select: none;
 }
 
@@ -575,7 +575,7 @@ body {
 
 .seat-stage-label {
   position: absolute;
-  top: 18.6%;
+  top: 18.4%;
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: clamp(10px, 1.8vw, 14px);
@@ -609,18 +609,18 @@ body {
 }
 
 .seat-fp-table--round {
-  width: 9.2%;
-  height: 7.6%;
+  width: 8.4%;
+  height: 7.55%;
 }
 
 .seat-fp-table--vip {
-  width: 9.8%;
-  height: 8.1%;
+  width: 8.9%;
+  height: 8%;
 }
 
 .seat-fp-table--long {
-  width: 6.4%;
-  height: 42.5%;
+  width: 5.6%;
+  height: 42%;
   border-radius: 10px;
 }
 
