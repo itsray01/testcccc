@@ -921,9 +921,9 @@ a {
 .floorplan-stage {
   position: relative;
   container-type: inline-size;
-  width: min(100cqw, calc(100cqh * 0.7343));
+  width: min(100cqw, calc(100cqh * 0.8278));
   max-width: 100%;
-  aspect-ratio: 738 / 1005;
+  aspect-ratio: 851 / 1028;
   border-radius: 8px;
   overflow: hidden;
   user-select: none;
@@ -939,9 +939,9 @@ a {
 .floorplan-stage-label {
   position: absolute;
   left: 50%;
-  top: 17.6%;
+  top: 18.6%;
   transform: translate(-50%, -50%);
-  font-size: clamp(10px, 2.15cqw, 15.5px);
+  font-size: clamp(10px, 2.05cqw, 15px);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #5c4b2c;
@@ -973,29 +973,37 @@ a {
 }
 
 .fp-table--round {
-  width: 9.8%;
+  width: 9.2%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
 }
 
 .fp-table--vip {
-  width: 10.6%;
+  width: 9.8%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   border-width: 2.3px;
 }
 
 .fp-table--long {
-  width: 7.4%;
-  height: 30.2%;
-  border-radius: 12px;
+  width: 6.4%;
+  height: 42.5%;
+  border-radius: 10px;
   gap: 4px;
+}
+
+.fp-table.is-not-recommended {
+  border-style: dashed;
+  border-color: rgba(154, 52, 18, 0.45);
+  background: rgba(255, 248, 244, 0.88);
+  opacity: 0.82;
 }
 
 .fp-table:hover {
   transform: translate(-50%, -50%) scale(1.07);
   z-index: 15;
   box-shadow: 0 10px 22px -6px rgba(58, 44, 16, 0.42);
+  opacity: 1;
 }
 
 .fp-table.is-partial {

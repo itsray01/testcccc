@@ -18,26 +18,30 @@
   const SHEETS_WEBHOOK_KEY = "seahyi_charlene_sheets_webhook_v1";
   const SHEETS_URL_KEY = "seahyi_charlene_sheets_url_v1";
 
-  // Exact Andaz Singapore — The Glasshouse (Level 3) Floorplan Tables (220 pax total)
+  // Exact Andaz by Hyatt — The Glasshouse (Level 3) 22-Table Layout (260 pax total; Tables 6 & 19 not recommended)
   const GLASSHOUSE_TABLES = [
-    { id: "VIP1", name: "VIP1", display: "Table VIP1", type: "vip", capacity: 10, x: 62.6, y: 31.8 },
-    { id: "VIP2", name: "VIP2", display: "Table VIP2", type: "vip", capacity: 10, x: 38.2, y: 31.8 },
-    { id: "3", name: "3", display: "Long Table 3", type: "long", capacity: 30, x: 39.3, y: 54.6 },
-    { id: "11", name: "11", display: "Long Table 11", type: "long", capacity: 30, x: 61.3, y: 54.6 },
-    { id: "4", name: "4", display: "Table 4", type: "round", capacity: 10, x: 24.8, y: 24.5 },
-    { id: "5", name: "5", display: "Table 5", type: "round", capacity: 10, x: 24.8, y: 36.1 },
-    { id: "6", name: "6", display: "Table 6", type: "round", capacity: 10, x: 24.8, y: 48.9 },
-    { id: "7", name: "7", display: "Table 7", type: "round", capacity: 10, x: 24.8, y: 61.2 },
-    { id: "8", name: "8", display: "Table 8", type: "round", capacity: 10, x: 24.8, y: 73.8 },
-    { id: "9", name: "9", display: "Table 9", type: "round", capacity: 10, x: 11.7, y: 56.2 },
-    { id: "10", name: "10", display: "Table 10", type: "round", capacity: 10, x: 11.7, y: 43.6 },
-    { id: "12", name: "12", display: "Table 12", type: "round", capacity: 10, x: 75.3, y: 25.4 },
-    { id: "13", name: "13", display: "Table 13", type: "round", capacity: 10, x: 75.3, y: 37.2 },
-    { id: "14", name: "14", display: "Table 14", type: "round", capacity: 10, x: 75.3, y: 49.9 },
-    { id: "15", name: "15", display: "Table 15", type: "round", capacity: 10, x: 75.3, y: 62.3 },
-    { id: "16", name: "16", display: "Table 16", type: "round", capacity: 10, x: 75.3, y: 75.1 },
-    { id: "17", name: "17", display: "Table 17", type: "round", capacity: 10, x: 87.9, y: 56.3 },
-    { id: "18", name: "18", display: "Table 18", type: "round", capacity: 10, x: 87.9, y: 43.6 },
+    { id: "VIP1", name: "VIP1", display: "Table VIP1", type: "vip", capacity: 10, x: 62.7, y: 35.1 },
+    { id: "VIP2", name: "VIP2", display: "Table VIP2", type: "vip", capacity: 10, x: 38.0, y: 35.1 },
+    { id: "12", name: "12", display: "Long Table 12", type: "long", capacity: 30, x: 39.2, y: 65.4 },
+    { id: "13", name: "13", display: "Long Table 13", type: "long", capacity: 30, x: 61.5, y: 65.4 },
+    { id: "3", name: "3", display: "Table 3", type: "round", capacity: 10, x: 11.2, y: 62.5 },
+    { id: "4", name: "4", display: "Table 4", type: "round", capacity: 10, x: 11.2, y: 48.2 },
+    { id: "5", name: "5", display: "Table 5", type: "round", capacity: 10, x: 11.4, y: 24.9 },
+    { id: "6", name: "6", display: "Table 6", type: "round", capacity: 10, x: 21.1, y: 16.0, notRecommended: true },
+    { id: "7", name: "7", display: "Table 7", type: "round", capacity: 10, x: 24.4, y: 27.6 },
+    { id: "8", name: "8", display: "Table 8", type: "round", capacity: 10, x: 24.4, y: 40.0 },
+    { id: "9", name: "9", display: "Table 9", type: "round", capacity: 10, x: 24.4, y: 54.4 },
+    { id: "10", name: "10", display: "Table 10", type: "round", capacity: 10, x: 24.4, y: 68.1 },
+    { id: "11", name: "11", display: "Table 11", type: "round", capacity: 10, x: 24.4, y: 82.0 },
+    { id: "14", name: "14", display: "Table 14", type: "round", capacity: 10, x: 75.6, y: 83.4 },
+    { id: "15", name: "15", display: "Table 15", type: "round", capacity: 10, x: 75.6, y: 69.3 },
+    { id: "16", name: "16", display: "Table 16", type: "round", capacity: 10, x: 75.6, y: 55.4 },
+    { id: "17", name: "17", display: "Table 17", type: "round", capacity: 10, x: 75.6, y: 41.0 },
+    { id: "18", name: "18", display: "Table 18", type: "round", capacity: 10, x: 75.6, y: 28.0 },
+    { id: "19", name: "19", display: "Table 19", type: "round", capacity: 10, x: 79.3, y: 16.0, notRecommended: true },
+    { id: "20", name: "20", display: "Table 20", type: "round", capacity: 10, x: 88.8, y: 24.9 },
+    { id: "21", name: "21", display: "Table 21", type: "round", capacity: 10, x: 88.8, y: 48.2 },
+    { id: "22", name: "22", display: "Table 22", type: "round", capacity: 10, x: 88.8, y: 62.5 },
   ];
 
   const DIETARY_LABELS = {
@@ -797,7 +801,7 @@
       .join(" · ");
 
     document.getElementById("kpi-attending").textContent = String(attendingCount);
-    document.getElementById("kpi-capacity-sub").textContent = "of 220 Glasshouse seats";
+    document.getElementById("kpi-capacity-sub").textContent = "of 260 Glasshouse seats";
     document.getElementById("kpi-seated").textContent = String(seatedCount);
     document.getElementById("kpi-seated-pct").textContent = pct + "% assigned";
     document.getElementById("kpi-unseated").textContent = String(unseatedCount);
@@ -827,10 +831,12 @@
             ? "fp-table--vip"
             : "fp-table--round";
 
+      const notRecNote = tb.notRecommended ? " · Not recommended (side of stage)" : "";
       return (
         '<button type="button" class="fp-table ' +
         shapeClass +
         (isFull ? " is-full" : isPartial ? " is-partial" : "") +
+        (tb.notRecommended ? " is-not-recommended" : "") +
         (isSel ? " is-selected" : "") +
         '" data-table-id="' +
         tb.id +
@@ -839,9 +845,9 @@
         "%;top:" +
         tb.y +
         '%;" title="' +
-        escapeHtml(tb.display + (label ? " — " + label : "") + " (" + seated + "/" + tb.capacity + ")") +
+        escapeHtml(tb.display + (label ? " — " + label : "") + " (" + seated + "/" + tb.capacity + ")" + notRecNote) +
         '" aria-label="' +
-        escapeHtml(tb.display + ", " + seated + " of " + tb.capacity + " seats filled") +
+        escapeHtml(tb.display + ", " + seated + " of " + tb.capacity + " seats filled" + notRecNote) +
         '">' +
         '<span class="fp-table__name">' +
         escapeHtml(tb.name) +
@@ -2253,7 +2259,7 @@
         if (sheetsUrlInput) sheetsUrlInput.value = json.sheetUrl;
         updateOpenSheetLink(json.sheetUrl);
       }
-      showToast("Synced " + payload.rsvpRows.length + " guests & 18 tables to Google Sheet!");
+      showToast("Synced " + payload.rsvpRows.length + " guests & 22 tables to Google Sheet!");
     } catch (err) {
       showToast("Could not reach Apps Script URL. Check deployment is set to 'Anyone'.");
     } finally {
