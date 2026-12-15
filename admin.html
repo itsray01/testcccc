@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=25" />
+    <link rel="stylesheet" href="admin.css?v=26" />
   </head>
   <body>
     <!-- Passcode Gate -->
@@ -26,7 +26,7 @@
         <h1 class="gate-title" id="gate-title">Guest Tracker &amp; Glasshouse Seating</h1>
         <p class="gate-desc">
           Manage consolidated RSVP parties, dietary preferences, and table assignments for
-          <strong>The Glasshouse, Andaz by Hyatt</strong> (260 pax).
+          <strong>The Glasshouse, Andaz by Hyatt</strong> (240 pax).
         </p>
 
         <form class="gate-form" id="gate-form">
@@ -96,7 +96,7 @@
                   </svg>
                   <span>Seating Chart</span>
                 </span>
-                <span class="admin-nav-badge">22</span>
+                <span class="admin-nav-badge">20</span>
               </button>
 
               <button
@@ -320,24 +320,25 @@
             <div class="floorplan-canvas-wrap">
               <div class="floorplan-stage" id="floorplan-stage">
                 <img
-                  src="assets/images/glasshouse-floorplan.jpg?v=7"
+                  src="assets/images/glasshouse-floorplan.jpg?v=8"
                   alt="Architectural top-down banquet floorplan of The Glasshouse at Andaz by Hyatt"
                   class="floorplan-img"
-                  width="1570"
-                  height="1748"
+                  width="898"
+                  height="1009"
                   draggable="false"
                 />
                 <div class="floorplan-stage-label" aria-hidden="true">
                   STAGE &middot; 7.32 m &times; 3.70 m
                 </div>
+                <div class="floorplan-band-label" aria-hidden="true">LIVE BAND</div>
                 <div class="floorplan-tables-layer" id="floorplan-tables-layer"></div>
               </div>
             </div>
 
             <div class="floorplan-footer">
               <span class="floorplan-spec">
-                Total: <strong>260 pax</strong> &middot; 2&times; VIP (10) &middot; 2&times; Long
-                (30) &middot; 18&times; Round (10) &middot; <em>Tables 6 &amp; 19 not recommended</em>
+                Total: <strong>240 pax</strong> &middot; 2&times; VIP (10) &middot; 2&times; Long
+                (30) &middot; 16&times; Round (10) &middot; Live Band
               </span>
               <button type="button" class="btn-link" id="reset-demo-btn">
                 Reset List
@@ -683,7 +684,7 @@
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="supabase-config.js"></script>
-    <script src="admin.js?v=22"></script>
+    <script src="admin.js?v=23"></script>
 
     <!-- Vercel Web Analytics -->
     <script>

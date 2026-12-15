@@ -921,9 +921,9 @@ a {
 .floorplan-stage {
   position: relative;
   container-type: inline-size;
-  width: min(100cqw, calc(100cqh * 0.8982));
+  width: min(100cqw, calc(100cqh * 0.89));
   max-width: 100%;
-  aspect-ratio: 785 / 874;
+  aspect-ratio: 898 / 1009;
   border-radius: 8px;
   overflow: hidden;
   user-select: none;
@@ -938,13 +938,27 @@ a {
 
 .floorplan-stage-label {
   position: absolute;
-  left: 50%;
-  top: 18.4%;
+  left: 52%;
+  top: 19.2%;
   transform: translate(-50%, -50%);
   font-size: clamp(6px, 1.7cqw, 15px);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #5c4b2c;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+
+.floorplan-band-label {
+  position: absolute;
+  left: 24.5%;
+  top: 12.6%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(7px, 1.35cqw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #6b5634;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -986,8 +1000,8 @@ a {
 }
 
 .fp-table--long {
-  width: 5.6%;
-  height: 42%;
+  width: 5.5%;
+  height: 40.2%;
   border-radius: 10px;
   gap: 4px;
 }
