@@ -561,28 +561,26 @@ body {
   position: relative;
   width: 100%;
   max-width: 620px;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 738 / 1005;
   user-select: none;
-  transform: scale(1.06);
-  transform-origin: center 50%;
 }
 
 .seat-floorplan-img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   border-radius: 8px;
 }
 
 .seat-stage-label {
   position: absolute;
-  top: 22.8%;
+  top: 17.6%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: clamp(7.5px, 1.3vw, 10.5px);
+  font-size: clamp(8px, 1.45vw, 11.5px);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: #6b5d44;
   pointer-events: none;
   white-space: nowrap;
@@ -611,18 +609,18 @@ body {
 }
 
 .seat-fp-table--round {
-  width: 8.6%;
-  height: 6.5%;
+  width: 9.8%;
+  height: 7.2%;
 }
 
 .seat-fp-table--vip {
-  width: 9.2%;
-  height: 7%;
+  width: 10.6%;
+  height: 7.8%;
 }
 
 .seat-fp-table--long {
-  width: 6.4%;
-  height: 26.8%;
+  width: 7.2%;
+  height: 30.2%;
   border-radius: 10px;
 }
 

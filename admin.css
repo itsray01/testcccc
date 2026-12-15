@@ -921,14 +921,12 @@ a {
 .floorplan-stage {
   position: relative;
   container-type: inline-size;
-  width: min(100cqw, calc(100cqh * 0.75));
+  width: min(100cqw, calc(100cqh * 0.7343));
   max-width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 738 / 1005;
   border-radius: 8px;
-  overflow: visible;
+  overflow: hidden;
   user-select: none;
-  transform: scale(1.07);
-  transform-origin: center 50%;
 }
 
 .floorplan-img {
@@ -941,11 +939,11 @@ a {
 .floorplan-stage-label {
   position: absolute;
   left: 50%;
-  top: 22.8%;
+  top: 17.6%;
   transform: translate(-50%, -50%);
-  font-size: clamp(7.5px, 1.45cqw, 11.5px);
+  font-size: clamp(8px, 1.65cqw, 12.5px);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: #6b5834;
   pointer-events: none;
   white-space: nowrap;
@@ -975,21 +973,21 @@ a {
 }
 
 .fp-table--round {
-  width: 8.8%;
+  width: 9.8%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
 }
 
 .fp-table--vip {
-  width: 9.4%;
+  width: 10.6%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   border-width: 2.3px;
 }
 
 .fp-table--long {
-  width: 7.6%;
-  height: 26.8%;
+  width: 7.4%;
+  height: 30.2%;
   border-radius: 12px;
   gap: 4px;
 }
