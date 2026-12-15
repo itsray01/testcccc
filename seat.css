@@ -561,7 +561,7 @@ body {
   position: relative;
   width: 100%;
   max-width: 640px;
-  aspect-ratio: 898 / 1009;
+  aspect-ratio: 867 / 996;
   container-type: inline-size;
   user-select: none;
 }
@@ -576,8 +576,8 @@ body {
 
 .seat-stage-label {
   position: absolute;
-  top: 19.2%;
-  left: 52%;
+  top: 18.3%;
+  left: 51.4%;
   transform: translate(-50%, -50%);
   font-size: clamp(6px, 1.7cqw, 14px);
   font-weight: 700;
@@ -590,8 +590,8 @@ body {
 
 .seat-band-label {
   position: absolute;
-  left: 24.5%;
-  top: 12.6%;
+  left: 22.8%;
+  top: 11.3%;
   transform: translate(-50%, -50%);
   font-size: clamp(7px, 1.35cqw, 11px);
   font-weight: 700;
@@ -624,18 +624,18 @@ body {
 }
 
 .seat-fp-table--round {
-  width: 8.4%;
-  height: 7.48%;
+  width: 8.5%;
+  height: 7.4%;
 }
 
 .seat-fp-table--vip {
-  width: 8.9%;
-  height: 7.92%;
+  width: 9.0%;
+  height: 7.83%;
 }
 
 .seat-fp-table--long {
-  width: 5.5%;
-  height: 40.2%;
+  width: 5.7%;
+  height: 40.7%;
   border-radius: 10px;
 }
 
