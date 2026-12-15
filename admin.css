@@ -914,19 +914,21 @@ a {
   background: #f8f4e9;
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  padding: 6px;
+  padding: 0;
   overflow: hidden;
 }
 
 .floorplan-stage {
   position: relative;
   container-type: inline-size;
-  width: min(100cqw, calc(100cqh * 0.75));
+  width: min(100cqw, calc(100cqh * 0.78));
   max-width: 100%;
   aspect-ratio: 3 / 4;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
   user-select: none;
+  transform: scale(1.18);
+  transform-origin: center 48%;
 }
 
 .floorplan-img {

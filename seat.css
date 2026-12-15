@@ -553,15 +553,18 @@ body {
   background: #faf7f0;
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  padding: 10px;
+  padding: 0;
+  overflow: hidden;
 }
 
 .seat-floorplan-stage {
   position: relative;
   width: 100%;
-  max-width: 560px;
+  max-width: 660px;
   aspect-ratio: 3 / 4;
   user-select: none;
+  transform: scale(1.14);
+  transform-origin: center 48%;
 }
 
 .seat-floorplan-img {
