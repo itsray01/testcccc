@@ -941,7 +941,7 @@ a {
   left: 50%;
   top: 18.4%;
   transform: translate(-50%, -50%);
-  font-size: clamp(10px, 2.05cqw, 15px);
+  font-size: clamp(6px, 1.7cqw, 15px);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #5c4b2c;
@@ -1661,6 +1661,10 @@ a {
 
   .floorplan-canvas-wrap {
     container-type: normal;
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+    padding: 10px;
   }
 
   .floorplan-stage {

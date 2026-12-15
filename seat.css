@@ -562,6 +562,7 @@ body {
   width: 100%;
   max-width: 640px;
   aspect-ratio: 785 / 874;
+  container-type: inline-size;
   user-select: none;
 }
 
@@ -578,7 +579,7 @@ body {
   top: 18.4%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: clamp(10px, 1.8vw, 14px);
+  font-size: clamp(6px, 1.7cqw, 14px);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #5c4b2c;
