@@ -921,14 +921,14 @@ a {
 .floorplan-stage {
   position: relative;
   container-type: inline-size;
-  width: min(100cqw, calc(100cqh * 0.78));
+  width: min(100cqw, calc(100cqh * 0.75));
   max-width: 100%;
   aspect-ratio: 3 / 4;
   border-radius: 8px;
   overflow: visible;
   user-select: none;
-  transform: scale(1.18);
-  transform-origin: center 48%;
+  transform: scale(1.07);
+  transform-origin: center 50%;
 }
 
 .floorplan-img {
@@ -941,11 +941,11 @@ a {
 .floorplan-stage-label {
   position: absolute;
   left: 50%;
-  top: 23.6%;
+  top: 22.8%;
   transform: translate(-50%, -50%);
-  font-size: clamp(9.5px, 1.9cqw, 15px);
+  font-size: clamp(7.5px, 1.45cqw, 11.5px);
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.12em;
   color: #6b5834;
   pointer-events: none;
   white-space: nowrap;
@@ -1058,12 +1058,15 @@ a {
 .floorplan-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--ink-secondary);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(37, 59, 97, 0.08);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  text-align: center;
 }
 
 /* ==========================================================================
