@@ -18,28 +18,28 @@
   const SHEETS_WEBHOOK_KEY = "seahyi_charlene_sheets_webhook_v1";
   const SHEETS_URL_KEY = "seahyi_charlene_sheets_url_v1";
 
-  // Exact Andaz by Hyatt — The Glasshouse (Level 3) 20-Table Layout (240 pax total; Live Band replaces Table 6; Table 19 removed)
+  // Exact Andaz by Hyatt — The Glasshouse (Level 3) 20-Table Layout (240 pax total; Tables VIP1–VIP2, 3–20; Long Tables 11 & 12; Live Band top-left)
   const GLASSHOUSE_TABLES = [
     { id: "VIP1", name: "VIP1", display: "Table VIP1", type: "vip", capacity: 10, x: 62.7, y: 35.4 },
     { id: "VIP2", name: "VIP2", display: "Table VIP2", type: "vip", capacity: 10, x: 40.5, y: 35.4 },
-    { id: "12", name: "12", display: "Long Table 12", type: "long", capacity: 30, x: 40.8, y: 65.2 },
-    { id: "13", name: "13", display: "Long Table 13", type: "long", capacity: 30, x: 61.9, y: 65.2 },
+    { id: "11", name: "11", display: "Long Table 11", type: "long", capacity: 30, x: 40.8, y: 65.2 },
+    { id: "12", name: "12", display: "Long Table 12", type: "long", capacity: 30, x: 61.9, y: 65.2 },
     { id: "3", name: "3", display: "Table 3", type: "round", capacity: 10, x: 11.3, y: 60.8 },
     { id: "4", name: "4", display: "Table 4", type: "round", capacity: 10, x: 11.3, y: 47.0 },
     { id: "5", name: "5", display: "Table 5", type: "round", capacity: 10, x: 11.7, y: 24.4 },
-    { id: "7", name: "7", display: "Table 7", type: "round", capacity: 10, x: 25.8, y: 32.3 },
-    { id: "8", name: "8", display: "Table 8", type: "round", capacity: 10, x: 26.3, y: 45.3 },
-    { id: "9", name: "9", display: "Table 9", type: "round", capacity: 10, x: 26.3, y: 57.8 },
-    { id: "10", name: "10", display: "Table 10", type: "round", capacity: 10, x: 26.3, y: 70.6 },
-    { id: "11", name: "11", display: "Table 11", type: "round", capacity: 10, x: 26.8, y: 83.0 },
-    { id: "14", name: "14", display: "Table 14", type: "round", capacity: 10, x: 76.4, y: 83.0 },
-    { id: "15", name: "15", display: "Table 15", type: "round", capacity: 10, x: 76.4, y: 70.6 },
-    { id: "16", name: "16", display: "Table 16", type: "round", capacity: 10, x: 76.4, y: 57.8 },
-    { id: "17", name: "17", display: "Table 17", type: "round", capacity: 10, x: 76.4, y: 45.3 },
-    { id: "18", name: "18", display: "Table 18", type: "round", capacity: 10, x: 76.8, y: 32.3 },
-    { id: "20", name: "20", display: "Table 20", type: "round", capacity: 10, x: 89.6, y: 24.4 },
-    { id: "21", name: "21", display: "Table 21", type: "round", capacity: 10, x: 89.4, y: 47.0 },
-    { id: "22", name: "22", display: "Table 22", type: "round", capacity: 10, x: 89.4, y: 60.8 },
+    { id: "6", name: "6", display: "Table 6", type: "round", capacity: 10, x: 25.8, y: 32.3 },
+    { id: "7", name: "7", display: "Table 7", type: "round", capacity: 10, x: 26.3, y: 45.3 },
+    { id: "8", name: "8", display: "Table 8", type: "round", capacity: 10, x: 26.3, y: 57.8 },
+    { id: "9", name: "9", display: "Table 9", type: "round", capacity: 10, x: 26.3, y: 70.6 },
+    { id: "10", name: "10", display: "Table 10", type: "round", capacity: 10, x: 26.8, y: 83.0 },
+    { id: "13", name: "13", display: "Table 13", type: "round", capacity: 10, x: 76.4, y: 83.0 },
+    { id: "14", name: "14", display: "Table 14", type: "round", capacity: 10, x: 76.4, y: 70.6 },
+    { id: "15", name: "15", display: "Table 15", type: "round", capacity: 10, x: 76.4, y: 57.8 },
+    { id: "16", name: "16", display: "Table 16", type: "round", capacity: 10, x: 76.4, y: 45.3 },
+    { id: "17", name: "17", display: "Table 17", type: "round", capacity: 10, x: 76.8, y: 32.3 },
+    { id: "18", name: "18", display: "Table 18", type: "round", capacity: 10, x: 89.6, y: 24.4 },
+    { id: "19", name: "19", display: "Table 19", type: "round", capacity: 10, x: 89.4, y: 47.0 },
+    { id: "20", name: "20", display: "Table 20", type: "round", capacity: 10, x: 89.4, y: 60.8 },
   ];
 
   const DIETARY_LABELS = {
