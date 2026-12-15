@@ -941,10 +941,10 @@ a {
   left: 50%;
   top: 17.6%;
   transform: translate(-50%, -50%);
-  font-size: clamp(8px, 1.65cqw, 12.5px);
+  font-size: clamp(10px, 2.15cqw, 15.5px);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #6b5834;
+  letter-spacing: 0.1em;
+  color: #5c4b2c;
   pointer-events: none;
   white-space: nowrap;
 }
