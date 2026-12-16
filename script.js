@@ -359,11 +359,11 @@
       "wishes.eyebrow": "Digital Guestbook",
       "wishes.title": "Wishes for the Couple",
       "wishes.subtitle":
-        "Leave a blessing, toast, or favourite memory for Seah Yi & Charlene. Wishes are anonymous by default, or add your name if you’d like.",
+        "Leave a blessing, toast, or favourite memory for Seah Yi & Charlene. Sign your name or switch on anonymous posting anytime.",
       "wishes.composerTitle": "Leave a Wish",
       "wishes.composerSub": "Share a warm note to brighten their wedding countdown.",
       "wishes.anonTitle": "Post anonymously",
-      "wishes.anonHint": "On by default — switch off to sign your name",
+      "wishes.anonHint": "Off by default — switch on to hide your name",
       "wishes.nameLabel": "Your Name",
       "wishes.namePh": "e.g. Uncle David & Auntie Mei",
       "wishes.msgLabel": "Your Blessing",
@@ -694,11 +694,11 @@
       "wishes.eyebrow": "线上祝福册",
       "wishes.title": "新人祝福墙",
       "wishes.subtitle":
-        "写下对 Seah Yi & Charlene 的祝福或回忆。默认匿名发送，您也可以选择署上姓名。",
+        "写下对 Seah Yi & Charlene 的祝福或回忆。您可以署上姓名，也可以随时开启匿名发送。",
       "wishes.composerTitle": "写下您的祝福",
       "wishes.composerSub": "一句温暖的话语，都是给新人最珍贵的礼物。",
       "wishes.anonTitle": "匿名发送",
-      "wishes.anonHint": "默认开启 —— 关闭即可填写您的姓名",
+      "wishes.anonHint": "默认关闭 —— 开启即可隐藏您的姓名",
       "wishes.nameLabel": "您的姓名",
       "wishes.namePh": "例如：大卫叔叔 & 美玲阿姨",
       "wishes.msgLabel": "祝福留言",
@@ -4238,8 +4238,8 @@
 
     wishMessageInput.value = "";
     wishAuthorInput.value = "";
-    wishAnonCheckbox.checked = true;
-    wishNameField.hidden = true;
+    wishAnonCheckbox.checked = false;
+    wishNameField.hidden = false;
     setPendingWishPhoto("");
     hasPostedWish = true;
     wishFeedback.textContent = t("wishes.posted");
