@@ -5122,6 +5122,10 @@ html[lang="zh-SG"] .game-card__desc {
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.couple-triptych__item--tall img {
+  object-position: center top;
+}
+
 .couple-triptych__item--wide img {
   aspect-ratio: 3 / 2;
 }
