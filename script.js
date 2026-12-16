@@ -3831,6 +3831,10 @@
   const wishLightboxAuthor = document.getElementById("wish-lightbox-author");
   const wishLightboxClose = document.getElementById("wish-lightbox-close");
 
+  const HIDDEN_WISH_IDS = new Set([
+    "35804b79-ac3f-4e1e-92dd-9972e0bc361c", // Duplicate Anonymous wish (Celine (Yu Ni Gugu) & Family reposted with name)
+  ]);
+
   let wishesList = [];
   let hasPostedWish = false;
   let pendingWishPhoto = "";
@@ -3977,7 +3981,11 @@
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
           wishesList = parsed.filter(function (item) {
-            return item && !String(item.id || "").startsWith("seed-");
+            return (
+              item &&
+              !String(item.id || "").startsWith("seed-") &&
+              !HIDDEN_WISH_IDS.has(String(item.id || ""))
+            );
           });
           return;
         }
@@ -4114,7 +4122,11 @@
         if (res.ok) {
           const rows = await res.json();
           if (Array.isArray(rows)) {
-            wishesList = rows.map(function (r) {
+            wishesList = rows
+              .filter(function (r) {
+                return r && !HIDDEN_WISH_IDS.has(String(r.id || ""));
+              })
+              .map(function (r) {
               const parsed = parseWishMessage(r.message);
               return {
                 id: r.id,
