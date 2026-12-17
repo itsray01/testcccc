@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /seat.html
 
-Sitemap: https://seahlene.vercel.app/sitemap.xml
+Sitemap: https://seahlene.love/sitemap.xml

@@ -4532,7 +4532,7 @@
         { en: "SeahChar", zh: "SeahChar" },
       ],
       answer: 1,
-      note: { en: "Seahlene — even the website URL is seahlene.vercel.app!", zh: "Seahlene —— 连婚礼网站网址都是 seahlene.vercel.app！" },
+      note: { en: "Seahlene — even the website URL is seahlene.love!", zh: "Seahlene —— 连婚礼网站网址都是 seahlene.love！" },
     },
   ];
 

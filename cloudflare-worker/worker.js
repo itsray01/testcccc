@@ -18,7 +18,7 @@ let cachedExpiryMs = 0;
 
 function getCorsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowedList = (env.ALLOWED_ORIGIN || "https://seahlene.vercel.app,https://itsray01.github.io")
+  const allowedList = (env.ALLOWED_ORIGIN || "https://seahlene.love,https://seahlene.vercel.app,https://itsray01.github.io")
     .split(",")
     .map((s) => s.trim().replace(/\/+$/, ""))
     .filter(Boolean);
