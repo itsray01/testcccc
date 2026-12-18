@@ -3837,6 +3837,10 @@
     "a4a88917-17eb-487f-a09d-18cfb69aa60e", // Duplicate Anonymous wish (Lip Mong & Ena reposted with name)
   ]);
 
+  const WISH_PHOTO_OVERRIDES = {
+    "2d825199-ae43-4102-af85-e00511ac79a7": "assets/images/wish-julie.jpg",
+  };
+
   let wishesList = [];
   let hasPostedWish = false;
   let isSubmittingWish = false;
@@ -3983,13 +3987,18 @@
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          wishesList = parsed.filter(function (item) {
-            return (
-              item &&
-              !String(item.id || "").startsWith("seed-") &&
-              !HIDDEN_WISH_IDS.has(String(item.id || ""))
-            );
-          });
+          wishesList = parsed
+            .filter(function (item) {
+              return (
+                item &&
+                !String(item.id || "").startsWith("seed-") &&
+                !HIDDEN_WISH_IDS.has(String(item.id || ""))
+              );
+            })
+            .map(function (item) {
+              const override = WISH_PHOTO_OVERRIDES[String(item.id || "")];
+              return override ? Object.assign({}, item, { photo: override }) : item;
+            });
           return;
         }
       }
@@ -4136,7 +4145,7 @@
                 author: r.is_anonymous ? "" : r.author || "",
                 anonymous: Boolean(r.is_anonymous),
                 message: parsed.text,
-                photo: parsed.photo,
+                photo: WISH_PHOTO_OVERRIDES[String(r.id || "")] || parsed.photo,
                 date: r.created_at
                   ? new Date(r.created_at).toLocaleDateString("en-SG", {
                       day: "numeric",
