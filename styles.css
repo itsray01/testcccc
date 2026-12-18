@@ -5042,7 +5042,12 @@ html[lang="zh-SG"] .game-card__desc {
 }
 
 .wish-lightbox__card {
-  width: min(520px, 100%);
+  width: fit-content;
+  min-width: min(460px, 100%);
+  max-width: min(92vw, 960px);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
   background: #fffdf9;
   border: 1px solid rgba(176, 139, 70, 0.45);
   border-radius: 12px;
@@ -5051,19 +5056,25 @@ html[lang="zh-SG"] .game-card__desc {
 }
 
 .wish-lightbox__img-wrap {
-  padding: 12px 12px 0;
+  padding: 14px 14px 0;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
 }
 
 .wish-lightbox__img-wrap img {
-  width: 100%;
-  max-height: 60vh;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 76vh;
+  object-fit: contain;
   border-radius: 6px;
   display: block;
 }
 
 .wish-lightbox__body {
   padding: 16px 20px 20px;
+  overflow-y: auto;
 }
 
 .wish-lightbox__quote {
