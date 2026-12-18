@@ -3833,10 +3833,12 @@
 
   const HIDDEN_WISH_IDS = new Set([
     "35804b79-ac3f-4e1e-92dd-9972e0bc361c", // Duplicate Anonymous wish (Celine (Yu Ni Gugu) & Family reposted with name)
+    "d8c0f92a-e529-45df-b599-8d24f26f5d37", // Duplicate double-tap wish by Quenna
   ]);
 
   let wishesList = [];
   let hasPostedWish = false;
+  let isSubmittingWish = false;
   let pendingWishPhoto = "";
   let activeWishFilter = "all";
 
@@ -4170,6 +4172,7 @@
 
   wishForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (isSubmittingWish) return;
     wishError.textContent = "";
     wishError.classList.remove("is-visible");
     wishFeedback.textContent = "";
@@ -4185,6 +4188,10 @@
       return;
     }
 
+    isSubmittingWish = true;
+    const submitBtn = wishForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
     const newWish = {
       id: "wish-" + Date.now(),
       author: author,
@@ -4199,50 +4206,55 @@
       isNew: true,
     };
 
-    if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-      try {
-        await fetch(SUPABASE_URL + "/rest/v1/wishes", {
-          method: "POST",
-          headers: buildSupabaseHeaders({
-            "Content-Type": "application/json",
-          }),
-          body: JSON.stringify({
-            author: newWish.anonymous ? "Anonymous" : newWish.author,
-            is_anonymous: newWish.anonymous,
-            message: encodeWishMessage(newWish.message, newWish.photo),
-          }),
-        });
-      } catch (e) {
-        // Still save locally so guest sees their wish immediately
+    try {
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        try {
+          await fetch(SUPABASE_URL + "/rest/v1/wishes", {
+            method: "POST",
+            headers: buildSupabaseHeaders({
+              "Content-Type": "application/json",
+            }),
+            body: JSON.stringify({
+              author: newWish.anonymous ? "Anonymous" : newWish.author,
+              is_anonymous: newWish.anonymous,
+              message: encodeWishMessage(newWish.message, newWish.photo),
+            }),
+          });
+        } catch (e) {
+          // Still save locally so guest sees their wish immediately
+        }
+      } else if (WISHES_ENDPOINT) {
+        try {
+          await fetch(WISHES_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(newWish),
+          });
+        } catch (e) {
+          // Still save locally so guest sees their wish immediately
+        }
       }
-    } else if (WISHES_ENDPOINT) {
-      try {
-        await fetch(WISHES_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(newWish),
-        });
-      } catch (e) {
-        // Still save locally so guest sees their wish immediately
-      }
+
+      wishesList.unshift(newWish);
+      saveLocalWishes();
+      renderWishes();
+
+      trackVercelEvent("wish_post", {
+        has_photo: Boolean(newWish.photo),
+        anonymous: Boolean(newWish.anonymous),
+      });
+
+      wishMessageInput.value = "";
+      wishAuthorInput.value = "";
+      wishAnonCheckbox.checked = false;
+      wishNameField.hidden = false;
+      setPendingWishPhoto("");
+      hasPostedWish = true;
+      wishFeedback.textContent = t("wishes.posted");
+    } finally {
+      isSubmittingWish = false;
+      if (submitBtn) submitBtn.disabled = false;
     }
-
-    wishesList.unshift(newWish);
-    saveLocalWishes();
-    renderWishes();
-
-    trackVercelEvent("wish_post", {
-      has_photo: Boolean(newWish.photo),
-      anonymous: Boolean(newWish.anonymous),
-    });
-
-    wishMessageInput.value = "";
-    wishAuthorInput.value = "";
-    wishAnonCheckbox.checked = false;
-    wishNameField.hidden = false;
-    setPendingWishPhoto("");
-    hasPostedWish = true;
-    wishFeedback.textContent = t("wishes.posted");
   });
 
   loadLocalWishes();

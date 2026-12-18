@@ -4993,11 +4993,13 @@ html[lang="zh-SG"] .game-card__desc {
 }
 
 .wish-card__photo-btn {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   padding: 0;
   border: none;
-  background: transparent;
+  background: #f6f2e9;
   overflow: hidden;
   border-radius: 6px;
   margin-bottom: 14px;
@@ -5006,8 +5008,9 @@ html[lang="zh-SG"] .game-card__desc {
 
 .wish-card__photo-btn img {
   width: 100%;
-  height: 210px;
-  object-fit: cover;
+  height: auto;
+  max-height: 520px;
+  object-fit: contain;
   display: block;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
