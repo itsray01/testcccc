@@ -3838,7 +3838,7 @@
   ]);
 
   const WISH_PHOTO_OVERRIDES = {
-    "2d825199-ae43-4102-af85-e00511ac79a7": "assets/images/wish-julie.jpg",
+    "2d825199-ae43-4102-af85-e00511ac79a7": "assets/images/wish-julie.jpg?v=2",
   };
 
   let wishesList = [];
