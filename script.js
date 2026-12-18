@@ -3873,7 +3873,7 @@
           reject(new Error("Image decode failed"));
         };
         img.onload = function () {
-          const maxDim = 720;
+          const maxDim = 1200;
           let w = img.naturalWidth || img.width;
           let h = img.naturalHeight || img.height;
           if (w > maxDim || h > maxDim) {
@@ -3890,7 +3890,7 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
         };
         img.src = reader.result;
       };
