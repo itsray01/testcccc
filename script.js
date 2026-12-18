@@ -3834,6 +3834,7 @@
   const HIDDEN_WISH_IDS = new Set([
     "35804b79-ac3f-4e1e-92dd-9972e0bc361c", // Duplicate Anonymous wish (Celine (Yu Ni Gugu) & Family reposted with name)
     "d8c0f92a-e529-45df-b599-8d24f26f5d37", // Duplicate double-tap wish by Quenna
+    "a4a88917-17eb-487f-a09d-18cfb69aa60e", // Duplicate Anonymous wish (Lip Mong & Ena reposted with name)
   ]);
 
   let wishesList = [];
