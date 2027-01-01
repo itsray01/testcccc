@@ -31,25 +31,6 @@
     { id: "20", name: "20", display: "Table 20", type: "round", x: 89.4, y: 60.8 },
   ];
 
-  const DIETARY_LABELS = {
-    en: {
-      none: "",
-      vegetarian: "Vegetarian",
-      halal: "Halal / No Pork",
-      seafood: "Seafood Allergy",
-      kids: "Kids Meal / Baby Chair",
-      other: "Special Diet",
-    },
-    zh: {
-      none: "",
-      vegetarian: "素食",
-      halal: "清真 / 不吃猪肉",
-      seafood: "海鲜过敏",
-      kids: "儿童餐 / 婴儿椅",
-      other: "特别饮食",
-    },
-  };
-
   const I18N = {
     en: {
       back: "← Wedding Invite",
@@ -70,6 +51,7 @@
       noMatch:
         "No RSVP found. Please enter your exact RSVP email, phone number, or full name as submitted, or ask our reception helpers at the door.",
       invalidQuery: "Please enter your RSVP email, phone number, or full name.",
+      lookupFailed: "We couldn’t look that up right now. Please try again or ask our reception helpers.",
       arrVenueLabel: "Venue",
       arrVenueVal: "The Glasshouse · Level 3",
       arrVenueSub: "Andaz by Hyatt, 5 Fraser St",
@@ -106,6 +88,7 @@
       privacy: "为保护宾客隐私，需输入准确的 RSVP 邮箱、电话或完整姓名，且仅显示您同行亲友的席位信息。",
       noMatch: "未找到对应的出席记录。请确认您填写的邮箱、电话或完整姓名，或在入场处向接待人员查询。",
       invalidQuery: "请输入您的 RSVP 邮箱、电话号码或完整姓名。",
+      lookupFailed: "暂时无法查询，请重试或向接待人员咨询。",
       arrVenueLabel: "宴会地点",
       arrVenueVal: "The Glasshouse · 3楼",
       arrVenueSub: "新加坡安达仕酒店（Andaz by Hyatt）",
@@ -128,7 +111,6 @@
   };
 
   let currentLang = "en";
-  let groups = [];
   let selectedGroup = null;
 
   const loadingEl = document.getElementById("seat-loading");
@@ -175,51 +157,6 @@
     return tb.display;
   }
 
-  function extractEmails(contactStr) {
-    const raw = String(contactStr || "").toLowerCase();
-    const found = raw.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g);
-    return found || [];
-  }
-
-  function extractPhones(contactStr) {
-    const raw = String(contactStr || "");
-    // Split on / , ; or whitespace runs that separate multiple contacts, then pull digit runs
-    const segments = raw.split(/[\/,;]+/);
-    const set = new Set();
-    segments.forEach(function (seg) {
-      const digits = seg.replace(/\D/g, "");
-      if (digits.length >= 8) {
-        set.add(digits);
-        set.add(digits.slice(-8));
-      }
-    });
-    return Array.from(set);
-  }
-
-  function normalizeName(str) {
-    return String(str || "")
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, " ");
-  }
-
-  function buildGroupNames(groupName, guests) {
-    const set = new Set();
-    function addVariants(raw) {
-      const n = normalizeName(raw);
-      if (!n) return;
-      set.add(n);
-      // Also allow matching without parenthetical annotations, e.g. "Emilin Ng (Bride's Mother)" -> "emilin ng"
-      const stripped = normalizeName(raw.replace(/\([^)]*\)/g, "").replace(/（[^）]*）/g, ""));
-      if (stripped) set.add(stripped);
-    }
-    addVariants(groupName);
-    (guests || []).forEach(function (g) {
-      addVariants(g.full_name);
-    });
-    return Array.from(set);
-  }
-
   function applyLanguage(lang) {
     currentLang = lang === "zh" ? "zh" : "en";
     document.documentElement.lang = currentLang === "zh" ? "zh-Hans" : "en";
@@ -240,14 +177,32 @@
     }
   }
 
-  async function supabaseGet(path) {
+  async function supabaseRequest(path, body) {
     const headers = { apikey: SUPABASE_KEY };
     if (!SUPABASE_KEY.startsWith("sb_publishable_")) {
       headers.Authorization = "Bearer " + SUPABASE_KEY;
     }
-    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: headers });
+    if (body) headers["Content-Type"] = "application/json";
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: body ? "POST" : "GET",
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
     if (!res.ok) throw new Error("Supabase HTTP " + res.status);
     return res.json();
+  }
+
+  function showComingSoon() {
+    comingSoonEl.hidden = false;
+    lookupEl.hidden = true;
+  }
+
+  function showLookupMessage(key) {
+    noMatchEl.textContent = t(key);
+    noMatchEl.hidden = false;
+    resultEl.hidden = true;
+    if (arrivalPreviewEl) arrivalPreviewEl.hidden = false;
+    selectedGroup = null;
   }
 
   async function loadSeatingData() {
@@ -258,42 +213,18 @@
     }
 
     try {
-      const results = await Promise.all([
-        supabaseGet("table_labels?select=table_id,label&table_id=eq." + encodeURIComponent(SETTING_SEAT_FINDER_KEY)),
-        supabaseGet("rsvp_groups?select=id,group_name,primary_contact,attending&attending=eq.true"),
-        supabaseGet("rsvp_guests?select=id,group_id,full_name,dietary,table_id"),
-      ]);
-
-      const settingRows = results[0] || [];
+      const settingRows =
+        (await supabaseRequest(
+          "table_labels?select=label&table_id=eq." + encodeURIComponent(SETTING_SEAT_FINDER_KEY)
+        )) || [];
       const isLive =
         !settingRows.length || String(settingRows[0].label || "true").toLowerCase() !== "false";
 
       loadingEl.hidden = true;
       if (!isLive) {
-        comingSoonEl.hidden = false;
-        lookupEl.hidden = true;
+        showComingSoon();
         return;
       }
-
-      const grpRows = results[1] || [];
-      const guestRows = results[2] || [];
-      const byGroup = {};
-      guestRows.forEach(function (g) {
-        if (!byGroup[g.group_id]) byGroup[g.group_id] = [];
-        byGroup[g.group_id].push(g);
-      });
-
-      groups = grpRows.map(function (grp) {
-        const grpGuests = byGroup[grp.id] || [];
-        return {
-          id: grp.id,
-          group_name: grp.group_name || "",
-          emails: extractEmails(grp.primary_contact),
-          phones: extractPhones(grp.primary_contact),
-          names: buildGroupNames(grp.group_name, grpGuests),
-          guests: grpGuests,
-        };
-      });
 
       comingSoonEl.hidden = true;
       lookupEl.hidden = false;
@@ -355,25 +286,17 @@
 
     resPartyName.textContent = "";
 
-    const dietMap = DIETARY_LABELS[currentLang] || DIETARY_LABELS.en;
     resPartyList.innerHTML = (group.guests || [])
       .map(function (member) {
-        const dietText =
-          member.dietary && member.dietary !== "none" ? dietMap[member.dietary] || member.dietary : "";
         const tableTag = member.table_id
           ? '<span class="seat-tag">' + escapeHtml(getTableDisplay(member.table_id)) + "</span>"
           : '<span class="seat-tag seat-tag--pending">' + escapeHtml(t("pending")) + "</span>";
-        const dietTag = dietText
-          ? '<span class="seat-tag seat-tag--diet">' + escapeHtml(dietText) + "</span>"
-          : "";
-
         return (
           '<li class="seat-party-member">' +
           '<span class="seat-party-member__name">' +
           escapeHtml(member.full_name) +
           "</span>" +
           '<span class="seat-party-member__tags">' +
-          dietTag +
           tableTag +
           "</span>" +
           "</li>"
@@ -397,48 +320,40 @@
   });
 
   if (lookupForm) {
-    lookupForm.addEventListener("submit", function (event) {
+    let isLookingUp = false;
+    lookupForm.addEventListener("submit", async function (event) {
       event.preventDefault();
+      if (isLookingUp) return;
       const rawQuery = (searchInput.value || "").trim();
       if (!rawQuery || rawQuery.length < 2) {
-        noMatchEl.textContent = t("invalidQuery");
-        noMatchEl.hidden = false;
-        resultEl.hidden = true;
-        if (arrivalPreviewEl) arrivalPreviewEl.hidden = false;
-        selectedGroup = null;
+        showLookupMessage("invalidQuery");
         return;
       }
 
-      const lower = rawQuery.toLowerCase();
-      const normalized = normalizeName(rawQuery);
-      const digitsOnly = rawQuery.replace(/\D/g, "");
-      const looksLikePhone = digitsOnly.length >= 8 && !/[a-zA-Z\u4e00-\u9fff]/.test(rawQuery);
-
-      let matched = null;
-      if (lower.includes("@")) {
-        matched = groups.find(function (grp) {
-          return grp.emails.includes(lower);
-        });
-      } else if (looksLikePhone) {
-        const last8 = digitsOnly.slice(-8);
-        matched = groups.find(function (grp) {
-          return grp.phones.includes(digitsOnly) || grp.phones.includes(last8);
-        });
-      } else {
-        matched = groups.find(function (grp) {
-          return grp.names.includes(normalized);
-        });
+      // The database does the matching and returns only this guest's own party.
+      let result = null;
+      isLookingUp = true;
+      try {
+        result = await supabaseRequest("rpc/find_my_seat", { p_query: rawQuery });
+      } catch (err) {
+        console.error("Find My Seat lookup failed:", err);
+        showLookupMessage("lookupFailed");
+        return;
+      } finally {
+        isLookingUp = false;
       }
 
+      if (!result.live) {
+        showComingSoon();
+        return;
+      }
+
+      const matched = result.party;
       if (!matched) {
         if (typeof window.va === "function") {
           window.va("event", { name: "seat_lookup", data: { found: false } });
         }
-        noMatchEl.textContent = t("noMatch");
-        noMatchEl.hidden = false;
-        resultEl.hidden = true;
-        if (arrivalPreviewEl) arrivalPreviewEl.hidden = false;
-        selectedGroup = null;
+        showLookupMessage("noMatch");
         return;
       }
 

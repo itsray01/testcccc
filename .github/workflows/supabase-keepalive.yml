@@ -13,7 +13,7 @@ jobs:
       - name: Ping Supabase PostgREST endpoint
         run: |
           status=$(curl -sS -o /dev/null -w "%{http_code}" \
-            "https://fsvqxbzukihwxrolezbh.supabase.co/rest/v1/rsvp_groups?select=id&limit=1" \
+            "https://fsvqxbzukihwxrolezbh.supabase.co/rest/v1/wishes?select=id&limit=1" \
             -H "apikey: sb_publishable_WEdVY1A0wl8dvIRafza_Pw_T9VHNtl8")
           echo "Supabase keep-alive HTTP status: ${status}"
           test "${status}" -eq 200

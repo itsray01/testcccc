@@ -214,13 +214,23 @@ a {
   margin-bottom: 6px;
 }
 
-.gate-input-row {
-  display: flex;
-  gap: 8px;
+.gate-fields .gate-input {
+  display: block;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.gate-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.gate-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .gate-input {
-  flex: 1;
   height: 40px;
   padding: 0 12px;
   border-radius: 10px;

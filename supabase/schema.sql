@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Seah Yi & Charlene Wedding — Supabase Free Tier Schema
--- Run this once in Supabase Dashboard -> SQL Editor -> New Query -> Run
+-- For a brand-new database only. Run in Supabase -> SQL Editor -> New Query -> Run
 -- ============================================================================
 
 -- 1. Consolidated RSVP Party Groups (one row per household / group submission)
@@ -50,31 +50,7 @@ alter table public.rsvp_guests enable row level security;
 alter table public.table_labels enable row level security;
 alter table public.wishes enable row level security;
 
--- Public wedding site & admin panel policies (anon key access)
--- Note: For a private wedding invite URL + couple admin passcode, anon CRUD lets
--- guests submit RSVPs/wishes and the couple assign seats directly from GitHub Pages.
-drop policy if exists "Allow anon read rsvp_groups" on public.rsvp_groups;
-create policy "Allow anon read rsvp_groups" on public.rsvp_groups for select using (true);
-drop policy if exists "Allow anon insert rsvp_groups" on public.rsvp_groups;
-create policy "Allow anon insert rsvp_groups" on public.rsvp_groups for insert with check (true);
-drop policy if exists "Allow anon update rsvp_groups" on public.rsvp_groups;
-create policy "Allow anon update rsvp_groups" on public.rsvp_groups for update using (true);
-drop policy if exists "Allow anon delete rsvp_groups" on public.rsvp_groups;
-create policy "Allow anon delete rsvp_groups" on public.rsvp_groups for delete using (true);
-
-drop policy if exists "Allow anon read rsvp_guests" on public.rsvp_guests;
-create policy "Allow anon read rsvp_guests" on public.rsvp_guests for select using (true);
-drop policy if exists "Allow anon insert rsvp_guests" on public.rsvp_guests;
-create policy "Allow anon insert rsvp_guests" on public.rsvp_guests for insert with check (true);
-drop policy if exists "Allow anon update rsvp_guests" on public.rsvp_guests;
-create policy "Allow anon update rsvp_guests" on public.rsvp_guests for update using (true);
-drop policy if exists "Allow anon delete rsvp_guests" on public.rsvp_guests;
-create policy "Allow anon delete rsvp_guests" on public.rsvp_guests for delete using (true);
-
-drop policy if exists "Allow anon all table_labels" on public.table_labels;
-create policy "Allow anon all table_labels" on public.table_labels for all using (true) with check (true);
-
-drop policy if exists "Allow anon read wishes" on public.wishes;
-create policy "Allow anon read wishes" on public.wishes for select using (true);
-drop policy if exists "Allow anon insert wishes" on public.wishes;
-create policy "Allow anon insert wishes" on public.wishes for insert with check (true);
+-- This file adds no access rules on purpose, so a fresh database starts private.
+-- Next, run these two files in order (each explains what to do first):
+--   1. supabase/01-add-admin-login.sql
+--   2. supabase/02-lock-down.sql

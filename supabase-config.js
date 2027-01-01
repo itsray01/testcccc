@@ -7,8 +7,12 @@
 
    To go live with a free Supabase database (zero credit card):
    1. Create a free project at https://supabase.com
-   2. Run supabase/schema.sql in Supabase -> SQL Editor
+   2. Run supabase/schema.sql, then 01-add-admin-login.sql and
+      02-lock-down.sql, in Supabase -> SQL Editor
    3. Paste your Project URL and Publishable/Anon Key below
+
+   Every visitor can read this file, so never put a password or secret here.
+   Admin logins live in Supabase -> Authentication -> Users.
    ========================================================================== */
 
 (function (global) {
@@ -23,8 +27,6 @@
         "https://script.google.com/macros/s/AKfycbyEOe-kPPeVwGGXI40KZbqHdljognvxKRL9Un84dpcYHj5sxlDTYnnzuVHTc9eu0jRs/exec",
       GOOGLE_SHEET_URL:
         "https://docs.google.com/spreadsheets/d/1Ev-YEwesxtwcGLlig31Sbyqi3sGrXdV7XJF4EEqDsbI/edit?gid=0#gid=0",
-      // Passcode for /admin (Couple Admin & Glasshouse Seating Chart)
-      ADMIN_PASSCODE: "Seahlene",
     },
     global.WEDDING_CONFIG || {}
   );

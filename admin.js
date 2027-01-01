@@ -9,12 +9,11 @@
   const CONFIG = window.WEDDING_CONFIG || {};
   const SUPABASE_URL = (CONFIG.SUPABASE_URL || "").replace(/\/+$/, "");
   const SUPABASE_ANON_KEY = CONFIG.SUPABASE_ANON_KEY || "";
-  const ADMIN_PASSCODE = String(CONFIG.ADMIN_PASSCODE || "Seahlene");
   const IS_SUPABASE_LIVE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
   const LOCAL_GROUPS_KEY = "seahyi_charlene_groups_v4";
   const LOCAL_LABELS_KEY = "seahyi_charlene_table_labels_v2";
-  const SESSION_UNLOCK_KEY = "seahyi_charlene_admin_unlocked_v2";
+  const SESSION_KEY = "seahyi_charlene_admin_session_v3";
   const SHEETS_WEBHOOK_KEY = "seahyi_charlene_sheets_webhook_v1";
   const SHEETS_URL_KEY = "seahyi_charlene_sheets_url_v1";
 
@@ -59,77 +58,33 @@
     };
   }
 
+  // Made-up sample data for local demo mode. Visitors can download this file,
+  // so never put real guests here.
   function createInitialGroups() {
     return [
       {
-        id: "grp-bride-ng",
-        group_name: "Bride's Family (Emilin Ng & Relatives)",
+        id: "grp-demo-1",
+        group_name: "Demo Family",
         primary_contact: "",
         attending: true,
-        notes: "Emilin Ng is Bride's Mother (VIP)",
+        notes: "Sample party",
         created_at: "2026-12-09T06:00:00Z",
         guests: [
-          { id: "g-emilin-ng", full_name: "Emilin Ng (Bride's Mother)", is_primary: true, dietary: "none", table_id: null },
-          { id: "g-xian", full_name: "Xian", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-april-ng", full_name: "April Ng", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-dean-ng", full_name: "Dean Ng", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-teresa-ng", full_name: "Teresa Ng", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-benjamin", full_name: "Benjamin Bryant", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-athena", full_name: "Athena", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-joey", full_name: "Joey", is_primary: false, dietary: "none", table_id: null },
+          { id: "g-demo-1", full_name: "Sample Guest One", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-demo-2", full_name: "Sample Guest Two", is_primary: false, dietary: "vegetarian", table_id: null },
+          { id: "g-demo-3", full_name: "Sample Child", is_primary: false, dietary: "kids", table_id: null },
         ],
       },
       {
-        id: "grp-tan-family",
-        group_name: "Tan Family",
+        id: "grp-demo-2",
+        group_name: "Demo Friends",
         primary_contact: "",
         attending: true,
-        notes: "Bride's side family",
+        notes: "Sample party",
         created_at: "2026-12-09T06:05:00Z",
         guests: [
-          { id: "g-mummy", full_name: "Mummy", is_primary: true, dietary: "none", table_id: null },
-          { id: "g-uncle-zatt", full_name: "Uncle Zatt", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-ray-tan", full_name: "Ray Tan", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-ryan-tan", full_name: "Ryan Tan", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-renee-tan", full_name: "Renee Tan", is_primary: false, dietary: "none", table_id: null },
-        ],
-      },
-      {
-        id: "grp-bff-wenhui",
-        group_name: "Toh Wen Hui & +1 (Bride's BFF)",
-        primary_contact: "",
-        attending: true,
-        notes: "Bride's BFFs — seat together with Yi Zhen & Qian Ping",
-        created_at: "2026-12-09T06:10:00Z",
-        guests: [
-          { id: "g-wen-hui", full_name: "Toh Wen Hui", is_primary: true, dietary: "none", table_id: null },
-          { id: "g-wen-hui-p1", full_name: "Toh Wen Hui's +1", is_primary: false, dietary: "none", table_id: null },
-        ],
-      },
-      {
-        id: "grp-bff-yizhen",
-        group_name: "Tan Yi Zhen & Family (Bride's BFF)",
-        primary_contact: "",
-        attending: true,
-        notes: "Bride's BFFs — seat together with Wen Hui & Qian Ping",
-        created_at: "2026-12-09T06:12:00Z",
-        guests: [
-          { id: "g-yi-zhen", full_name: "Tan Yi Zhen", is_primary: true, dietary: "none", table_id: null },
-          { id: "g-yi-zhen-hub", full_name: "Tan Yi Zhen's Husband", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-yi-zhen-son", full_name: "Tan Yi Zhen's Son", is_primary: false, dietary: "kids", table_id: null },
-        ],
-      },
-      {
-        id: "grp-bff-qianping",
-        group_name: "Tan Qian Ping & Bryan Quak Family (Bride's BFF)",
-        primary_contact: "",
-        attending: true,
-        notes: "Bride's BFFs — seat together with Wen Hui & Yi Zhen",
-        created_at: "2026-12-09T06:14:00Z",
-        guests: [
-          { id: "g-qian-ping", full_name: "Tan Qian Ping", is_primary: true, dietary: "none", table_id: null },
-          { id: "g-bryan-quak", full_name: "Bryan Quak", is_primary: false, dietary: "none", table_id: null },
-          { id: "g-qian-ping-son", full_name: "Tan Qian Ping & Bryan's Son", is_primary: false, dietary: "kids", table_id: null },
+          { id: "g-demo-4", full_name: "Sample Friend One", is_primary: true, dietary: "none", table_id: null },
+          { id: "g-demo-5", full_name: "Sample Friend Two", is_primary: false, dietary: "halal", table_id: null },
         ],
       },
     ];
@@ -163,7 +118,9 @@
   const adminGate = document.getElementById("admin-gate");
   const adminApp = document.getElementById("admin-app");
   const gateForm = document.getElementById("gate-form");
+  const gateEmailInput = document.getElementById("gate-email");
   const gatePasscodeInput = document.getElementById("gate-passcode");
+  const gateSubmitBtn = document.getElementById("gate-submit-btn");
   const gateError = document.getElementById("gate-error");
   const lockAdminBtn = document.getElementById("lock-admin-btn");
   const rsvpTabCountEl = document.getElementById("rsvp-tab-count");
@@ -339,21 +296,94 @@
   // --------------------------------------------------------------------------
   // Supabase PostgREST Helpers (zero SDK dependencies)
   // --------------------------------------------------------------------------
+  // --------------------------------------------------------------------------
+  // Admin login (Supabase Auth). The database itself checks this login on every
+  // request, so getting past the login screen alone reveals nothing.
+  // --------------------------------------------------------------------------
+  let authSession = null;
+  let refreshInFlight = null;
+
+  function storeSession(session) {
+    authSession = session;
+    try {
+      if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else sessionStorage.removeItem(SESSION_KEY);
+    } catch (e) {
+      // ignore: the login then just lasts until the page is reloaded
+    }
+  }
+
+  function authFetch(path, body, token) {
+    const headers = { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    return fetch(SUPABASE_URL + "/auth/v1/" + path, {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(body || {}),
+    });
+  }
+
+  async function requestSession(grantType, body) {
+    const res = await authFetch("token?grant_type=" + grantType, body);
+    if (!res.ok) {
+      const err = new Error("Login failed (" + res.status + ")");
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    return {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+    };
+  }
+
+  // Parallel requests share one refresh, because a refresh token works only once.
+  function refreshSession() {
+    if (!refreshInFlight) {
+      refreshInFlight = requestSession("refresh_token", {
+        refresh_token: authSession && authSession.refresh_token,
+      })
+        .then(storeSession)
+        .catch(function (err) {
+          // Offline or a server hiccup: stay logged in and let the next call retry
+          if (err.status >= 400 && err.status < 500 && err.status !== 429) {
+            lockAdmin("Your login has expired. Please log in again.");
+          }
+          throw err;
+        })
+        .finally(function () {
+          refreshInFlight = null;
+        });
+    }
+    return refreshInFlight;
+  }
+
   async function supabaseFetch(path, options) {
     const opts = options || {};
-    const baseHeaders = {
-      apikey: SUPABASE_ANON_KEY,
-      "Content-Type": "application/json",
-    };
-    if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
-      baseHeaders.Authorization = "Bearer " + SUPABASE_ANON_KEY;
+    if (!authSession) throw new Error("Not logged in");
+    if (authSession.expires_at - Date.now() < 60000) await refreshSession();
+
+    function send() {
+      return fetch(SUPABASE_URL + "/rest/v1/" + path, {
+        method: opts.method || "GET",
+        headers: Object.assign(
+          {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + authSession.access_token,
+            "Content-Type": "application/json",
+          },
+          opts.headers || {}
+        ),
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
     }
-    const headers = Object.assign(baseHeaders, opts.headers || {});
-    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
-      method: opts.method || "GET",
-      headers: headers,
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
+
+    let res = await send();
+    if (res.status === 401 && authSession) {
+      await refreshSession();
+      res = await send();
+    }
     if (!res.ok) {
       const txt = await res.text();
       throw new Error("Supabase error (" + res.status + "): " + txt);
@@ -411,6 +441,19 @@
     }
   }
 
+  // Stays false until real data has loaded, so a failed load can't overwrite the Sheet
+  let hasLoadedLiveData = false;
+  let sheetsSyncKey = "";
+
+  async function loadSheetsSyncKey() {
+    try {
+      const rows = await supabaseFetch("admin_secrets?select=value&key=eq.sheets_sync_key");
+      sheetsSyncKey = (rows && rows[0] && rows[0].value) || "";
+    } catch (e) {
+      sheetsSyncKey = "";
+    }
+  }
+
   async function loadAllData() {
     if (!IS_SUPABASE_LIVE) {
       loadLocalData();
@@ -424,6 +467,8 @@
         supabaseFetch("rsvp_guests?select=*&order=created_at.asc"),
         supabaseFetch("table_labels?select=*"),
       ]);
+
+      if (!authSession) return; // logged out while loading
 
       const guestsByGroup = {};
       (dbGuests || []).forEach(function (g) {
@@ -464,15 +509,17 @@
 
       try {
         const dbWishes = await supabaseFetch("wishes?select=*&order=created_at.desc&limit=200");
-        if (Array.isArray(dbWishes)) {
+        if (Array.isArray(dbWishes) && authSession) {
           adminWishes = dbWishes;
         }
       } catch (wErr) {
         // non-blocking
       }
+      hasLoadedLiveData = true;
     } catch (err) {
-      showToast("Supabase sync failed — showing local data.");
-      loadLocalData();
+      // Keep whatever is on screen rather than swapping in sample data
+      if (authSession) showToast("Could not reach the database. Will keep trying.");
+      return;
     }
 
     renderAll();
@@ -1574,13 +1621,11 @@
         await supabaseFetch("table_labels", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates" },
-          body: JSON.stringify([
-            {
-              table_id: SETTING_SEAT_FINDER_KEY,
-              label: seatFinderLive ? "true" : "false",
-              updated_at: new Date().toISOString(),
-            },
-          ]),
+          body: {
+            table_id: SETTING_SEAT_FINDER_KEY,
+            label: seatFinderLive ? "true" : "false",
+            updated_at: new Date().toISOString(),
+          },
         });
       } catch (err) {
         showToast("Could not save Find My Seat toggle to Supabase.");
@@ -1627,7 +1672,7 @@
         await supabaseFetch("table_labels", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates" },
-          body: JSON.stringify(rows),
+          body: rows,
         });
       } catch (err) {
         showToast("Check-in sync to Supabase failed — please retry.");
@@ -2793,6 +2838,11 @@
       return;
     }
 
+    if (!hasLoadedLiveData) {
+      showToast("Guest list hasn't loaded yet, so nothing was synced.");
+      return;
+    }
+
     const payload = buildSheetExportPayload();
     if (syncSheetsBtn) {
       syncSheetsBtn.disabled = true;
@@ -2805,6 +2855,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           mode: "full_sync",
+          key: sheetsSyncKey,
           rsvpRows: payload.rsvpRows,
           tableRows: payload.tableRows,
         }),
@@ -2815,6 +2866,14 @@
         json = await res.json();
       } catch (e) {
         // opaque / plain response
+      }
+      if (json && json.ok === false) {
+        showToast(
+          json.error === "bad_key"
+            ? "Google Sheet refused the sync: its SYNC_KEY is missing or doesn't match."
+            : "Google Sheet reported an error, so nothing was synced."
+        );
+        return;
       }
       if (json && json.sheetUrl && !cleanSheet) {
         try {
@@ -2839,7 +2898,7 @@
   let autoSheetSyncTimer = null;
   function scheduleAutoSheetSync() {
     const webhook = getSavedSheetsWebhook();
-    if (!webhook) return;
+    if (!webhook || !hasLoadedLiveData) return;
     if (autoSheetSyncTimer) clearTimeout(autoSheetSyncTimer);
     autoSheetSyncTimer = setTimeout(async function () {
       autoSheetSyncTimer = null;
@@ -2850,6 +2909,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             mode: "full_sync",
+            key: sheetsSyncKey,
             rsvpRows: payload.rsvpRows,
             tableRows: payload.tableRows,
           }),
@@ -2989,11 +3049,6 @@
   function unlockAdmin() {
     adminGate.hidden = true;
     adminApp.hidden = false;
-    try {
-      sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
-    } catch (e) {
-      // ignore
-    }
 
     if (IS_SUPABASE_LIVE) {
       dbStatusBtn.classList.add("is-live");
@@ -3008,6 +3063,7 @@
     }
 
     loadAllData();
+    if (IS_SUPABASE_LIVE) loadSheetsSyncKey();
 
     if (autoRefreshTimer) clearInterval(autoRefreshTimer);
     if (IS_SUPABASE_LIVE) {
@@ -3026,36 +3082,104 @@
     }
   }
 
-  function lockAdmin() {
+  function showGateError(message) {
+    gateError.textContent = message || "";
+    gateError.hidden = !message;
+  }
+
+  function lockAdmin(message) {
     if (autoRefreshTimer) {
       clearInterval(autoRefreshTimer);
       autoRefreshTimer = null;
     }
-    try {
-      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
-    } catch (e) {
-      // ignore
+    if (autoSheetSyncTimer) {
+      clearTimeout(autoSheetSyncTimer);
+      autoSheetSyncTimer = null;
     }
+    storeSession(null);
+
+    // Take guest details off the page as well, not just out of sight
+    hasLoadedLiveData = false;
+    sheetsSyncKey = "";
+    groups = [];
+    tableLabels = getDefaultTableLabels();
+    checkins = {};
+    adminWishes = [];
+    document.querySelectorAll(".modal-backdrop").forEach(function (el) {
+      el.hidden = true;
+    });
+    renderAll();
+
     adminApp.hidden = true;
     adminGate.hidden = false;
-    gateError.hidden = true;
+    showGateError(message);
     gatePasscodeInput.value = "";
-    gatePasscodeInput.focus();
+    (gateEmailInput.value ? gatePasscodeInput : gateEmailInput).focus();
   }
 
-  gateForm.addEventListener("submit", function (e) {
+  async function logOut() {
+    const token = authSession && authSession.access_token;
+    lockAdmin();
+    if (!token) return;
+    try {
+      // "local" ends only this device's login, not your partner's
+      await authFetch("logout?scope=local", {}, token);
+    } catch (e) {
+      // ignore: this device has already forgotten the login
+    }
+  }
+
+  async function logIn(email, password) {
+    storeSession(await requestSession("password", { email: email, password: password }));
+    let isAdmin = false;
+    try {
+      isAdmin = (await supabaseFetch("rpc/is_admin", { method: "POST", body: {} })) === true;
+    } catch (err) {
+      storeSession(null);
+      throw err;
+    }
+    if (!isAdmin) {
+      await logOut();
+      showGateError("This login doesn't have access to the guest list.");
+      return;
+    }
+    unlockAdmin();
+  }
+
+  gateForm.addEventListener("submit", async function (e) {
     e.preventDefault();
-    if (gatePasscodeInput.value.trim() === ADMIN_PASSCODE) {
-      gateError.hidden = true;
+    showGateError("");
+    if (!IS_SUPABASE_LIVE) {
       unlockAdmin();
-    } else {
-      gateError.hidden = false;
+      return;
+    }
+    gateSubmitBtn.disabled = true;
+    try {
+      await logIn(gateEmailInput.value.trim(), gatePasscodeInput.value);
+      gatePasscodeInput.value = "";
+    } catch (err) {
+      showGateError(
+        err.status === 400
+          ? "Incorrect email or password. Please try again."
+          : err.status === 429
+            ? "Too many attempts. Please wait a few minutes and try again."
+            : "Could not log in right now. Please try again."
+      );
       gatePasscodeInput.focus();
+    } finally {
+      gateSubmitBtn.disabled = false;
     }
   });
 
+  if (!IS_SUPABASE_LIVE) {
+    // Local demo mode has no database and only sample data, so no login
+    gateEmailInput.closest(".gate-fields").hidden = true;
+    gateEmailInput.required = false;
+    gatePasscodeInput.required = false;
+  }
+
   if (lockAdminBtn) {
-    lockAdminBtn.addEventListener("click", lockAdmin);
+    lockAdminBtn.addEventListener("click", logOut);
   }
 
   // Sidebar Workspace Tabs + Editorial Page Title Sync
@@ -3712,14 +3836,11 @@
     }
   });
 
-  // Auto-unlock only if already authenticated in this browser tab session
-  let autoUnlock = false;
+  // Stay logged in across reloads of this browser tab
   try {
-    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1") {
-      autoUnlock = true;
-    }
+    authSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
   } catch (e) {
-    // ignore
+    authSession = null;
   }
-  if (autoUnlock) unlockAdmin();
+  if (IS_SUPABASE_LIVE && authSession && authSession.refresh_token) unlockAdmin();
 })();

@@ -14,6 +14,15 @@
  *      - Who has access: Anyone
  *   5. Click Deploy, authorize once, and copy the Web App URL (/exec)
  *   6. Paste that URL into GOOGLE_SHEETS_WEBHOOK_URL in supabase-config.js
+ *   7. Click Project Settings (gear) -> Script Properties -> Add script property:
+ *      Property = SYNC_KEY, Value = the key shown by supabase/01-add-admin-login.sql
+ *
+ * Updating an existing script: paste this file over the old one, Save, do step 7,
+ * then Deploy -> Manage deployments -> Edit (pencil) -> Version: New version -> Deploy.
+ * That keeps the same URL.
+ *
+ * The URL is public, so only the admin page (which sends SYNC_KEY) may rewrite the
+ * sheet. Without the key, the script can only add a new RSVP row at the bottom.
  */
 
 const RSVP_SHEET_NAME = "RSVPs & Seating";
@@ -40,6 +49,20 @@ const SUMMARY_HEADERS = [
   "Dietary Breakdown",
   "Seated Guests",
 ];
+
+function isValidSyncKey_(key) {
+  const expected = PropertiesService.getScriptProperties().getProperty("SYNC_KEY");
+  return Boolean(expected) && String(key || "") === expected;
+}
+
+// Stops guest-typed text such as "=IMPORTDATA(...)" from running as a formula
+function plainTextRows_(rows) {
+  return rows.map(function (row) {
+    return row.map(function (val) {
+      return typeof val === "string" && /^[=+\-@]/.test(val) ? "'" + val : val;
+    });
+  });
+}
 
 function getOrCreateSheet_(ss, name, headers) {
   let sheet = ss.getSheetByName(name);
@@ -111,6 +134,9 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) || "{}";
     const data = JSON.parse(raw);
+    if (data.mode === "full_sync" && !isValidSyncKey_(data.key)) {
+      return jsonOut_({ ok: false, error: "bad_key" });
+    }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     // Remove default empty "Sheet1" if we create our formatted tabs
@@ -119,7 +145,7 @@ function doPost(e) {
     if (data.mode === "full_sync" && Array.isArray(data.rsvpRows)) {
       // Rewrite RSVPs & Seating cleanly from live Supabase data
       rsvpSheet.clearContents();
-      const allRsvpRows = [RSVP_HEADERS].concat(data.rsvpRows);
+      const allRsvpRows = [RSVP_HEADERS].concat(plainTextRows_(data.rsvpRows));
       rsvpSheet
         .getRange(1, 1, allRsvpRows.length, RSVP_HEADERS.length)
         .setValues(allRsvpRows);
@@ -130,7 +156,7 @@ function doPost(e) {
       if (Array.isArray(data.tableRows)) {
         const summarySheet = getOrCreateSheet_(ss, SUMMARY_SHEET_NAME, SUMMARY_HEADERS);
         summarySheet.clearContents();
-        const allSummaryRows = [SUMMARY_HEADERS].concat(data.tableRows);
+        const allSummaryRows = [SUMMARY_HEADERS].concat(plainTextRows_(data.tableRows));
         summarySheet
           .getRange(1, 1, allSummaryRows.length, SUMMARY_HEADERS.length)
           .setValues(allSummaryRows);
@@ -193,7 +219,7 @@ function doPost(e) {
     const startRow = rsvpSheet.getLastRow() + 1;
     rsvpSheet
       .getRange(startRow, 1, rowsToAppend.length, RSVP_HEADERS.length)
-      .setValues(rowsToAppend);
+      .setValues(plainTextRows_(rowsToAppend));
     styleDietaryColumn_(rsvpSheet, rowsToAppend.length, 5, rowsToAppend, startRow);
 
     return jsonOut_({

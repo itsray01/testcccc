@@ -360,6 +360,7 @@
       "diet.allergyPh": "Allergy to what? (e.g. peanuts, shellfish, dairy, alcohol)",
       "diet.otherPh": "What kind of special diet? (e.g. vegan, gluten-free, no beef)",
       "rsvp.errDietDetail": "Please specify the allergy or special diet details.",
+      "rsvp.errSave": "Sorry, we couldn’t save your RSVP. Please check your connection and try again.",
       "wishes.eyebrow": "Digital Guestbook",
       "wishes.title": "Wishes for the Couple",
       "wishes.subtitle":
@@ -699,6 +700,7 @@
       "diet.allergyPh": "对什么过敏？（例如：花生、贝类、乳制品、酒精）",
       "diet.otherPh": "请说明特别饮食需求（例如：纯素、无麸质、不吃牛肉）",
       "rsvp.errDietDetail": "请说明具体的过敏源或特别饮食需求。",
+      "rsvp.errSave": "抱歉，未能保存您的回复。请检查网络连接后重试。",
       "wishes.eyebrow": "线上祝福册",
       "wishes.title": "新人祝福墙",
       "wishes.subtitle":
@@ -3556,6 +3558,7 @@
     syncConditionalFields();
   }
 
+  // Resolves to false if the RSVP could not be saved, so the guest can retry.
   async function saveRsvpToSupabaseOrAdminLocal(payload) {
     const fullName = payload.firstName + " " + payload.lastName;
     const isAttending = payload.attendance === "attending";
@@ -3582,81 +3585,24 @@
     // 1. Live Supabase sync (if configured in supabase-config.js)
     if (SUPABASE_URL && SUPABASE_ANON_KEY) {
       try {
-        let groupId = payload.supabaseGroupId || "";
-        if (groupId) {
-          const patchRes = await fetch(
-            SUPABASE_URL + "/rest/v1/rsvp_groups?id=eq." + encodeURIComponent(groupId),
-            {
-              method: "PATCH",
-              headers: buildSupabaseHeaders({
-                "Content-Type": "application/json",
-                Prefer: "return=representation",
-              }),
-              body: JSON.stringify({
-                group_name: derivedGroupName,
-                primary_contact: payload.contact || "",
-                attending: isAttending,
-                notes: combinedNotes,
-              }),
-            }
-          );
-          const patched = patchRes.ok ? await patchRes.json() : [];
-          if (!Array.isArray(patched) || !patched.length) {
-            groupId = "";
-          } else {
-            await fetch(
-              SUPABASE_URL + "/rest/v1/rsvp_guests?group_id=eq." + encodeURIComponent(groupId),
-              {
-                method: "DELETE",
-                headers: buildSupabaseHeaders(),
-              }
-            );
-          }
-        }
-
-        if (!groupId) {
-          const grpRes = await fetch(SUPABASE_URL + "/rest/v1/rsvp_groups", {
-            method: "POST",
-            headers: buildSupabaseHeaders({
-              "Content-Type": "application/json",
-              Prefer: "return=representation",
+        const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/submit_rsvp", {
+          method: "POST",
+          headers: buildSupabaseHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            p_group_id: payload.supabaseGroupId || null,
+            p_group_name: derivedGroupName,
+            p_contact: payload.contact || "",
+            p_attending: isAttending,
+            p_notes: combinedNotes,
+            p_guests: allGuests.map(function (g) {
+              return { full_name: g.full_name, dietary: g.dietary };
             }),
-            body: JSON.stringify({
-              group_name: derivedGroupName,
-              primary_contact: payload.contact || "",
-              attending: isAttending,
-              notes: combinedNotes,
-            }),
-          });
-          if (grpRes.ok) {
-            const grpRows = await grpRes.json();
-            const grpRow = Array.isArray(grpRows) ? grpRows[0] : grpRows;
-            if (grpRow && grpRow.id) groupId = grpRow.id;
-          }
-        }
-
-        if (groupId) {
-          payload.supabaseGroupId = groupId;
-          await fetch(SUPABASE_URL + "/rest/v1/rsvp_guests", {
-            method: "POST",
-            headers: buildSupabaseHeaders({
-              "Content-Type": "application/json",
-            }),
-            body: JSON.stringify(
-              allGuests.map(function (g) {
-                return {
-                  group_id: groupId,
-                  full_name: g.full_name,
-                  is_primary: g.is_primary,
-                  dietary: g.dietary,
-                  table_id: null,
-                };
-              })
-            ),
-          });
-        }
+          }),
+        });
+        if (!res.ok) return false;
+        payload.supabaseGroupId = await res.json();
       } catch (e) {
-        // Still save locally so confirmation succeeds smoothly
+        return false;
       }
     }
 
@@ -3728,6 +3674,7 @@
     } catch (e) {
       // ignore storage errors
     }
+    return true;
   }
 
   try {
@@ -3836,8 +3783,9 @@
     };
 
     rsvpSubmitBtn.disabled = true;
+    let saved = false;
     try {
-      await saveRsvpToSupabaseOrAdminLocal(payload);
+      saved = await saveRsvpToSupabaseOrAdminLocal(payload);
       if (RSVP_ENDPOINT) {
         await fetch(RSVP_ENDPOINT, {
           method: "POST",
@@ -3849,6 +3797,12 @@
       // Fall back gracefully
     } finally {
       rsvpSubmitBtn.disabled = false;
+    }
+
+    if (!saved) {
+      rsvpError.textContent = t("rsvp.errSave");
+      rsvpError.classList.add("is-visible");
+      return;
     }
 
     try {
@@ -4521,22 +4475,17 @@
     }
   }
 
-  async function savePollTallies() {
+  async function savePollVote(questionId, choice, previousChoice) {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
     try {
-      await fetch(SUPABASE_URL + "/rest/v1/table_labels", {
+      await fetch(SUPABASE_URL + "/rest/v1/rpc/cast_poll_vote", {
         method: "POST",
-        headers: buildSupabaseHeaders({
-          "Content-Type": "application/json",
-          Prefer: "resolution=merge-duplicates",
+        headers: buildSupabaseHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          p_question: questionId,
+          p_choice: choice,
+          p_previous: previousChoice || null,
         }),
-        body: JSON.stringify([
-          {
-            table_id: POLL_REMOTE_KEY,
-            label: JSON.stringify(pollTallies),
-            updated_at: new Date().toISOString(),
-          },
-        ]),
       });
     } catch (e) {
       // ignore
@@ -4608,7 +4557,7 @@
         // ignore
       }
       renderCouplePoll();
-      savePollTallies();
+      savePollVote(qid, choice, prev);
     });
   }
 

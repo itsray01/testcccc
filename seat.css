@@ -491,11 +491,6 @@ body {
   color: var(--accent-olive);
 }
 
-.seat-tag--diet {
-  background: #f6ece6;
-  color: #7a4224;
-}
-
 .seat-tag--pending {
   background: var(--bg-sand);
   color: var(--ink-secondary);
