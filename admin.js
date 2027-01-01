@@ -228,12 +228,41 @@
   const banquetSheetBody = document.getElementById("banquet-sheet-body");
   const printBanquetBtn = document.getElementById("print-banquet-btn");
   const kpiDietaryCard = document.getElementById("kpi-dietary-card");
+  const kpiAttendingCard = document.getElementById("kpi-attending-card");
+  const kpiSeatedCard = document.getElementById("kpi-seated-card");
+  const kpiUnseatedCard = document.getElementById("kpi-unseated-card");
+  const kpiGroupsCard = document.getElementById("kpi-groups-card");
+  const kpiDeclinedCard = document.getElementById("kpi-declined-card");
   const dietaryModal = document.getElementById("dietary-modal");
   const dietaryModalCount = document.getElementById("dietary-modal-count");
   const dietaryModalFilters = document.getElementById("dietary-modal-filters");
   const dietaryModalBody = document.getElementById("dietary-modal-body");
   const dietaryOpenBanquetBtn = document.getElementById("dietary-open-banquet-btn");
   let activeDietaryFilter = "all";
+
+  const floorplanHoverTip = document.getElementById("floorplan-hover-tip");
+  const swapPersonModal = document.getElementById("swap-person-modal");
+  const swapModalSource = document.getElementById("swap-modal-source");
+  const swapModalSearch = document.getElementById("swap-modal-search");
+  const swapModalList = document.getElementById("swap-modal-list");
+  let swapSourceGuestId = null;
+
+  const viewWishes = document.getElementById("view-wishes");
+  const wishesTabCountEl = document.getElementById("wishes-tab-count");
+  const wishesAdminListEl = document.getElementById("wishes-admin-list");
+  const wishesAdminSearchInput = document.getElementById("wishes-admin-search");
+  const SETTING_HIDDEN_WISHES_KEY = "__hidden_wishes_v1";
+  const DEFAULT_HIDDEN_WISH_IDS = [
+    "35804b79-ac3f-4e1e-92dd-9972e0bc361c",
+    "d8c0f92a-e529-45df-b599-8d24f26f5d37",
+    "a4a88917-17eb-487f-a09d-18cfb69aa60e",
+  ];
+  let adminWishes = [];
+  let hiddenWishIds = new Set(DEFAULT_HIDDEN_WISH_IDS);
+  let wishesFilter = "visible";
+  let wishesSearch = "";
+  let partySideFilter = "all";
+  let trackerSideFilter = "all";
   const copySheetsBtn = document.getElementById("copy-sheets-btn");
   const modalExportPdfBtn = document.getElementById("modal-export-pdf-btn");
   const modalExportExcelBtn = document.getElementById("modal-export-excel-btn");
@@ -272,14 +301,35 @@
     }
   }
 
-  function showToast(msg) {
+  let activeToastUndo = null;
+
+  function showToast(msg, undoAction) {
     if (!adminToast) return;
-    adminToast.textContent = msg;
+    activeToastUndo = typeof undoAction === "function" ? undoAction : null;
+    adminToast.innerHTML = "";
+    const span = document.createElement("span");
+    span.textContent = msg;
+    adminToast.appendChild(span);
+    if (activeToastUndo) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-undo-btn";
+      btn.textContent = "Undo";
+      btn.addEventListener("click", function () {
+        const fn = activeToastUndo;
+        activeToastUndo = null;
+        adminToast.hidden = true;
+        clearTimeout(toastTimer);
+        if (fn) fn();
+      });
+      adminToast.appendChild(btn);
+    }
     adminToast.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       adminToast.hidden = true;
-    }, 2800);
+      activeToastUndo = null;
+    }, activeToastUndo ? 6000 : 2800);
   }
 
   function makeId(prefix) {
@@ -390,10 +440,20 @@
       tableLabels = getDefaultTableLabels();
       checkins = {};
       seatFinderLive = true;
+      hiddenWishIds = new Set(DEFAULT_HIDDEN_WISH_IDS);
       (dbLabels || []).forEach(function (row) {
         if (!row || !row.table_id) return;
         if (row.table_id === SETTING_SEAT_FINDER_KEY) {
           seatFinderLive = String(row.label || "true").toLowerCase() !== "false";
+        } else if (row.table_id === SETTING_HIDDEN_WISHES_KEY) {
+          try {
+            const arr = JSON.parse(row.label || "[]");
+            if (Array.isArray(arr)) {
+              hiddenWishIds = new Set(DEFAULT_HIDDEN_WISH_IDS.concat(arr.map(String)));
+            }
+          } catch (e) {
+            // ignore malformed json
+          }
         } else if (row.table_id.startsWith(CHECKIN_PREFIX)) {
           const gId = row.table_id.slice(CHECKIN_PREFIX.length);
           if (row.label) checkins[gId] = row.label;
@@ -401,6 +461,15 @@
           tableLabels[row.table_id] = row.label || "";
         }
       });
+
+      try {
+        const dbWishes = await supabaseFetch("wishes?select=*&order=created_at.desc&limit=200");
+        if (Array.isArray(dbWishes)) {
+          adminWishes = dbWishes;
+        }
+      } catch (wErr) {
+        // non-blocking
+      }
     } catch (err) {
       showToast("Supabase sync failed — showing local data.");
       loadLocalData();
@@ -457,6 +526,29 @@
     }
   }
 
+  async function restoreSeatSnapshot(snapshot) {
+    if (!Array.isArray(snapshot) || !snapshot.length) return;
+    const byTarget = {};
+    snapshot.forEach(function (entry) {
+      groups.forEach(function (grp) {
+        (grp.guests || []).forEach(function (g) {
+          if (g.id === entry.id) g.table_id = entry.table_id || null;
+        });
+      });
+      const key = entry.table_id || "__NULL__";
+      if (!byTarget[key]) byTarget[key] = [];
+      byTarget[key].push(entry.id);
+    });
+    renderAll();
+    const keys = Object.keys(byTarget);
+    for (let i = 0; i < keys.length; i += 1) {
+      const k = keys[i];
+      await persistGuestTableUpdate(byTarget[k], k === "__NULL__" ? null : k);
+    }
+    showToast("Seating change undone.");
+    scheduleAutoSheetSync();
+  }
+
   async function assignGuestsToTable(guestIds, tableId) {
     const meta = tableId ? getTableMeta(tableId) : null;
     const uniqueIds = Array.from(new Set(guestIds));
@@ -483,15 +575,17 @@
             (openSeats === 1 ? "" : "s") +
             " (need " +
             incomingCount +
-            "). Try a Long Table or split the party."
+            "). Try a Long Table, split the party, or Swap People."
         );
         return;
       }
     }
 
+    const prevSnapshot = [];
     groups.forEach(function (grp) {
       (grp.guests || []).forEach(function (g) {
         if (uniqueIds.indexOf(g.id) !== -1) {
+          prevSnapshot.push({ id: g.id, table_id: g.table_id || null });
           g.table_id = tableId || null;
         }
       });
@@ -501,18 +595,61 @@
     renderAll();
     await persistGuestTableUpdate(uniqueIds, tableId);
 
-    if (meta) {
-      showToast(
-        "Seated " +
-          uniqueIds.length +
-          " guest" +
-          (uniqueIds.length === 1 ? "" : "s") +
-          " at " +
-          meta.display
-      );
-    } else {
-      showToast("Removed from table.");
+    const msg = meta
+      ? "Seated " +
+        uniqueIds.length +
+        " guest" +
+        (uniqueIds.length === 1 ? "" : "s") +
+        " at " +
+        meta.display
+      : "Removed " + uniqueIds.length + " guest" + (uniqueIds.length === 1 ? "" : "s") + " from table.";
+
+    showToast(msg, function () {
+      restoreSeatSnapshot(prevSnapshot);
+    });
+    scheduleAutoSheetSync();
+  }
+
+  async function swapTwoGuests(guestIdA, guestIdB) {
+    if (!guestIdA || !guestIdB || guestIdA === guestIdB) return;
+    let guestA = null;
+    let guestB = null;
+    groups.forEach(function (grp) {
+      (grp.guests || []).forEach(function (g) {
+        if (g.id === guestIdA) guestA = g;
+        if (g.id === guestIdB) guestB = g;
+      });
+    });
+    if (!guestA || !guestB) return;
+
+    const prevA = guestA.table_id || null;
+    const prevB = guestB.table_id || null;
+    if (prevA === prevB) {
+      showToast("Both guests are already at the same table.");
+      return;
     }
+
+    const prevSnapshot = [
+      { id: guestA.id, table_id: prevA },
+      { id: guestB.id, table_id: prevB },
+    ];
+    guestA.table_id = prevB;
+    guestB.table_id = prevA;
+
+    renderAll();
+    await Promise.all([
+      persistGuestTableUpdate([guestA.id], prevB),
+      persistGuestTableUpdate([guestB.id], prevA),
+    ]);
+
+    const tA = prevB ? (getTableMeta(prevB) || { display: prevB }).display : "Unseated";
+    const tB = prevA ? (getTableMeta(prevA) || { display: prevA }).display : "Unseated";
+    showToast(
+      "Swapped " + guestA.full_name + " (" + tA + ") ⇄ " + guestB.full_name + " (" + tB + ")",
+      function () {
+        restoreSeatSnapshot(prevSnapshot);
+      }
+    );
     scheduleAutoSheetSync();
   }
 
@@ -772,17 +909,30 @@
   // --------------------------------------------------------------------------
   // Rendering: KPI Strip, Floorplan, Party Sidebar, Table Inspector, Tracker
   // --------------------------------------------------------------------------
+  function getGroupSideKey(grp) {
+    const parsed = parseGroupSideAndNote(grp && grp.notes);
+    const sideStr = (parsed.side || "").toLowerCase();
+    if (sideStr.indexOf("groom") !== -1 || sideStr.indexOf("seah yi") !== -1) return "groom";
+    if (sideStr.indexOf("bride") !== -1 || sideStr.indexOf("charlene") !== -1) return "bride";
+    return "other";
+  }
+
   function renderKPIs() {
     let attendingCount = 0;
     let seatedCount = 0;
     let declinedCount = 0;
     let attendingGroups = 0;
+    let groomCount = 0;
+    let brideCount = 0;
     const dietCounts = {};
 
     groups.forEach(function (grp) {
       const gList = grp.guests || [];
       if (grp.attending) {
         attendingGroups += 1;
+        const sideKey = getGroupSideKey(grp);
+        if (sideKey === "groom") groomCount += gList.length;
+        else if (sideKey === "bride") brideCount += gList.length;
         gList.forEach(function (g) {
           attendingCount += 1;
           if (g.table_id) seatedCount += 1;
@@ -806,8 +956,13 @@
       })
       .join(" · ");
 
+    const sideSub =
+      groomCount || brideCount
+        ? "of 240 · Groom " + groomCount + " / Bride " + brideCount
+        : "of 240 Glasshouse seats";
+
     document.getElementById("kpi-attending").textContent = String(attendingCount);
-    document.getElementById("kpi-capacity-sub").textContent = "of 240 Glasshouse seats";
+    document.getElementById("kpi-capacity-sub").textContent = sideSub;
     document.getElementById("kpi-seated").textContent = String(seatedCount);
     document.getElementById("kpi-seated-pct").textContent = pct + "% assigned";
     document.getElementById("kpi-unseated").textContent = String(unseatedCount);
@@ -819,17 +974,34 @@
     if (rsvpTabCountEl) {
       rsvpTabCountEl.textContent = String(attendingCount + declinedCount);
     }
+    if (wishesTabCountEl) {
+      const visibleWishesCount = adminWishes.filter(function (w) {
+        return w && !hiddenWishIds.has(String(w.id || ""));
+      }).length;
+      wishesTabCountEl.textContent = String(visibleWishesCount);
+    }
   }
 
   function renderFloorplanTables() {
     if (!floorplanTablesLayer) return;
+    const q = partySearch.trim().toLowerCase();
 
     floorplanTablesLayer.innerHTML = GLASSHOUSE_TABLES.map(function (tb) {
-      const seated = getSeatedGuestsForTable(tb.id).length;
+      const seatedEntries = getSeatedGuestsForTable(tb.id);
+      const seated = seatedEntries.length;
       const isFull = seated >= tb.capacity;
       const isPartial = seated > 0 && !isFull;
       const isSel = tb.id === selectedTableId;
       const label = tableLabels[tb.id] || "";
+      const isSearchMatch =
+        Boolean(q) &&
+        (label.toLowerCase().indexOf(q) !== -1 ||
+          seatedEntries.some(function (e) {
+            return (
+              (e.guest.full_name || "").toLowerCase().indexOf(q) !== -1 ||
+              (e.group.group_name || "").toLowerCase().indexOf(q) !== -1
+            );
+          }));
       const shapeClass =
         tb.type === "long"
           ? "fp-table--long"
@@ -844,15 +1016,14 @@
         (isFull ? " is-full" : isPartial ? " is-partial" : "") +
         (tb.notRecommended ? " is-not-recommended" : "") +
         (isSel ? " is-selected" : "") +
+        (isSearchMatch ? " is-search-match" : "") +
         '" data-table-id="' +
         tb.id +
         '" style="left:' +
         tb.x +
         "%;top:" +
         tb.y +
-        '%;" title="' +
-        escapeHtml(tb.display + (label ? " — " + label : "") + " (" + seated + "/" + tb.capacity + ")" + notRecNote) +
-        '" aria-label="' +
+        '%;" aria-label="' +
         escapeHtml(tb.display + ", " + seated + " of " + tb.capacity + " seats filled" + notRecNote) +
         '">' +
         '<span class="fp-table__name">' +
@@ -885,6 +1056,7 @@
 
       if (partyFilter === "unseated" && unseatedCount === 0) return false;
       if (partyFilter === "seated" && unseatedCount === gList.length) return false;
+      if (partySideFilter !== "all" && getGroupSideKey(grp) !== partySideFilter) return false;
 
       if (q) {
         const hay = (
@@ -1146,6 +1318,11 @@
           ' to another table">' +
           buildTableOptionsHtml(meta.id) +
           "</select>" +
+          '<button type="button" class="swap-btn js-swap-guest" data-guest-id="' +
+          escapeHtml(g.id) +
+          '" title="Swap seat with another person" aria-label="Swap ' +
+          escapeHtml(g.full_name) +
+          ' with another guest">&#8644;</button>' +
           '<button type="button" class="unseat-btn js-unseat-guest" data-guest-id="' +
           escapeHtml(g.id) +
           '" title="Unseat guest" aria-label="Unseat ' +
@@ -1165,6 +1342,7 @@
       const gList = grp.guests || [];
       if (trackerFilter === "attending" && !grp.attending) return false;
       if (trackerFilter === "declined" && grp.attending) return false;
+      if (trackerSideFilter !== "all" && getGroupSideKey(grp) !== trackerSideFilter) return false;
       if (trackerFilter === "unseated") {
         if (
           !grp.attending ||
@@ -2007,6 +2185,243 @@
     dietaryModal.hidden = false;
   }
 
+  function showFloorplanHoverTip(tableId) {
+    if (!floorplanHoverTip || !tableId) return;
+    const tb = getTableMeta(tableId);
+    if (!tb) return;
+    const seatedEntries = getSeatedGuestsForTable(tb.id);
+    const label = tableLabels[tb.id] || "";
+    const dietList = seatedEntries
+      .filter(function (e) {
+        return e.guest.dietary && e.guest.dietary !== "none";
+      })
+      .map(function (e) {
+        return e.guest.full_name + " (" + (DIETARY_LABELS[e.guest.dietary] || e.guest.dietary) + ")";
+      });
+    const namesHtml = seatedEntries.length
+      ? seatedEntries
+          .slice(0, 12)
+          .map(function (e) {
+            return escapeHtml(e.guest.full_name);
+          })
+          .join(", ") +
+        (seatedEntries.length > 12 ? " +" + (seatedEntries.length - 12) + " more" : "")
+      : "Open — " + tb.capacity + " seats available";
+
+    floorplanHoverTip.innerHTML =
+      '<div class="fp-hover-tip__head">' +
+      '<span class="fp-hover-tip__title">' +
+      escapeHtml(tb.display) +
+      "</span>" +
+      '<span class="fp-hover-tip__occ">' +
+      seatedEntries.length +
+      "/" +
+      tb.capacity +
+      "</span>" +
+      "</div>" +
+      (label ? '<div class="fp-hover-tip__label">' + escapeHtml(label) + "</div>" : "") +
+      '<div class="fp-hover-tip__guests">' +
+      namesHtml +
+      "</div>" +
+      (dietList.length
+        ? '<div class="fp-hover-tip__diets">Diets: ' + escapeHtml(dietList.slice(0, 3).join(" · ")) + (dietList.length > 3 ? " +" + (dietList.length - 3) : "") + "</div>"
+        : "");
+
+    const clampedX = Math.max(18, Math.min(82, tb.x));
+    const showBelow = tb.y < 34;
+    floorplanHoverTip.classList.toggle("is-below", showBelow);
+    floorplanHoverTip.style.left = clampedX + "%";
+    floorplanHoverTip.style.top = (showBelow ? tb.y + 6 : tb.y - 6) + "%";
+    floorplanHoverTip.hidden = false;
+  }
+
+  function hideFloorplanHoverTip() {
+    if (floorplanHoverTip) floorplanHoverTip.hidden = true;
+  }
+
+  function renderSwapCandidates() {
+    if (!swapModalList || !swapSourceGuestId) return;
+    let sourceEntry = null;
+    const allAttending = getAllAttendingGuests();
+    allAttending.forEach(function (item) {
+      if (item.guest.id === swapSourceGuestId) sourceEntry = item;
+    });
+    if (!sourceEntry) return;
+
+    const srcTableId = sourceEntry.guest.table_id || null;
+    const srcMeta = srcTableId ? getTableMeta(srcTableId) : null;
+    if (swapModalSource) {
+      swapModalSource.innerHTML =
+        "Swapping <strong>" +
+        escapeHtml(sourceEntry.guest.full_name) +
+        "</strong> (" +
+        escapeHtml(srcMeta ? srcMeta.display : "Unseated") +
+        ") — choose who to trade seats with:";
+    }
+
+    const q = swapModalSearch ? swapModalSearch.value.trim().toLowerCase() : "";
+    const candidates = allAttending
+      .filter(function (item) {
+        if (item.guest.id === swapSourceGuestId) return false;
+        if ((item.guest.table_id || null) === srcTableId) return false;
+        if (!q) return true;
+        const tMeta = item.guest.table_id ? getTableMeta(item.guest.table_id) : null;
+        const hay = (
+          (item.guest.full_name || "") +
+          " " +
+          (item.group.group_name || "") +
+          " " +
+          (tMeta ? tMeta.display + " " + tMeta.name : "unseated") +
+          " " +
+          (item.guest.table_id ? tableLabels[item.guest.table_id] || "" : "")
+        ).toLowerCase();
+        return hay.indexOf(q) !== -1;
+      })
+      .sort(function (a, b) {
+        const ta = a.guest.table_id ? 0 : 1;
+        const tb = b.guest.table_id ? 0 : 1;
+        if (ta !== tb) return ta - tb;
+        return (a.guest.full_name || "").localeCompare(b.guest.full_name || "");
+      });
+
+    if (!candidates.length) {
+      swapModalList.innerHTML =
+        '<div class="dietary-modal__empty">No matching guests on other tables found.</div>';
+      return;
+    }
+
+    swapModalList.innerHTML = candidates
+      .map(function (item) {
+        const g = item.guest;
+        const grp = item.group;
+        const tMeta = g.table_id ? getTableMeta(g.table_id) : null;
+        const tText = tMeta ? tMeta.display : "Unseated";
+        return (
+          '<button type="button" class="swap-candidate-btn js-confirm-swap" data-target-guest-id="' +
+          escapeHtml(g.id) +
+          '">' +
+          '<div><span class="swap-candidate-btn__name">' +
+          escapeHtml(g.full_name) +
+          '</span><span class="swap-candidate-btn__sub">' +
+          escapeHtml(grp.group_name || "Individual RSVP") +
+          "</span></div>" +
+          '<div class="swap-candidate-btn__right">' +
+          '<span class="swap-candidate-btn__table">' +
+          escapeHtml(tText) +
+          '</span><span class="swap-candidate-btn__cta">Swap &#8644;</span></div></button>'
+        );
+      })
+      .join("");
+  }
+
+  function openSwapModal(guestId) {
+    if (!swapPersonModal || !guestId) return;
+    swapSourceGuestId = guestId;
+    if (swapModalSearch) swapModalSearch.value = "";
+    renderSwapCandidates();
+    swapPersonModal.hidden = false;
+    if (swapModalSearch) swapModalSearch.focus();
+  }
+
+  function parseWishPhotoAndText(raw) {
+    const str = String(raw || "");
+    const m = str.match(/__PHOTO__(data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+)__ENDPHOTO__/);
+    if (!m) return { text: str.trim(), photo: "" };
+    return { text: str.replace(m[0], "").trim(), photo: m[1] };
+  }
+
+  async function toggleHideWish(wishId) {
+    if (!wishId) return;
+    const idStr = String(wishId);
+    const wasHidden = hiddenWishIds.has(idStr);
+    if (wasHidden) {
+      hiddenWishIds.delete(idStr);
+    } else {
+      hiddenWishIds.add(idStr);
+    }
+    renderKPIs();
+    renderWishesModeration();
+
+    const arr = Array.from(hiddenWishIds);
+    if (IS_SUPABASE_LIVE) {
+      try {
+        await supabaseFetch("table_labels?on_conflict=table_id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: {
+            table_id: SETTING_HIDDEN_WISHES_KEY,
+            label: JSON.stringify(arr),
+            updated_at: new Date().toISOString(),
+          },
+        });
+        showToast(wasHidden ? "Wish restored to live Wishes Wall." : "Wish hidden from live Wishes Wall.");
+      } catch (e) {
+        showToast("Could not save wish visibility to Supabase.");
+      }
+    }
+  }
+
+  function renderWishesModeration() {
+    if (!wishesAdminListEl) return;
+    const q = wishesSearch.trim().toLowerCase();
+    const filtered = adminWishes.filter(function (w) {
+      if (!w) return false;
+      const isHidden = hiddenWishIds.has(String(w.id || ""));
+      if (wishesFilter === "visible" && isHidden) return false;
+      if (wishesFilter === "hidden" && !isHidden) return false;
+      if (q) {
+        const parsed = parseWishPhotoAndText(w.message);
+        const hay = ((w.author || "Anonymous") + " " + parsed.text).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      wishesAdminListEl.innerHTML =
+        '<div class="dietary-modal__empty">No wishes match this filter.</div>';
+      return;
+    }
+
+    wishesAdminListEl.innerHTML = filtered
+      .map(function (w) {
+        const idStr = String(w.id || "");
+        const isHidden = hiddenWishIds.has(idStr);
+        const parsed = parseWishPhotoAndText(w.message);
+        const author = w.is_anonymous || !w.author ? "Anonymous" : w.author;
+        const dateStr = formatSgtDate(w.created_at);
+        return (
+          '<article class="wish-mod-card' +
+          (isHidden ? " is-hidden-wish" : "") +
+          '">' +
+          '<div class="wish-mod-card__body">' +
+          (parsed.photo
+            ? '<img class="wish-mod-card__thumb" src="' + parsed.photo + '" alt="Wish photo" />'
+            : "") +
+          '<p class="wish-mod-card__msg">' +
+          escapeHtml(parsed.text || "(Photo only)") +
+          "</p></div>" +
+          '<div class="wish-mod-card__foot">' +
+          '<div class="wish-mod-card__meta">' +
+          '<span class="wish-mod-card__author">' +
+          escapeHtml(author) +
+          (isHidden ? " · Hidden" : "") +
+          "</span>" +
+          '<span class="wish-mod-card__date">' +
+          escapeHtml(dateStr) +
+          "</span></div>" +
+          '<button type="button" class="wish-mod-toggle-btn js-toggle-hide-wish' +
+          (isHidden ? " is-restore" : "") +
+          '" data-wish-id="' +
+          escapeHtml(idStr) +
+          '">' +
+          (isHidden ? "Restore" : "Hide") +
+          "</button></div></article>"
+        );
+      })
+      .join("");
+  }
+
   function renderAll() {
     renderKPIs();
     renderSeatFinderToggle();
@@ -2015,6 +2430,7 @@
     renderTableInspector();
     renderGuestTracker();
     renderCheckinView();
+    renderWishesModeration();
     if (dietaryModal && !dietaryModal.hidden) {
       renderDietaryModal();
     }
@@ -2601,7 +3017,8 @@
           !supabaseModal.hidden ||
           (sheetsModal && !sheetsModal.hidden) ||
           (banquetSheetModal && !banquetSheetModal.hidden) ||
-          (dietaryModal && !dietaryModal.hidden);
+          (dietaryModal && !dietaryModal.hidden) ||
+          (swapPersonModal && !swapPersonModal.hidden);
         if (!document.hidden && !adminApp.hidden && !dragPayload && !modalOpen) {
           loadAllData();
         }
@@ -2648,26 +3065,190 @@
     seating: "Glasshouse Seating Chart",
     tracker: "Guest & RSVP List",
     checkin: "Reception Check-in",
+    wishes: "Wishes Wall Moderation",
   };
+
+  function switchView(target) {
+    activeView =
+      target === "tracker"
+        ? "tracker"
+        : target === "checkin"
+          ? "checkin"
+          : target === "wishes"
+            ? "wishes"
+            : "seating";
+    document.querySelectorAll(".js-admin-tab").forEach(function (b) {
+      b.setAttribute("aria-selected", String(b.getAttribute("data-view") === activeView));
+    });
+    if (adminPageTitleEl) {
+      adminPageTitleEl.textContent = VIEW_TITLES[activeView] || VIEW_TITLES.seating;
+    }
+    viewSeating.hidden = activeView !== "seating";
+    viewTracker.hidden = activeView !== "tracker";
+    if (viewCheckin) viewCheckin.hidden = activeView !== "checkin";
+    if (viewWishes) viewWishes.hidden = activeView !== "wishes";
+    if (activeView === "checkin" && checkinSearchInput) {
+      checkinSearchInput.focus();
+    }
+    if (activeView === "wishes") {
+      renderWishesModeration();
+    }
+  }
 
   document.querySelectorAll(".js-admin-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      const target = btn.getAttribute("data-view");
-      activeView = target === "tracker" ? "tracker" : target === "checkin" ? "checkin" : "seating";
-      document.querySelectorAll(".js-admin-tab").forEach(function (b) {
-        b.setAttribute("aria-selected", String(b.getAttribute("data-view") === activeView));
-      });
-      if (adminPageTitleEl) {
-        adminPageTitleEl.textContent = VIEW_TITLES[activeView] || VIEW_TITLES.seating;
-      }
-      viewSeating.hidden = activeView !== "seating";
-      viewTracker.hidden = activeView !== "tracker";
-      if (viewCheckin) viewCheckin.hidden = activeView !== "checkin";
-      if (activeView === "checkin" && checkinSearchInput) {
-        checkinSearchInput.focus();
-      }
+      switchView(btn.getAttribute("data-view"));
     });
   });
+
+  // Clickable KPI Cards (jump straight to the matching view/filter)
+  if (kpiAttendingCard) {
+    kpiAttendingCard.addEventListener("click", function () {
+      trackerFilter = "attending";
+      document.querySelectorAll(".js-tracker-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-filter") === "attending");
+      });
+      renderGuestTracker();
+      switchView("tracker");
+    });
+  }
+  if (kpiSeatedCard) {
+    kpiSeatedCard.addEventListener("click", function () {
+      partyFilter = "seated";
+      document.querySelectorAll(".js-party-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-filter") === "seated");
+      });
+      renderPartySidebar();
+      switchView("seating");
+    });
+  }
+  if (kpiUnseatedCard) {
+    kpiUnseatedCard.addEventListener("click", function () {
+      partyFilter = "unseated";
+      document.querySelectorAll(".js-party-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-filter") === "unseated");
+      });
+      renderPartySidebar();
+      switchView("seating");
+    });
+  }
+  if (kpiGroupsCard) {
+    kpiGroupsCard.addEventListener("click", function () {
+      trackerFilter = "all";
+      trackerMode = "grouped";
+      document.querySelectorAll(".js-tracker-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-filter") === "all");
+      });
+      document.querySelectorAll(".js-tracker-mode").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-mode") === "grouped");
+      });
+      renderGuestTracker();
+      switchView("tracker");
+    });
+  }
+  if (kpiDeclinedCard) {
+    kpiDeclinedCard.addEventListener("click", function () {
+      trackerFilter = "declined";
+      document.querySelectorAll(".js-tracker-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-filter") === "declined");
+      });
+      renderGuestTracker();
+      switchView("tracker");
+    });
+  }
+
+  // Groom / Bride side filter pills (Sidebar + Guest List)
+  document.querySelectorAll(".js-party-side-filter").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      partySideFilter = btn.getAttribute("data-side") || "all";
+      document.querySelectorAll(".js-party-side-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-side") === partySideFilter);
+      });
+      renderPartySidebar();
+    });
+  });
+
+  document.querySelectorAll(".js-tracker-side-filter").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      trackerSideFilter = btn.getAttribute("data-side") || "all";
+      document.querySelectorAll(".js-tracker-side-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-side") === trackerSideFilter);
+      });
+      renderGuestTracker();
+    });
+  });
+
+  // Floorplan hover preview tooltip
+  if (floorplanTablesLayer) {
+    floorplanTablesLayer.addEventListener("mouseover", function (event) {
+      const tb = event.target.closest(".fp-table");
+      if (tb) showFloorplanHoverTip(tb.getAttribute("data-table-id"));
+    });
+    floorplanTablesLayer.addEventListener("mouseout", function (event) {
+      if (!event.relatedTarget || !event.relatedTarget.closest || !event.relatedTarget.closest(".fp-table")) {
+        hideFloorplanHoverTip();
+      }
+    });
+    floorplanTablesLayer.addEventListener("focusin", function (event) {
+      const tb = event.target.closest(".fp-table");
+      if (tb) showFloorplanHoverTip(tb.getAttribute("data-table-id"));
+    });
+    floorplanTablesLayer.addEventListener("focusout", function () {
+      hideFloorplanHoverTip();
+    });
+  }
+
+  // Swap Person modal events
+  if (inspectorGuestListEl) {
+    inspectorGuestListEl.addEventListener("click", function (event) {
+      const swapBtn = event.target.closest(".js-swap-guest");
+      if (!swapBtn) return;
+      const gId = swapBtn.getAttribute("data-guest-id");
+      if (gId) openSwapModal(gId);
+    });
+  }
+
+  if (swapModalSearch) {
+    swapModalSearch.addEventListener("input", renderSwapCandidates);
+  }
+
+  if (swapModalList) {
+    swapModalList.addEventListener("click", async function (event) {
+      const btn = event.target.closest(".js-confirm-swap");
+      if (!btn || !swapSourceGuestId) return;
+      const targetId = btn.getAttribute("data-target-guest-id");
+      const srcId = swapSourceGuestId;
+      swapSourceGuestId = null;
+      if (swapPersonModal) swapPersonModal.hidden = true;
+      await swapTwoGuests(srcId, targetId);
+    });
+  }
+
+  // Wishes Wall moderation events
+  document.querySelectorAll(".js-wishes-filter").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      wishesFilter = btn.getAttribute("data-filter") || "visible";
+      document.querySelectorAll(".js-wishes-filter").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-filter") === wishesFilter);
+      });
+      renderWishesModeration();
+    });
+  });
+
+  if (wishesAdminSearchInput) {
+    wishesAdminSearchInput.addEventListener("input", function () {
+      wishesSearch = wishesAdminSearchInput.value;
+      renderWishesModeration();
+    });
+  }
+
+  if (wishesAdminListEl) {
+    wishesAdminListEl.addEventListener("click", function (event) {
+      const btn = event.target.closest(".js-toggle-hide-wish");
+      if (!btn) return;
+      toggleHideWish(btn.getAttribute("data-wish-id"));
+    });
+  }
 
   // Automatic background sync every 30s + on tab focus (no manual Refresh needed)
   let autoSyncBusy = false;
@@ -2710,6 +3291,7 @@
   partySearchInput.addEventListener("input", function () {
     partySearch = partySearchInput.value;
     renderPartySidebar();
+    renderFloorplanTables();
   });
 
   // Floorplan Click + Drag-and-Drop Targets
@@ -3004,10 +3586,11 @@
       if (sheetsModal) sheetsModal.hidden = true;
       if (banquetSheetModal) banquetSheetModal.hidden = true;
       if (dietaryModal) dietaryModal.hidden = true;
+      if (swapPersonModal) swapPersonModal.hidden = true;
     });
   });
 
-  [addPartyModal, supabaseModal, sheetsModal, banquetSheetModal, dietaryModal]
+  [addPartyModal, supabaseModal, sheetsModal, banquetSheetModal, dietaryModal, swapPersonModal]
     .filter(Boolean)
     .forEach(function (modal) {
       modal.addEventListener("click", function (event) {

@@ -4218,14 +4218,34 @@
   async function fetchRemoteWishes() {
     if (SUPABASE_URL && SUPABASE_ANON_KEY) {
       try {
-        const res = await fetch(
-          SUPABASE_URL + "/rest/v1/wishes?select=*&order=created_at.desc&limit=100",
-          {
-            headers: buildSupabaseHeaders({
-              Accept: "application/json",
-            }),
+        const hdrs = buildSupabaseHeaders({ Accept: "application/json" });
+        const [res, hiddenRes] = await Promise.all([
+          fetch(SUPABASE_URL + "/rest/v1/wishes?select=*&order=created_at.desc&limit=100", {
+            headers: hdrs,
+          }),
+          fetch(
+            SUPABASE_URL + "/rest/v1/table_labels?table_id=eq.__hidden_wishes_v1&select=label",
+            { headers: hdrs }
+          ).catch(function () {
+            return null;
+          }),
+        ]);
+        if (hiddenRes && hiddenRes.ok) {
+          try {
+            const hRows = await hiddenRes.json();
+            if (Array.isArray(hRows) && hRows[0] && hRows[0].label) {
+              const parsedHidden = JSON.parse(hRows[0].label);
+              if (Array.isArray(parsedHidden)) {
+                HIDDEN_WISH_IDS.clear();
+                parsedHidden.forEach(function (id) {
+                  HIDDEN_WISH_IDS.add(String(id));
+                });
+              }
+            }
+          } catch (hErr) {
+            // keep default hidden list
           }
-        );
+        }
         if (res.ok) {
           const rows = await res.json();
           if (Array.isArray(rows)) {

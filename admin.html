@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=30" />
+    <link rel="stylesheet" href="admin.css?v=31" />
   </head>
   <body>
     <!-- Passcode Gate -->
@@ -136,6 +136,23 @@
                 </span>
                 <span class="admin-nav-badge admin-nav-badge--live" id="checkin-tab-count">0/0</span>
               </button>
+
+              <button
+                type="button"
+                role="tab"
+                class="admin-nav-item js-admin-tab"
+                data-view="wishes"
+                id="tab-wishes"
+                aria-selected="false"
+              >
+                <span class="admin-nav-item__left">
+                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                  <span>Wishes Wall</span>
+                </span>
+                <span class="admin-nav-badge" id="wishes-tab-count">0</span>
+              </button>
             </nav>
           </div>
 
@@ -224,31 +241,46 @@
         <main class="admin-main">
         <!-- Live Summary KPI Strip -->
         <section class="kpi-strip" aria-label="Wedding RSVP summary">
-          <article class="kpi-card">
-            <span class="kpi-card__label">Attending</span>
+          <button type="button" class="kpi-card kpi-card--interactive" id="kpi-attending-card" title="View all attending guests">
+            <span class="kpi-card__top-row">
+              <span class="kpi-card__label">Attending</span>
+              <span class="kpi-card__cue" aria-hidden="true">List &#8599;</span>
+            </span>
             <strong class="kpi-card__value" id="kpi-attending">0</strong>
-            <span class="kpi-card__sub" id="kpi-capacity-sub">of 220 seats</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-card__label">Seated</span>
+            <span class="kpi-card__sub" id="kpi-capacity-sub">of 240 Glasshouse seats</span>
+          </button>
+          <button type="button" class="kpi-card kpi-card--interactive" id="kpi-seated-card" title="Filter seating chart to seated parties">
+            <span class="kpi-card__top-row">
+              <span class="kpi-card__label">Seated</span>
+              <span class="kpi-card__cue" aria-hidden="true">Filter &#8599;</span>
+            </span>
             <strong class="kpi-card__value kpi-card__value--olive" id="kpi-seated">0</strong>
             <span class="kpi-card__sub" id="kpi-seated-pct">0% assigned</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-card__label">Unseated</span>
+          </button>
+          <button type="button" class="kpi-card kpi-card--interactive" id="kpi-unseated-card" title="Filter seating chart to unseated parties">
+            <span class="kpi-card__top-row">
+              <span class="kpi-card__label">Unseated</span>
+              <span class="kpi-card__cue" aria-hidden="true">Assign &#8599;</span>
+            </span>
             <strong class="kpi-card__value kpi-card__value--gold" id="kpi-unseated">0</strong>
             <span class="kpi-card__sub">ready to assign</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-card__label">Party Groups</span>
+          </button>
+          <button type="button" class="kpi-card kpi-card--interactive" id="kpi-groups-card" title="View all consolidated RSVP parties">
+            <span class="kpi-card__top-row">
+              <span class="kpi-card__label">Party Groups</span>
+              <span class="kpi-card__cue" aria-hidden="true">All &#8599;</span>
+            </span>
             <strong class="kpi-card__value" id="kpi-groups">0</strong>
             <span class="kpi-card__sub" id="kpi-groups-sub">consolidated households</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-card__label">Declined</span>
+          </button>
+          <button type="button" class="kpi-card kpi-card--interactive" id="kpi-declined-card" title="View declined RSVPs">
+            <span class="kpi-card__top-row">
+              <span class="kpi-card__label">Declined</span>
+              <span class="kpi-card__cue" aria-hidden="true">View &#8599;</span>
+            </span>
             <strong class="kpi-card__value kpi-card__value--muted" id="kpi-declined">0</strong>
             <span class="kpi-card__sub">unable to attend</span>
-          </article>
+          </button>
           <button
             type="button"
             class="kpi-card kpi-card--interactive"
@@ -296,6 +328,17 @@
                   Seated
                 </button>
               </div>
+              <div class="filter-pills filter-pills--side" role="group" aria-label="Filter by side">
+                <button type="button" class="filter-pill is-active js-party-side-filter" data-side="all">
+                  All Sides
+                </button>
+                <button type="button" class="filter-pill js-party-side-filter" data-side="groom">
+                  Groom
+                </button>
+                <button type="button" class="filter-pill js-party-side-filter" data-side="bride">
+                  Bride
+                </button>
+              </div>
             </div>
 
             <p class="drag-tip">
@@ -341,6 +384,7 @@
                 </div>
                 <div class="floorplan-band-label" aria-hidden="true">LIVE BAND</div>
                 <div class="floorplan-tables-layer" id="floorplan-tables-layer"></div>
+                <div class="fp-hover-tip" id="floorplan-hover-tip" hidden role="tooltip"></div>
               </div>
             </div>
 
@@ -423,6 +467,17 @@
                     Special Diets
                   </button>
                 </div>
+                <div class="filter-pills filter-pills--side" role="group" aria-label="Filter tracker by side">
+                  <button type="button" class="filter-pill is-active js-tracker-side-filter" data-side="all">
+                    All Sides
+                  </button>
+                  <button type="button" class="filter-pill js-tracker-side-filter" data-side="groom">
+                    Groom
+                  </button>
+                  <button type="button" class="filter-pill js-tracker-side-filter" data-side="bride">
+                    Bride
+                  </button>
+                </div>
               </div>
 
               <div class="tracker-mode-switch" role="group" aria-label="Tracker display mode">
@@ -491,6 +546,43 @@
             </div>
 
             <div class="checkin-list" id="checkin-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: Wishes Wall Moderation -->
+        <section class="wishes-admin-workspace" id="view-wishes" hidden aria-label="Wishes Wall moderation">
+          <div class="studio-panel wishes-admin-panel">
+            <div class="wishes-admin-toolbar">
+              <div>
+                <span class="panel-eyebrow">Digital Guestbook · Live Sync</span>
+                <h2 class="panel-title">Wishes Wall Moderation</h2>
+                <p class="wishes-admin-sub">
+                  Hide duplicate or accidental wishes in 1 click — changes take effect immediately on <strong>seahlene.love</strong>.
+                </p>
+              </div>
+              <div class="wishes-admin-controls">
+                <input
+                  type="search"
+                  id="wishes-admin-search"
+                  class="panel-search"
+                  placeholder="Search wish message or author..."
+                  aria-label="Search wishes"
+                />
+                <div class="filter-pills" role="group" aria-label="Filter wishes">
+                  <button type="button" class="filter-pill is-active js-wishes-filter" data-filter="visible">
+                    Visible
+                  </button>
+                  <button type="button" class="filter-pill js-wishes-filter" data-filter="hidden">
+                    Hidden
+                  </button>
+                  <button type="button" class="filter-pill js-wishes-filter" data-filter="all">
+                    All
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="wishes-admin-list" id="wishes-admin-list"></div>
           </div>
         </section>
         </main>
@@ -721,11 +813,42 @@
       </div>
     </div>
 
+    <!-- Swap Two People Modal -->
+    <div
+      class="modal-backdrop"
+      id="swap-person-modal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="swap-modal-title"
+    >
+      <div class="modal-card modal-card--swap">
+        <div class="modal-head">
+          <div>
+            <span class="panel-eyebrow">Seat Exchange</span>
+            <h2 class="panel-title" id="swap-modal-title">Swap Seat</h2>
+          </div>
+          <button type="button" class="modal-close js-close-modal" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="swap-modal__source" id="swap-modal-source"></div>
+        <div class="swap-modal__search-wrap">
+          <input
+            type="search"
+            id="swap-modal-search"
+            class="panel-search"
+            placeholder="Search seated guest name or table number..."
+            aria-label="Search seated guest to swap with"
+          />
+        </div>
+        <div class="swap-modal__list" id="swap-modal-list"></div>
+      </div>
+    </div>
+
     <!-- Subtle Toast Notification -->
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="supabase-config.js"></script>
-    <script src="admin.js?v=27"></script>
+    <script src="admin.js?v=28"></script>
 
     <!-- Vercel Web Analytics -->
     <script>
