@@ -3263,3 +3263,341 @@ a {
 
 
 
+
+/* ==========================================================================
+   Interactive Special Diets KPI Card & Culinary Brief Modal
+   ========================================================================== */
+.kpi-card--interactive {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+}
+
+.kpi-card--interactive:hover {
+  border-color: rgba(37, 59, 97, 0.36);
+  background: #fdfcf8;
+  box-shadow: 0 10px 24px -14px rgba(37, 59, 97, 0.28);
+  transform: translateY(-1px);
+}
+
+.kpi-card--interactive:focus-visible {
+  outline: 2px solid var(--accent-olive);
+  outline-offset: 2px;
+}
+
+.kpi-card__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.kpi-card__cue {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-olive);
+  opacity: 0.68;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.kpi-card--interactive:hover .kpi-card__cue {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.modal-card--dietary {
+  width: min(760px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.modal-card--dietary .modal-head {
+  padding: 20px 24px 16px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: #fdfbf6;
+}
+
+.dietary-modal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dietary-modal__count {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(37, 59, 97, 0.09);
+  color: var(--accent-olive);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.dietary-modal__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dietary-modal__filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+  background: #faf6ed;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.diet-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 59, 97, 0.16);
+  background: #ffffff;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.diet-filter-pill:hover {
+  border-color: rgba(37, 59, 97, 0.4);
+  color: var(--ink-primary);
+}
+
+.diet-filter-pill.is-active {
+  background: var(--accent-olive);
+  border-color: var(--accent-olive);
+  color: #ffffff;
+}
+
+.diet-filter-pill__num {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.78;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.dietary-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 24px 22px;
+  background: var(--bg-white);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dietary-modal__body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dietary-modal__body::-webkit-scrollbar-thumb {
+  background: rgba(37, 59, 97, 0.18);
+  border-radius: 999px;
+}
+
+.diet-guest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3.5px solid #946f2b;
+  background: #fffefb;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.diet-guest-row:hover {
+  box-shadow: 0 6px 18px -12px rgba(24, 35, 54, 0.22);
+}
+
+.diet-guest-row--vegetarian {
+  border-left-color: #2f7d57;
+}
+
+.diet-guest-row--halal {
+  border-left-color: #9e7425;
+}
+
+.diet-guest-row--kids {
+  border-left-color: #b58328;
+}
+
+.diet-guest-row--seafood,
+.diet-guest-row--allergy {
+  border-left-color: #b3423b;
+}
+
+.diet-guest-row--other {
+  border-left-color: #253b61;
+}
+
+.diet-guest-row__info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.diet-guest-row__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diet-guest-row__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.diet-guest-row__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(148, 111, 43, 0.12);
+  color: #7c5b1e;
+}
+
+.diet-guest-row--vegetarian .diet-guest-row__badge {
+  background: rgba(47, 125, 87, 0.12);
+  color: #216142;
+}
+
+.diet-guest-row--seafood .diet-guest-row__badge,
+.diet-guest-row--allergy .diet-guest-row__badge {
+  background: rgba(179, 66, 59, 0.11);
+  color: #9a2f29;
+}
+
+.diet-guest-row--other .diet-guest-row__badge {
+  background: rgba(37, 59, 97, 0.1);
+  color: #253b61;
+}
+
+.diet-guest-row__meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.diet-guest-row__note {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  background: #f8f4ea;
+  border-radius: 8px;
+  padding: 5px 9px;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.diet-guest-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.diet-table-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 59, 97, 0.2);
+  background: rgba(37, 59, 97, 0.06);
+  color: var(--accent-olive);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.diet-table-pill:hover {
+  background: var(--accent-olive);
+  color: #ffffff;
+}
+
+.diet-table-pill--unseated {
+  border-color: rgba(148, 111, 43, 0.32);
+  background: rgba(148, 111, 43, 0.1);
+  color: #8c6620;
+  cursor: default;
+}
+
+.diet-table-pill--unseated:hover {
+  background: rgba(148, 111, 43, 0.1);
+  color: #8c6620;
+}
+
+.diet-edit-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.diet-edit-btn:hover {
+  border-color: var(--accent-olive);
+  color: var(--accent-olive);
+}
+
+.dietary-modal__empty {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+}
+
+@media (max-width: 640px) {
+  .modal-card--dietary .modal-head,
+  .dietary-modal__filters,
+  .dietary-modal__body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .diet-guest-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .diet-guest-row__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

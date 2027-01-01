@@ -227,6 +227,13 @@
   const banquetSheetModal = document.getElementById("banquet-sheet-modal");
   const banquetSheetBody = document.getElementById("banquet-sheet-body");
   const printBanquetBtn = document.getElementById("print-banquet-btn");
+  const kpiDietaryCard = document.getElementById("kpi-dietary-card");
+  const dietaryModal = document.getElementById("dietary-modal");
+  const dietaryModalCount = document.getElementById("dietary-modal-count");
+  const dietaryModalFilters = document.getElementById("dietary-modal-filters");
+  const dietaryModalBody = document.getElementById("dietary-modal-body");
+  const dietaryOpenBanquetBtn = document.getElementById("dietary-open-banquet-btn");
+  let activeDietaryFilter = "all";
   const copySheetsBtn = document.getElementById("copy-sheets-btn");
   const modalExportPdfBtn = document.getElementById("modal-export-pdf-btn");
   const modalExportExcelBtn = document.getElementById("modal-export-excel-btn");
@@ -1859,6 +1866,147 @@
     banquetSheetModal.hidden = false;
   }
 
+  function getDietaryCategoryKey(raw) {
+    const str = String(raw || "none").trim();
+    if (!str || str === "none") return "none";
+    if (/^allergy\s*:/i.test(str) || str === "allergy") return "allergy";
+    if (/^special diet\s*:/i.test(str) || str === "other") return "other";
+    if (["vegetarian", "halal", "seafood", "kids"].indexOf(str) !== -1) return str;
+    return "other";
+  }
+
+  function renderDietaryModal() {
+    if (!dietaryModal || !dietaryModalBody || !dietaryModalFilters) return;
+    const specialGuests = getAllAttendingGuests().filter(function (item) {
+      return Boolean(item.guest.dietary && item.guest.dietary !== "none");
+    });
+
+    if (dietaryModalCount) {
+      dietaryModalCount.textContent =
+        specialGuests.length + (specialGuests.length === 1 ? " guest" : " guests");
+    }
+
+    const catOrder = ["allergy", "seafood", "halal", "vegetarian", "kids", "other"];
+    const catNames = {
+      allergy: "Allergy",
+      seafood: "Seafood Allergy",
+      halal: "Halal",
+      vegetarian: "Vegetarian",
+      kids: "Kids Meal",
+      other: "Special Diet",
+    };
+    const counts = {};
+    specialGuests.forEach(function (item) {
+      const cat = getDietaryCategoryKey(item.guest.dietary);
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+
+    if (activeDietaryFilter !== "all" && !counts[activeDietaryFilter]) {
+      activeDietaryFilter = "all";
+    }
+
+    let filtersHtml =
+      '<button type="button" class="diet-filter-pill' +
+      (activeDietaryFilter === "all" ? " is-active" : "") +
+      '" data-diet-filter="all">All <span class="diet-filter-pill__num">' +
+      specialGuests.length +
+      "</span></button>";
+
+    catOrder.forEach(function (cat) {
+      if (!counts[cat]) return;
+      filtersHtml +=
+        '<button type="button" class="diet-filter-pill' +
+        (activeDietaryFilter === cat ? " is-active" : "") +
+        '" data-diet-filter="' +
+        cat +
+        '">' +
+        escapeHtml(catNames[cat] || cat) +
+        ' <span class="diet-filter-pill__num">' +
+        counts[cat] +
+        "</span></button>";
+    });
+    dietaryModalFilters.innerHTML = filtersHtml;
+
+    const filtered = specialGuests
+      .filter(function (item) {
+        if (activeDietaryFilter === "all") return true;
+        return getDietaryCategoryKey(item.guest.dietary) === activeDietaryFilter;
+      })
+      .sort(function (a, b) {
+        const ca = catOrder.indexOf(getDietaryCategoryKey(a.guest.dietary));
+        const cb = catOrder.indexOf(getDietaryCategoryKey(b.guest.dietary));
+        if (ca !== cb) return ca - cb;
+        return (a.guest.full_name || "").localeCompare(b.guest.full_name || "");
+      });
+
+    if (!filtered.length) {
+      dietaryModalBody.innerHTML =
+        '<div class="dietary-modal__empty">No special dietary requirements recorded yet.</div>';
+      return;
+    }
+
+    dietaryModalBody.innerHTML = filtered
+      .map(function (item) {
+        const g = item.guest;
+        const grp = item.group;
+        const cat = getDietaryCategoryKey(g.dietary);
+        const dietLabel = DIETARY_LABELS[g.dietary] || g.dietary;
+        const tMeta = g.table_id ? getTableMeta(g.table_id) : null;
+        const tLabel = g.table_id && tableLabels[g.table_id] ? " · " + tableLabels[g.table_id] : "";
+        const parsedNote = parseGroupSideAndNote(grp.notes);
+        const partyText =
+          grp.group_name && grp.group_name !== g.full_name
+            ? "Party: " + grp.group_name
+            : parsedNote.side || "Individual RSVP";
+        const tableBtnHtml = tMeta
+          ? '<button type="button" class="diet-table-pill js-diet-jump-table" data-table-id="' +
+            escapeHtml(tMeta.id) +
+            '" title="Jump to ' +
+            escapeHtml(tMeta.display) +
+            ' on floorplan">' +
+            escapeHtml(tMeta.display + tLabel) +
+            "</button>"
+          : '<span class="diet-table-pill diet-table-pill--unseated">Unseated</span>';
+
+        return (
+          '<div class="diet-guest-row diet-guest-row--' +
+          escapeHtml(cat) +
+          '">' +
+          '<div class="diet-guest-row__info">' +
+          '<div class="diet-guest-row__top">' +
+          '<span class="diet-guest-row__name">' +
+          escapeHtml(g.full_name || "Guest") +
+          "</span>" +
+          '<span class="diet-guest-row__badge">' +
+          escapeHtml(dietLabel) +
+          "</span>" +
+          "</div>" +
+          '<div class="diet-guest-row__meta">' +
+          escapeHtml(partyText) +
+          "</div>" +
+          (parsedNote.note
+            ? '<div class="diet-guest-row__note">' + escapeHtml(parsedNote.note) + "</div>"
+            : "") +
+          "</div>" +
+          '<div class="diet-guest-row__actions">' +
+          tableBtnHtml +
+          '<button type="button" class="diet-edit-btn js-diet-edit-group" data-group-id="' +
+          escapeHtml(grp.id) +
+          '">Edit</button>' +
+          "</div>" +
+          "</div>"
+        );
+      })
+      .join("");
+  }
+
+  function openDietaryModal() {
+    if (!dietaryModal) return;
+    activeDietaryFilter = "all";
+    renderDietaryModal();
+    dietaryModal.hidden = false;
+  }
+
   function renderAll() {
     renderKPIs();
     renderSeatFinderToggle();
@@ -1867,6 +2015,9 @@
     renderTableInspector();
     renderGuestTracker();
     renderCheckinView();
+    if (dietaryModal && !dietaryModal.hidden) {
+      renderDietaryModal();
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -2449,7 +2600,8 @@
           !addPartyModal.hidden ||
           !supabaseModal.hidden ||
           (sheetsModal && !sheetsModal.hidden) ||
-          (banquetSheetModal && !banquetSheetModal.hidden);
+          (banquetSheetModal && !banquetSheetModal.hidden) ||
+          (dietaryModal && !dietaryModal.hidden);
         if (!document.hidden && !adminApp.hidden && !dragPayload && !modalOpen) {
           loadAllData();
         }
@@ -2851,10 +3003,11 @@
       supabaseModal.hidden = true;
       if (sheetsModal) sheetsModal.hidden = true;
       if (banquetSheetModal) banquetSheetModal.hidden = true;
+      if (dietaryModal) dietaryModal.hidden = true;
     });
   });
 
-  [addPartyModal, supabaseModal, sheetsModal, banquetSheetModal]
+  [addPartyModal, supabaseModal, sheetsModal, banquetSheetModal, dietaryModal]
     .filter(Boolean)
     .forEach(function (modal) {
       modal.addEventListener("click", function (event) {
@@ -2864,6 +3017,53 @@
         }
       });
     });
+
+  if (kpiDietaryCard) {
+    kpiDietaryCard.addEventListener("click", function () {
+      openDietaryModal();
+    });
+  }
+
+  if (dietaryOpenBanquetBtn) {
+    dietaryOpenBanquetBtn.addEventListener("click", function () {
+      if (dietaryModal) dietaryModal.hidden = true;
+      openBanquetSheetModal();
+    });
+  }
+
+  if (dietaryModalFilters) {
+    dietaryModalFilters.addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-diet-filter]");
+      if (!btn) return;
+      activeDietaryFilter = btn.getAttribute("data-diet-filter") || "all";
+      renderDietaryModal();
+    });
+  }
+
+  if (dietaryModalBody) {
+    dietaryModalBody.addEventListener("click", function (event) {
+      const jumpBtn = event.target.closest(".js-diet-jump-table");
+      if (jumpBtn) {
+        const tid = jumpBtn.getAttribute("data-table-id");
+        if (tid) {
+          if (dietaryModal) dietaryModal.hidden = true;
+          if (typeof switchView === "function") switchView("seating");
+          selectedTableId = tid;
+          renderFloorplanTables();
+          renderTableInspector();
+        }
+        return;
+      }
+      const editBtn = event.target.closest(".js-diet-edit-group");
+      if (editBtn) {
+        const gid = editBtn.getAttribute("data-group-id");
+        if (gid) {
+          if (dietaryModal) dietaryModal.hidden = true;
+          openEditPartyModal(gid);
+        }
+      }
+    });
+  }
 
   // Find My Seat Live/Hidden Toggle
   if (seatFinderToggleBtn) {

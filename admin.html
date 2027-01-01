@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=28" />
+    <link rel="stylesheet" href="admin.css?v=29" />
   </head>
   <body>
     <!-- Passcode Gate -->
@@ -249,11 +249,20 @@
             <strong class="kpi-card__value kpi-card__value--muted" id="kpi-declined">0</strong>
             <span class="kpi-card__sub">unable to attend</span>
           </article>
-          <article class="kpi-card">
-            <span class="kpi-card__label">Special Diets</span>
+          <button
+            type="button"
+            class="kpi-card kpi-card--interactive"
+            id="kpi-dietary-card"
+            aria-haspopup="dialog"
+            title="View all guests with special diets or allergies"
+          >
+            <span class="kpi-card__top-row">
+              <span class="kpi-card__label">Special Diets</span>
+              <span class="kpi-card__cue" aria-hidden="true">View &#8599;</span>
+            </span>
             <strong class="kpi-card__value" id="kpi-dietary">0</strong>
             <span class="kpi-card__sub" id="kpi-dietary-sub">None recorded</span>
-          </article>
+          </button>
         </section>
 
         <!-- VIEW 1: Interactive Glasshouse Seating Chart -->
@@ -680,11 +689,43 @@
       </div>
     </div>
 
+    <!-- Special Diets & Allergies Guest List Modal -->
+    <div
+      class="modal-backdrop"
+      id="dietary-modal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dietary-modal-title"
+    >
+      <div class="modal-card modal-card--dietary">
+        <div class="modal-head">
+          <div>
+            <span class="panel-eyebrow">Andaz Culinary Brief</span>
+            <div class="dietary-modal__title-row">
+              <h2 class="panel-title" id="dietary-modal-title">Special Diets &amp; Allergies</h2>
+              <span class="dietary-modal__count" id="dietary-modal-count">0 guests</span>
+            </div>
+          </div>
+          <div class="dietary-modal__head-actions">
+            <button type="button" class="btn btn--outline btn--sm" id="dietary-open-banquet-btn">
+              Banquet PDF
+            </button>
+            <button type="button" class="modal-close js-close-modal" aria-label="Close modal">&times;</button>
+          </div>
+        </div>
+
+        <div class="dietary-modal__filters" id="dietary-modal-filters" role="tablist" aria-label="Filter by dietary requirement"></div>
+
+        <div class="dietary-modal__body" id="dietary-modal-body"></div>
+      </div>
+    </div>
+
     <!-- Subtle Toast Notification -->
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="supabase-config.js"></script>
-    <script src="admin.js?v=26"></script>
+    <script src="admin.js?v=27"></script>
 
     <!-- Vercel Web Analytics -->
     <script>
