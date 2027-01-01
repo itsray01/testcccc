@@ -149,10 +149,8 @@
   let activeView = "seating"; // "seating" | "tracker" | "checkin"
   let partyFilter = "unseated"; // "unseated" | "all" | "seated"
   let partySearch = "";
-  let trackerFilter = "all"; // "all" | "attending" | "declined" | "unseated" | "dietary"
-  let trackerMode = "grouped"; // "grouped" | "flat"
+  let openFamilyId = null; // family that is open in the guest list
   let trackerSearch = "";
-  let checkinFilter = "all"; // "all" | "pending" | "arrived"
   let checkinSearch = "";
   let dragPayload = null; // { kind: "group" | "guest", groupId, guestId }
   let toastTimer = null;
@@ -166,8 +164,6 @@
   const gatePasscodeInput = document.getElementById("gate-passcode");
   const gateError = document.getElementById("gate-error");
   const lockAdminBtn = document.getElementById("lock-admin-btn");
-  const rsvpTabCountEl = document.getElementById("rsvp-tab-count");
-  const checkinTabCountEl = document.getElementById("checkin-tab-count");
 
   const dbStatusBtn = document.getElementById("db-status-btn");
   const dbStatusLabel = document.getElementById("db-status-label");
@@ -204,8 +200,6 @@
   const checkinListEl = document.getElementById("checkin-list");
   const checkinArrivedCountEl = document.getElementById("checkin-arrived-count");
   const checkinTotalCountEl = document.getElementById("checkin-total-count");
-  const checkinPctLabelEl = document.getElementById("checkin-pct-label");
-  const checkinBarFillEl = document.getElementById("checkin-bar-fill");
 
   const addPartyModal = document.getElementById("add-party-modal");
   const addPartyEyebrow = document.getElementById("add-party-eyebrow");
@@ -248,7 +242,6 @@
   let swapSourceGuestId = null;
 
   const viewWishes = document.getElementById("view-wishes");
-  const wishesTabCountEl = document.getElementById("wishes-tab-count");
   const wishesAdminListEl = document.getElementById("wishes-admin-list");
   const wishesAdminSearchInput = document.getElementById("wishes-admin-search");
   const SETTING_HIDDEN_WISHES_KEY = "__hidden_wishes_v1";
@@ -262,7 +255,6 @@
   let wishesFilter = "visible";
   let wishesSearch = "";
   let partySideFilter = "all";
-  let trackerSideFilter = "all";
   const copySheetsBtn = document.getElementById("copy-sheets-btn");
   const modalExportPdfBtn = document.getElementById("modal-export-pdf-btn");
   const modalExportExcelBtn = document.getElementById("modal-export-excel-btn");
@@ -272,6 +264,12 @@
   const sheetsWebhookInput = document.getElementById("sheets-webhook-input");
   const sheetsUrlInput = document.getElementById("sheets-url-input");
   const syncSheetsBtn = document.getElementById("sync-sheets-btn");
+  const nbRemove = document.getElementById("nb-remove");
+  const nbRemoveAsk = document.getElementById("nb-remove-ask");
+  const nbRemoveSure = document.getElementById("nb-remove-sure");
+  const nbRemoveText = document.getElementById("nb-remove-text");
+  const nbMoreBtn = document.getElementById("nb-more-btn");
+  const nbTools = document.getElementById("nb-tools");
   const adminToast = document.getElementById("admin-toast");
 
   function escapeHtml(str) {
@@ -471,8 +469,13 @@
         // non-blocking
       }
     } catch (err) {
-      showToast("Supabase sync failed — showing local data.");
-      loadLocalData();
+      // Mid-use, keep the list on screen: the local copy may be old or made up
+      if (groups.length) {
+        showToast("No connection. Showing the last saved list.");
+      } else {
+        showToast("Supabase sync failed — showing local data.");
+        loadLocalData();
+      }
     }
 
     renderAll();
@@ -718,11 +721,11 @@
         });
         groups.unshift(Object.assign({}, grpRow, { guests: insertedGuests || [] }));
         renderAll();
-        showToast("Added " + payload.group_name + " to Supabase.");
+        showToast(payload.group_name + " added");
     scheduleAutoSheetSync();
         return;
       } catch (err) {
-        showToast("Could not save to Supabase — check schema & RLS policies.");
+        showToast("Not saved. Check the internet and try again.");
         return;
       }
     }
@@ -850,11 +853,11 @@
         grp.notes = payload.notes;
         grp.guests = updatedList;
         renderAll();
-        showToast("Updated " + payload.group_name + " in Supabase.");
-    scheduleAutoSheetSync();
+        showToast(payload.group_name + " saved");
+        scheduleAutoSheetSync();
         return;
       } catch (err) {
-        showToast("Could not update party in Supabase.");
+        showToast("Not saved. Check the internet and try again.");
         return;
       }
     }
@@ -875,7 +878,7 @@
     });
     saveLocalData();
     renderAll();
-    showToast("Updated " + payload.group_name + ".");
+    showToast(payload.group_name + " saved");
     scheduleAutoSheetSync();
   }
 
@@ -884,7 +887,6 @@
       return g.id === groupId;
     });
     if (!grp) return;
-    if (!window.confirm('Remove "' + grp.group_name + '" and all guests in this party?')) return;
 
     if (IS_SUPABASE_LIVE) {
       try {
@@ -892,7 +894,7 @@
           method: "DELETE",
         });
       } catch (err) {
-        showToast("Failed to delete from Supabase.");
+        showToast("Not removed. Check the internet and try again.");
         return;
       }
     }
@@ -902,7 +904,38 @@
     });
     if (!IS_SUPABASE_LIVE) saveLocalData();
     renderAll();
-    showToast("Removed " + grp.group_name);
+    showToast(grp.group_name + " removed", function () {
+      restoreParty(grp);
+    });
+    scheduleAutoSheetSync();
+  }
+
+  // Undo for deleteParty: puts the same rows back, with the same ids
+  async function restoreParty(grp) {
+    if (IS_SUPABASE_LIVE) {
+      const groupRow = Object.assign({}, grp);
+      delete groupRow.guests;
+      try {
+        await supabaseFetch("rsvp_groups", { method: "POST", body: [groupRow] });
+        if ((grp.guests || []).length) {
+          await supabaseFetch("rsvp_guests", { method: "POST", body: grp.guests });
+        }
+      } catch (err) {
+        showToast("Could not undo. Please add them again.");
+        loadAllData();
+        return;
+      }
+    }
+    if (
+      !groups.some(function (g) {
+        return g.id === grp.id;
+      })
+    ) {
+      groups.push(grp);
+    }
+    if (!IS_SUPABASE_LIVE) saveLocalData();
+    renderAll();
+    showToast(grp.group_name + " is back");
     scheduleAutoSheetSync();
   }
 
@@ -971,15 +1004,6 @@
     document.getElementById("kpi-declined").textContent = String(declinedCount);
     document.getElementById("kpi-dietary").textContent = String(specialTotal);
     document.getElementById("kpi-dietary-sub").textContent = dietBreakdown || "All standard menus";
-    if (rsvpTabCountEl) {
-      rsvpTabCountEl.textContent = String(attendingCount + declinedCount);
-    }
-    if (wishesTabCountEl) {
-      const visibleWishesCount = adminWishes.filter(function (w) {
-        return w && !hiddenWishIds.has(String(w.id || ""));
-      }).length;
-      wishesTabCountEl.textContent = String(visibleWishesCount);
-    }
   }
 
   function renderFloorplanTables() {
@@ -1334,223 +1358,173 @@
       .join("");
   }
 
+  function tableName(tableId) {
+    const meta = getTableMeta(tableId);
+    return "Table " + (meta ? meta.name : tableId);
+  }
+
+  const NB_CHEVRON =
+    '<svg class="nb-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const NB_TICK =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5L19.5 7"/></svg>';
+
+  function familyTables(grp) {
+    const names = [];
+    (grp.guests || []).forEach(function (g) {
+      if (!g.table_id) return;
+      const meta = getTableMeta(g.table_id);
+      const label = meta ? meta.name : g.table_id;
+      if (names.indexOf(label) === -1) names.push(label);
+    });
+    if (!names.length) return "";
+    return (names.length === 1 ? "Table " : "Tables ") + names.join(", ");
+  }
+
+  function renderFamilyRow(grp) {
+    const people = grp.guests || [];
+    const isOpen = openFamilyId === grp.id;
+    const tables = grp.attending ? familyTables(grp) : "";
+    const gid = escapeHtml(grp.id);
+
+    const peopleHtml = people
+      .map(function (g) {
+        const food =
+          g.dietary && g.dietary !== "none"
+            ? '<span class="nb-food">' + escapeHtml(DIETARY_LABELS[g.dietary] || g.dietary) + "</span>"
+            : "";
+        const seat = grp.attending
+          ? '<select class="nb-select js-move-guest" data-guest-id="' +
+            escapeHtml(g.id) +
+            '" aria-label="Table for ' +
+            escapeHtml(g.full_name) +
+            '">' +
+            buildTableOptionsHtml(g.table_id || "") +
+            "</select>"
+          : "";
+        return (
+          '<li class="nb-person"><span class="nb-person__name">' +
+          escapeHtml(g.full_name) +
+          food +
+          "</span>" +
+          seat +
+          "</li>"
+        );
+      })
+      .join("");
+
+    return (
+      '<div class="nb-family">' +
+      '<button type="button" class="nb-family__row js-open-family" data-group-id="' +
+      gid +
+      '" aria-expanded="' +
+      isOpen +
+      '"><span class="nb-family__name">' +
+      escapeHtml(grp.group_name) +
+      '</span><span class="nb-family__size">' +
+      (people.length === 1 ? "1 person" : people.length + " people") +
+      "</span>" +
+      (tables ? '<span class="nb-family__table">' + escapeHtml(tables) + "</span>" : "") +
+      NB_CHEVRON +
+      "</button>" +
+      (isOpen
+        ? '<div class="nb-family__open"><ul class="nb-people">' +
+          peopleHtml +
+          "</ul>" +
+          (grp.primary_contact ? '<p class="nb-note">' + escapeHtml(grp.primary_contact) + "</p>" : "") +
+          (grp.notes ? '<p class="nb-note">' + escapeHtml(grp.notes) + "</p>" : "") +
+          '<div class="nb-family__foot"><span class="nb-note">RSVP ' +
+          escapeHtml(formatSgtDate(grp.created_at)) +
+          '</span><button type="button" class="nb-btn nb-btn--line js-edit-party" data-group-id="' +
+          gid +
+          '">Edit</button></div></div>'
+        : "") +
+      "</div>"
+    );
+  }
+
   function renderGuestTracker() {
     if (!trackerContentEl) return;
     const q = trackerSearch.trim().toLowerCase();
 
-    const filteredGroups = groups.filter(function (grp) {
-      const gList = grp.guests || [];
-      if (trackerFilter === "attending" && !grp.attending) return false;
-      if (trackerFilter === "declined" && grp.attending) return false;
-      if (trackerSideFilter !== "all" && getGroupSideKey(grp) !== trackerSideFilter) return false;
-      if (trackerFilter === "unseated") {
-        if (
-          !grp.attending ||
-          !gList.some(function (g) {
-            return !g.table_id;
-          })
-        ) {
-          return false;
-        }
-      }
-      if (trackerFilter === "dietary") {
-        if (
-          !gList.some(function (g) {
-            return g.dietary && g.dietary !== "none";
-          })
-        ) {
-          return false;
-        }
-      }
-      if (q) {
-        const hay = (
-          grp.group_name +
-          " " +
-          (grp.primary_contact || "") +
-          " " +
-          (grp.notes || "") +
-          " " +
-          gList
-            .map(function (g) {
-              return g.full_name + " " + (DIETARY_LABELS[g.dietary] || "");
-            })
-            .join(" ")
-        ).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
-      }
-      return true;
-    });
-
-    if (!filteredGroups.length) {
-      trackerContentEl.innerHTML =
-        '<div class="empty-state">No RSVPs match the current search or filter.</div>';
-      return;
-    }
-
-    if (trackerMode === "grouped") {
-      trackerContentEl.innerHTML =
-        '<div class="tracker-groups-grid">' +
-        filteredGroups
-          .map(function (grp) {
-            const gList = grp.guests || [];
-            const statusPill = grp.attending
-              ? '<span class="tag tag--olive">Attending · ' + gList.length + " pax</span>"
-              : '<span class="tag">Declined</span>';
-
-            const rows = gList
-              .map(function (g) {
-                const hasDiet = Boolean(g.dietary && g.dietary !== "none");
-                const dietCls = hasDiet ? "tag tag--diet tag--diet-" + escapeHtml(g.dietary) : "";
-                const diet = hasDiet
-                  ? '<span class="' +
-                    dietCls +
-                    '">' +
-                    escapeHtml(DIETARY_LABELS[g.dietary] || g.dietary) +
-                    "</span>"
-                  : "";
-                const seatCtrl = grp.attending
-                  ? '<select class="move-select js-move-guest" data-guest-id="' +
-                    escapeHtml(g.id) +
-                    '" aria-label="Assign table for ' +
-                    escapeHtml(g.full_name) +
-                    '">' +
-                    buildTableOptionsHtml(g.table_id || "") +
-                    "</select>"
-                  : '<span class="tag">—</span>';
-
-                return (
-                  '<div class="guest-mini-row' +
-                  (hasDiet ? " guest-mini-row--diet" : "") +
-                  '">' +
-                  '<div class="guest-mini-row__left">' +
-                  '<span class="guest-mini-row__name">' +
-                  escapeHtml(g.full_name) +
-                  "</span>" +
-                  diet +
-                  "</div>" +
-                  seatCtrl +
-                  "</div>"
-                );
-              })
-              .join("");
-
+    const matches = groups.filter(function (grp) {
+      if (!q) return true;
+      return [grp.group_name, grp.primary_contact, grp.notes]
+        .concat(
+          (grp.guests || []).map(function (g) {
             return (
-              '<article class="tracker-group-card' +
-              (grp.attending ? "" : " is-declined") +
-              '">' +
-              '<div class="tracker-group-card__top">' +
-              "<div>" +
-              '<h3 class="tracker-group-card__title">' +
-              escapeHtml(grp.group_name) +
-              "</h3>" +
-              (grp.primary_contact
-                ? '<div class="tracker-group-card__contact">' +
-                  escapeHtml(grp.primary_contact) +
-                  "</div>"
-                : "") +
-              "</div>" +
-              statusPill +
-              "</div>" +
-              '<div class="party-card__guests">' +
-              rows +
-              "</div>" +
-              (grp.notes
-                ? '<p class="tracker-group-card__notes">' + escapeHtml(grp.notes) + "</p>"
-                : "") +
-              '<div class="party-card__actions">' +
-              '<span class="tracker-group-card__contact">RSVP&rsquo;d ' +
-              escapeHtml(formatSgtDate(grp.created_at)) +
-              "</span>" +
-              '<div class="party-card__head-right">' +
-              '<button type="button" class="btn-link js-edit-party" data-group-id="' +
-              escapeHtml(grp.id) +
-              '">Edit Party</button>' +
-              '<button type="button" class="btn-link btn-link--danger js-delete-party" data-group-id="' +
-              escapeHtml(grp.id) +
-              '">Remove Party</button>' +
-              "</div>" +
-              "</div>" +
-              "</article>"
+              g.full_name +
+              " " +
+              (g.dietary && g.dietary !== "none" ? DIETARY_LABELS[g.dietary] || g.dietary : "") +
+              " " +
+              (g.table_id ? tableName(g.table_id) : "")
             );
           })
-          .join("") +
-        "</div>";
+        )
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+
+    if (!matches.length) {
+      trackerContentEl.innerHTML =
+        '<p class="nb-empty">' + (q ? "No one found. Try another name." : "No guests yet.") + "</p>";
       return;
     }
 
-    // Flat All-Guests Table View
-    const flatRows = [];
-    filteredGroups.forEach(function (grp) {
-      (grp.guests || []).forEach(function (g) {
-        if (trackerFilter === "unseated" && (!grp.attending || g.table_id)) return;
-        if (trackerFilter === "dietary" && (!g.dietary || g.dietary === "none")) return;
-        flatRows.push({ guest: g, group: grp });
-      });
-    });
-
-    trackerContentEl.innerHTML =
-      '<div class="tracker-table-wrap"><table class="tracker-table"><thead><tr>' +
-      "<th>Guest Name</th><th>Party Group</th><th>Status</th><th>Dietary</th><th>Glasshouse Table</th><th>Contact</th><th>RSVP Date (SGT)</th><th>Notes</th>" +
-      "</tr></thead><tbody>" +
-      flatRows
-        .map(function (row) {
-          const g = row.guest;
-          const grp = row.group;
-          return (
-            "<tr>" +
-            "<td><strong>" +
-            escapeHtml(g.full_name) +
-            "</strong></td>" +
-            "<td>" +
-            escapeHtml(grp.group_name) +
-            "</td>" +
-            "<td>" +
-            (grp.attending
-              ? '<span class="tag tag--olive">Attending</span>'
-              : '<span class="tag">Declined</span>') +
-            "</td>" +
-            "<td>" +
-            (g.dietary && g.dietary !== "none"
-              ? '<span class="tag tag--diet">' + escapeHtml(DIETARY_LABELS[g.dietary] || g.dietary) + "</span>"
-              : "Standard") +
-            "</td>" +
-            "<td>" +
-            (grp.attending
-              ? '<select class="move-select js-move-guest" data-guest-id="' +
-                escapeHtml(g.id) +
-                '">' +
-                buildTableOptionsHtml(g.table_id || "") +
-                "</select>"
-              : "—") +
-            "</td>" +
-            "<td>" +
-            escapeHtml(grp.primary_contact || "—") +
-            "</td>" +
-            "<td>" +
-            escapeHtml(formatSgtDate(grp.created_at)) +
-            "</td>" +
-            "<td>" +
-            escapeHtml(grp.notes || "—") +
-            "</td>" +
-            "</tr>"
-          );
+    const needsTable = function (grp) {
+      return (
+        grp.attending &&
+        (grp.guests || []).some(function (g) {
+          return !g.table_id;
         })
-        .join("") +
-      "</tbody></table></div>";
+      );
+    };
+    const sections = [
+      { key: "needs", title: "Needs a table", list: matches.filter(needsTable) },
+      {
+        key: "has",
+        title: "Has a table",
+        list: matches.filter(function (grp) {
+          return grp.attending && !needsTable(grp);
+        }),
+      },
+      {
+        key: "no",
+        title: "Can’t come",
+        list: matches.filter(function (grp) {
+          return !grp.attending;
+        }),
+      },
+    ];
+
+    trackerContentEl.innerHTML = sections
+      .filter(function (sec) {
+        return sec.list.length;
+      })
+      .map(function (sec) {
+        return (
+          '<section class="nb-card" id="nb-group-' +
+          sec.key +
+          '"><div class="nb-card__head"><h2>' +
+          sec.title +
+          "</h2><span>" +
+          sec.list.length +
+          "</span></div>" +
+          sec.list.map(renderFamilyRow).join("") +
+          "</section>"
+        );
+      })
+      .join("");
   }
 
-  function formatCheckinTime(iso) {
-    if (!iso) return "";
-    try {
-      return new Date(iso).toLocaleTimeString("en-SG", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-        timeZone: "Asia/Singapore",
-      });
-    } catch (e) {
-      return "";
-    }
+  // Open the guest list, and go to one of its groups ("needs" | "has" | "no") if asked
+  function showGuestList(groupKey) {
+    trackerSearch = "";
+    trackerSearchInput.value = "";
+    renderGuestTracker();
+    switchView("tracker");
+    const section = groupKey && document.getElementById("nb-group-" + groupKey);
+    if (section) section.scrollIntoView({ block: "start" });
   }
 
   function renderSeatFinderToggle() {
@@ -1574,13 +1548,13 @@
         await supabaseFetch("table_labels", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates" },
-          body: JSON.stringify([
+          body: [
             {
               table_id: SETTING_SEAT_FINDER_KEY,
               label: seatFinderLive ? "true" : "false",
               updated_at: new Date().toISOString(),
             },
-          ]),
+          ],
         });
       } catch (err) {
         showToast("Could not save Find My Seat toggle to Supabase.");
@@ -1597,6 +1571,10 @@
   async function toggleGuestCheckin(guestIds, markArrived) {
     const ids = (guestIds || []).filter(Boolean);
     if (!ids.length) return;
+    const before = {};
+    ids.forEach(function (id) {
+      before[id] = checkins[id];
+    });
     const nowIso = markArrived ? new Date().toISOString() : "";
 
     ids.forEach(function (id) {
@@ -1627,182 +1605,112 @@
         await supabaseFetch("table_labels", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates" },
-          body: JSON.stringify(rows),
+          body: rows,
         });
       } catch (err) {
-        showToast("Check-in sync to Supabase failed — please retry.");
+        // Not saved, so put the ticks back to how they were
+        ids.forEach(function (id) {
+          if (before[id]) checkins[id] = before[id];
+          else delete checkins[id];
+        });
+        renderCheckinView();
+        showToast("Not saved. Check the internet and tap again.");
       }
     }
   }
 
   function renderCheckinView() {
-    const attendingGroups = groups.filter(function (g) {
-      return g.attending;
-    });
-
-    let totalGuests = 0;
-    let arrivedGuests = 0;
-    attendingGroups.forEach(function (grp) {
-      (grp.guests || []).forEach(function (g) {
-        totalGuests += 1;
-        if (checkins[g.id]) arrivedGuests += 1;
-      });
-    });
-
-    const pct = totalGuests ? Math.round((arrivedGuests / totalGuests) * 100) : 0;
-    if (checkinTabCountEl) checkinTabCountEl.textContent = arrivedGuests + "/" + totalGuests;
-    if (checkinArrivedCountEl) checkinArrivedCountEl.textContent = String(arrivedGuests);
-    if (checkinTotalCountEl) checkinTotalCountEl.textContent = String(totalGuests);
-    if (checkinPctLabelEl) checkinPctLabelEl.textContent = pct + "%";
-    if (checkinBarFillEl) checkinBarFillEl.style.width = pct + "%";
-
+    const people = getAllAttendingGuests();
+    const arrived = people.filter(function (row) {
+      return checkins[row.guest.id];
+    }).length;
+    if (checkinArrivedCountEl) checkinArrivedCountEl.textContent = String(arrived);
+    if (checkinTotalCountEl) checkinTotalCountEl.textContent = String(people.length);
     if (!checkinListEl) return;
 
-    const q = (checkinSearch || "").trim().toLowerCase();
-    const filtered = attendingGroups.filter(function (grp) {
-      const members = grp.guests || [];
-      if (!members.length) return false;
-      const arrivedCount = members.filter(function (g) {
-        return Boolean(checkins[g.id]);
-      }).length;
-
-      if (checkinFilter === "pending" && arrivedCount === members.length) return false;
-      if (checkinFilter === "arrived" && arrivedCount === 0) return false;
-
-      if (!q) return true;
-      const hay = (
-        (grp.group_name || "") +
-        " " +
-        (grp.notes || "") +
-        " " +
-        members
-          .map(function (g) {
-            const tb = g.table_id ? getTableMeta(g.table_id) : null;
-            return (
-              (g.full_name || "") +
-              " " +
-              (g.table_id ? "t" + g.table_id + " " + g.table_id + " " + (tb ? tb.display : "") : "unseated")
-            );
-          })
-          .join(" ")
-      ).toLowerCase();
-      return hay.includes(q);
+    const q = checkinSearch.trim().toLowerCase().replace(/\s+/g, " ");
+    const tableIds = GLASSHOUSE_TABLES.map(function (tb) {
+      return tb.id.toLowerCase();
     });
+    // "5" or "table 5" means that one table, not 15 as well
+    const tableQuery = q.replace(/^table ?/, "");
+    const isTableSearch = tableIds.indexOf(tableQuery) !== -1;
 
-    if (!filtered.length) {
+    const shown = people
+      .filter(function (row) {
+        if (!q) return true;
+        if (isTableSearch) return String(row.guest.table_id || "").toLowerCase() === tableQuery;
+        return (row.guest.full_name + " " + row.group.group_name).toLowerCase().includes(q);
+      })
+      .sort(function (a, b) {
+        return String(a.guest.full_name).localeCompare(String(b.guest.full_name));
+      });
+
+    if (!shown.length) {
       checkinListEl.innerHTML =
-        '<div class="empty-state">No guests match this check-in filter.</div>';
+        '<p class="nb-empty">' + (q ? "No one found. Try another name." : "No guests yet.") + "</p>";
       return;
     }
 
-    checkinListEl.innerHTML = filtered
-      .map(function (grp) {
-        const members = grp.guests || [];
-        const arrivedCount = members.filter(function (g) {
-          return Boolean(checkins[g.id]);
-        }).length;
-        const allArrived = arrivedCount === members.length;
+    const letters = [];
+    shown.forEach(function (row) {
+      const first = String(row.guest.full_name || "")
+        .trim()
+        .charAt(0)
+        .normalize("NFD")
+        .charAt(0)
+        .toUpperCase();
+      const letter = /[A-Z]/.test(first) ? first : "#";
+      let section = letters.find(function (l) {
+        return l.letter === letter;
+      });
+      if (!section) {
+        section = { letter: letter, people: [] };
+        letters.push(section);
+      }
+      section.people.push(row.guest);
+    });
+    letters.sort(function (a, b) {
+      return (a.letter === "#") - (b.letter === "#") || a.letter.localeCompare(b.letter);
+    });
 
-        const uniqueTables = [];
-        members.forEach(function (g) {
-          if (g.table_id && !uniqueTables.includes(g.table_id)) uniqueTables.push(g.table_id);
-        });
-        const tableBadges = uniqueTables.length
-          ? uniqueTables
-              .map(function (tid) {
-                const tb = getTableMeta(tid);
-                return (
-                  '<span class="checkin-table-pill">' +
-                  escapeHtml(tb ? tb.display : "Table " + tid) +
-                  "</span>"
-                );
-              })
-              .join("")
-          : '<span class="checkin-table-pill checkin-table-pill--unseated">Unseated</span>';
+    const focusedId =
+      checkinListEl.contains(document.activeElement) && document.activeElement.getAttribute("data-guest-id");
 
-        const memberIdsAttr = members
-          .map(function (g) {
-            return g.id;
-          })
-          .join(",");
-
-        const rowsHtml = members
-          .map(function (g) {
-            const arrivedIso = checkins[g.id] || "";
-            const isArrived = Boolean(arrivedIso);
-            const dietChip =
-              g.dietary && g.dietary !== "none"
-                ? '<span class="tag tag--diet">' +
-                  escapeHtml(DIETARY_LABELS[g.dietary] || g.dietary) +
-                  "</span>"
-                : "";
-            const timeHtml = isArrived
-              ? '<span class="checkin-guest-time">' + escapeHtml(formatCheckinTime(arrivedIso)) + "</span>"
-              : "";
-
-            return (
-              '<div class="checkin-guest-row' +
-              (isArrived ? " is-arrived" : "") +
-              '">' +
-              '<div class="checkin-guest-info">' +
-              '<span class="checkin-guest-name">' +
-              escapeHtml(g.full_name) +
-              "</span>" +
-              dietChip +
-              timeHtml +
-              "</div>" +
-              '<button type="button" class="checkin-toggle-btn js-checkin-guest' +
-              (isArrived ? " is-arrived" : "") +
-              '" data-guest-id="' +
-              escapeHtml(g.id) +
-              '" data-arrived="' +
-              (isArrived ? "1" : "0") +
-              '">' +
-              (isArrived ? "Arrived &#10003;" : "Check In") +
-              "</button>" +
-              "</div>"
-            );
-          })
-          .join("");
-
+    checkinListEl.innerHTML = letters
+      .map(function (section) {
         return (
-          '<article class="checkin-card' +
-          (allArrived ? " is-complete" : "") +
-          '">' +
-          '<div class="checkin-card__head">' +
-          "<div>" +
-          '<h3 class="checkin-card__title">' +
-          escapeHtml(grp.group_name) +
-          "</h3>" +
-          '<div class="checkin-card__sub">' +
-          tableBadges +
-          '<span class="tag">' +
-          arrivedCount +
-          "/" +
-          members.length +
-          " arrived</span>" +
-          (grp.notes ? '<span class="tag">' + escapeHtml(grp.notes.slice(0, 42)) + "</span>" : "") +
-          "</div>" +
-          "</div>" +
-          (members.length > 1
-            ? '<button type="button" class="checkin-party-btn js-checkin-party' +
-              (allArrived ? " is-done" : "") +
-              '" data-guest-ids="' +
-              escapeHtml(memberIdsAttr) +
-              '" data-all-arrived="' +
-              (allArrived ? "1" : "0") +
-              '">' +
-              (allArrived ? "All Arrived &#10003;" : "Check In Party") +
-              "</button>"
-            : "") +
-          "</div>" +
-          '<div class="checkin-guests">' +
-          rowsHtml +
-          "</div>" +
-          "</article>"
+          '<section class="nb-card nb-letter"><h2>' +
+          section.letter +
+          "</h2>" +
+          section.people
+            .map(function (g) {
+              return (
+                '<button type="button" class="nb-name js-checkin-guest" data-guest-id="' +
+                escapeHtml(g.id) +
+                '" aria-pressed="' +
+                Boolean(checkins[g.id]) +
+                '"><span class="nb-name__text">' +
+                escapeHtml(g.full_name) +
+                "</span>" +
+                (g.table_id ? '<span class="nb-name__table">' + escapeHtml(tableName(g.table_id)) + "</span>" : "") +
+                '<span class="nb-tick">' +
+                NB_TICK +
+                "</span></button>"
+              );
+            })
+            .join("") +
+          "</section>"
         );
       })
       .join("");
+
+    if (focusedId) {
+      const again = Array.from(checkinListEl.querySelectorAll(".js-checkin-guest")).find(function (b) {
+        return b.getAttribute("data-guest-id") === focusedId;
+      });
+      if (again) again.focus({ preventScroll: true });
+    }
   }
 
   function parseGroupSideAndNote(rawNotes) {
@@ -2933,19 +2841,27 @@
     mpGuestRows.appendChild(row);
   }
 
+  function resetRemoveFamily(grp) {
+    adminToast.hidden = true; // it would cover the form's buttons on a phone
+    nbRemove.hidden = !grp;
+    nbRemoveAsk.hidden = false;
+    nbRemoveSure.hidden = true;
+    nbRemoveText.textContent = grp ? "Remove " + grp.group_name + "?" : "";
+  }
+
   function openAddPartyModal() {
     editingGroupId = null;
-    if (addPartyEyebrow) addPartyEyebrow.textContent = "Manual Entry";
-    if (addPartyTitle) addPartyTitle.textContent = "Add Party / Household";
-    if (addPartySubmitBtn) addPartySubmitBtn.textContent = "Save Party";
-    if (mpTableLabel) mpTableLabel.textContent = "Assign to Table (optional)";
+    resetRemoveFamily(null);
+    if (addPartyEyebrow) addPartyEyebrow.textContent = "Guest list";
+    if (addPartyTitle) addPartyTitle.textContent = "Add family";
+    if (addPartySubmitBtn) addPartySubmitBtn.textContent = "Save";
+    if (mpTableLabel) mpTableLabel.textContent = "Table (optional)";
     mpGroupName.value = "";
     mpContact.value = "";
     mpStatus.value = "yes";
     mpNotes.value = "";
     mpTable.innerHTML = buildTableOptionsHtml("");
     mpGuestRows.innerHTML = "";
-    appendManualGuestRow("", "none", "", "");
     appendManualGuestRow("", "none", "", "");
     addPartyModal.hidden = false;
     mpGroupName.focus();
@@ -2958,10 +2874,11 @@
     if (!grp) return;
 
     editingGroupId = grp.id;
-    if (addPartyEyebrow) addPartyEyebrow.textContent = "Edit Party & Guests";
+    resetRemoveFamily(grp);
+    if (addPartyEyebrow) addPartyEyebrow.textContent = "Guest list";
     if (addPartyTitle) addPartyTitle.textContent = "Edit " + (grp.group_name || "Party");
-    if (addPartySubmitBtn) addPartySubmitBtn.textContent = "Save Changes";
-    if (mpTableLabel) mpTableLabel.textContent = "Default Table for Newly Added Guests";
+    if (addPartySubmitBtn) addPartySubmitBtn.textContent = "Save";
+    if (mpTableLabel) mpTableLabel.textContent = "Table for new people";
 
     mpGroupName.value = grp.group_name || "";
     mpContact.value = grp.primary_contact || "";
@@ -3068,6 +2985,11 @@
     wishes: "Wishes Wall Moderation",
   };
 
+  function setToolsOpen(open) {
+    adminApp.classList.toggle("is-tools-open", open);
+    nbMoreBtn.setAttribute("aria-expanded", String(open));
+  }
+
   function switchView(target) {
     activeView =
       target === "tracker"
@@ -3078,8 +3000,10 @@
             ? "wishes"
             : "seating";
     document.querySelectorAll(".js-admin-tab").forEach(function (b) {
-      b.setAttribute("aria-selected", String(b.getAttribute("data-view") === activeView));
+      b.setAttribute("aria-current", b.getAttribute("data-view") === activeView ? "page" : "false");
     });
+    adminApp.setAttribute("data-view", activeView);
+    setToolsOpen(false);
     if (adminPageTitleEl) {
       adminPageTitleEl.textContent = VIEW_TITLES[activeView] || VIEW_TITLES.seating;
     }
@@ -3087,7 +3011,8 @@
     viewTracker.hidden = activeView !== "tracker";
     if (viewCheckin) viewCheckin.hidden = activeView !== "checkin";
     if (viewWishes) viewWishes.hidden = activeView !== "wishes";
-    if (activeView === "checkin" && checkinSearchInput) {
+    // On a phone this would pop the keyboard up over the names
+    if (activeView === "checkin" && checkinSearchInput && window.matchMedia("(pointer: fine)").matches) {
       checkinSearchInput.focus();
     }
     if (activeView === "wishes") {
@@ -3104,12 +3029,7 @@
   // Clickable KPI Cards (jump straight to the matching view/filter)
   if (kpiAttendingCard) {
     kpiAttendingCard.addEventListener("click", function () {
-      trackerFilter = "attending";
-      document.querySelectorAll(".js-tracker-filter").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-filter") === "attending");
-      });
-      renderGuestTracker();
-      switchView("tracker");
+      showGuestList();
     });
   }
   if (kpiSeatedCard) {
@@ -3134,26 +3054,12 @@
   }
   if (kpiGroupsCard) {
     kpiGroupsCard.addEventListener("click", function () {
-      trackerFilter = "all";
-      trackerMode = "grouped";
-      document.querySelectorAll(".js-tracker-filter").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-filter") === "all");
-      });
-      document.querySelectorAll(".js-tracker-mode").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-mode") === "grouped");
-      });
-      renderGuestTracker();
-      switchView("tracker");
+      showGuestList();
     });
   }
   if (kpiDeclinedCard) {
     kpiDeclinedCard.addEventListener("click", function () {
-      trackerFilter = "declined";
-      document.querySelectorAll(".js-tracker-filter").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-filter") === "declined");
-      });
-      renderGuestTracker();
-      switchView("tracker");
+      showGuestList("no");
     });
   }
 
@@ -3165,16 +3071,6 @@
         b.classList.toggle("is-active", b.getAttribute("data-side") === partySideFilter);
       });
       renderPartySidebar();
-    });
-  });
-
-  document.querySelectorAll(".js-tracker-side-filter").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      trackerSideFilter = btn.getAttribute("data-side") || "all";
-      document.querySelectorAll(".js-tracker-side-filter").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-side") === trackerSideFilter);
-      });
-      renderGuestTracker();
     });
   });
 
@@ -3432,25 +3328,52 @@
     }
   });
 
-  // Tracker Filters & Mode
-  document.querySelectorAll(".js-tracker-filter").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      trackerFilter = btn.getAttribute("data-filter") || "all";
-      document.querySelectorAll(".js-tracker-filter").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-filter") === trackerFilter);
-      });
-      renderGuestTracker();
+  // Guest list
+  trackerContentEl.addEventListener("click", function (event) {
+    const row = event.target.closest(".js-open-family");
+    if (!row) return;
+    const id = row.getAttribute("data-group-id");
+    openFamilyId = openFamilyId === id ? null : id;
+    renderGuestTracker();
+    const again = Array.from(trackerContentEl.querySelectorAll(".js-open-family")).find(function (b) {
+      return b.getAttribute("data-group-id") === id;
     });
+    if (again) again.focus({ preventScroll: true });
+  });
+  document.getElementById("nb-add-family-btn").addEventListener("click", openAddPartyModal);
+
+  nbRemoveAsk.addEventListener("click", function () {
+    nbRemoveAsk.hidden = true;
+    nbRemoveSure.hidden = false;
+    nbRemoveSure.scrollIntoView({ block: "nearest" });
+    document.getElementById("nb-remove-no").focus();
+  });
+  document.getElementById("nb-remove-no").addEventListener("click", function () {
+    nbRemoveAsk.hidden = false;
+    nbRemoveSure.hidden = true;
+  });
+  document.getElementById("nb-remove-yes").addEventListener("click", function () {
+    const id = editingGroupId;
+    editingGroupId = null;
+    addPartyModal.hidden = true;
+    if (id) deleteParty(id);
   });
 
-  document.querySelectorAll(".js-tracker-mode").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      trackerMode = btn.getAttribute("data-mode") === "flat" ? "flat" : "grouped";
-      document.querySelectorAll(".js-tracker-mode").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-mode") === trackerMode);
-      });
-      renderGuestTracker();
-    });
+  // "More" panel: exports, Find My Seat, lock
+  nbMoreBtn.addEventListener("click", function () {
+    setToolsOpen(!adminApp.classList.contains("is-tools-open"));
+  });
+  document.addEventListener("click", function (event) {
+    if (!nbTools.contains(event.target) && !nbMoreBtn.contains(event.target)) setToolsOpen(false);
+  });
+  nbTools.addEventListener("click", function (event) {
+    if (event.target.closest(".admin-tool-item, #db-status-btn, #lock-admin-btn")) setToolsOpen(false);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && adminApp.classList.contains("is-tools-open")) {
+      setToolsOpen(false);
+      nbMoreBtn.focus();
+    }
   });
 
   trackerSearchInput.addEventListener("input", function () {
@@ -3663,16 +3586,6 @@
   }
 
   // Reception Check-in Filters, Search, Keyboard Shortcut & Toggles
-  document.querySelectorAll(".js-checkin-filter").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      checkinFilter = btn.getAttribute("data-filter") || "all";
-      document.querySelectorAll(".js-checkin-filter").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-filter") === checkinFilter);
-      });
-      renderCheckinView();
-    });
-  });
-
   if (checkinSearchInput) {
     checkinSearchInput.addEventListener("input", function () {
       checkinSearch = checkinSearchInput.value;
@@ -3685,15 +3598,12 @@
       const guestBtn = event.target.closest(".js-checkin-guest");
       if (guestBtn) {
         const gId = guestBtn.getAttribute("data-guest-id");
-        const currentlyArrived = guestBtn.getAttribute("data-arrived") === "1";
-        toggleGuestCheckin([gId], !currentlyArrived);
-        return;
-      }
-      const partyBtn = event.target.closest(".js-checkin-party");
-      if (partyBtn) {
-        const ids = (partyBtn.getAttribute("data-guest-ids") || "").split(",").filter(Boolean);
-        const allArrived = partyBtn.getAttribute("data-all-arrived") === "1";
-        toggleGuestCheckin(ids, !allArrived);
+        const arrive = guestBtn.getAttribute("aria-pressed") !== "true";
+        const name = guestBtn.querySelector(".nb-name__text").textContent;
+        showToast(name + (arrive ? " checked in" : " not checked in"), function () {
+          toggleGuestCheckin([gId], !arrive);
+        });
+        toggleGuestCheckin([gId], arrive);
       }
     });
   }

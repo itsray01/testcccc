@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=31" />
+    <link rel="stylesheet" href="admin.css?v=32" />
   </head>
   <body>
     <!-- Passcode Gate -->
@@ -53,7 +53,23 @@
 
     <!-- Main Couple Admin Workspace (Concept 1: Left Sidebar Studio) -->
     <div class="admin-shell admin-shell--sidebar" id="admin-app" hidden>
-      <aside class="admin-sidebar" aria-label="Admin navigation and tools">
+      <header class="nb-top">
+        <a href="index.html" class="nb-brand">Seah Yi &amp; Charlene</a>
+        <nav class="nb-nav" aria-label="Pages">
+          <button type="button" class="nb-tab js-admin-tab" data-view="seating" aria-current="page">Seating</button>
+          <button type="button" class="nb-tab js-admin-tab" data-view="tracker" aria-current="false">Guests</button>
+          <button type="button" class="nb-tab js-admin-tab" data-view="checkin" aria-current="false">Check-in</button>
+          <button type="button" class="nb-tab js-admin-tab" data-view="wishes" aria-current="false">Wishes</button>
+        </nav>
+        <button type="button" class="nb-more" id="nb-more-btn" aria-expanded="false" aria-controls="nb-tools">More</button>
+      </header>
+      <nav class="nb-bottom" aria-label="Pages">
+          <button type="button" class="nb-tab js-admin-tab" data-view="seating" aria-current="page">Seating</button>
+          <button type="button" class="nb-tab js-admin-tab" data-view="tracker" aria-current="false">Guests</button>
+          <button type="button" class="nb-tab js-admin-tab" data-view="checkin" aria-current="false">Check-in</button>
+          <button type="button" class="nb-tab js-admin-tab" data-view="wishes" aria-current="false">Wishes</button>
+      </nav>
+      <aside class="admin-sidebar" id="nb-tools" aria-label="More tools">
         <div class="admin-sidebar__top">
           <div class="admin-sidebar__brand-block">
             <div class="admin-sidebar__brand">
@@ -74,86 +90,6 @@
               <span class="status-pill__dot" aria-hidden="true"></span>
               <span id="db-status-label">Local Mode</span>
             </button>
-          </div>
-
-          <div class="admin-sidebar__group">
-            <span class="admin-sidebar__label">Workspace</span>
-            <nav class="admin-sidebar__nav" role="tablist" aria-label="Admin workspace views">
-              <button
-                type="button"
-                role="tab"
-                class="admin-nav-item js-admin-tab"
-                data-view="seating"
-                id="tab-seating"
-                aria-selected="true"
-              >
-                <span class="admin-nav-item__left">
-                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                  </svg>
-                  <span>Seating Chart</span>
-                </span>
-                <span class="admin-nav-badge">20</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                class="admin-nav-item js-admin-tab"
-                data-view="tracker"
-                id="tab-tracker"
-                aria-selected="false"
-              >
-                <span class="admin-nav-item__left">
-                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
-                  <span>Guest &amp; RSVP List</span>
-                </span>
-                <span class="admin-nav-badge" id="rsvp-tab-count">0</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                class="admin-nav-item js-admin-tab"
-                data-view="checkin"
-                id="tab-checkin"
-                aria-selected="false"
-              >
-                <span class="admin-nav-item__left">
-                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
-                  </svg>
-                  <span>Check-in Desk</span>
-                </span>
-                <span class="admin-nav-badge admin-nav-badge--live" id="checkin-tab-count">0/0</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                class="admin-nav-item js-admin-tab"
-                data-view="wishes"
-                id="tab-wishes"
-                aria-selected="false"
-              >
-                <span class="admin-nav-item__left">
-                  <svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                  </svg>
-                  <span>Wishes Wall</span>
-                </span>
-                <span class="admin-nav-badge" id="wishes-tab-count">0</span>
-              </button>
-            </nav>
           </div>
 
           <div class="admin-sidebar__group">
@@ -438,115 +374,25 @@
           </aside>
         </section>
 
-        <!-- VIEW 2: Consolidated RSVP Guest Tracker -->
-        <section class="tracker-workspace" id="view-tracker" aria-label="RSVP guest tracker" hidden>
-          <div class="studio-panel tracker-panel">
-            <div class="tracker-toolbar">
-              <div class="tracker-toolbar__left">
-                <input
-                  type="search"
-                  id="tracker-search"
-                  class="panel-search tracker-search"
-                  placeholder="Search by guest name, family, contact, or notes..."
-                  aria-label="Search RSVPs"
-                />
-                <div class="filter-pills" role="group" aria-label="RSVP status filter">
-                  <button type="button" class="filter-pill is-active js-tracker-filter" data-filter="all">
-                    All
-                  </button>
-                  <button type="button" class="filter-pill js-tracker-filter" data-filter="attending">
-                    Attending
-                  </button>
-                  <button type="button" class="filter-pill js-tracker-filter" data-filter="declined">
-                    Declined
-                  </button>
-                  <button type="button" class="filter-pill js-tracker-filter" data-filter="unseated">
-                    Unseated
-                  </button>
-                  <button type="button" class="filter-pill js-tracker-filter" data-filter="dietary">
-                    Special Diets
-                  </button>
-                </div>
-                <div class="filter-pills filter-pills--side" role="group" aria-label="Filter tracker by side">
-                  <button type="button" class="filter-pill is-active js-tracker-side-filter" data-side="all">
-                    All Sides
-                  </button>
-                  <button type="button" class="filter-pill js-tracker-side-filter" data-side="groom">
-                    Groom
-                  </button>
-                  <button type="button" class="filter-pill js-tracker-side-filter" data-side="bride">
-                    Bride
-                  </button>
-                </div>
-              </div>
-
-              <div class="tracker-mode-switch" role="group" aria-label="Tracker display mode">
-                <button
-                  type="button"
-                  class="tracker-mode-btn is-active js-tracker-mode"
-                  data-mode="grouped"
-                >
-                  Consolidated Parties
-                </button>
-                <button
-                  type="button"
-                  class="tracker-mode-btn js-tracker-mode"
-                  data-mode="flat"
-                >
-                  All Guests
-                </button>
-              </div>
-            </div>
-
-            <div class="tracker-content" id="tracker-content"></div>
+        <!-- VIEW 2: Guest list (name board) -->
+        <section class="nb-view" id="view-tracker" aria-labelledby="nb-guests-title" hidden>
+          <div class="nb-head">
+            <h1 class="nb-title" id="nb-guests-title">Guest list</h1>
+            <button type="button" class="nb-btn" id="nb-add-family-btn">Add family</button>
           </div>
+          <input type="search" id="tracker-search" class="nb-search" placeholder="Search for a name…" aria-label="Search the guest list" autocomplete="off" />
+          <div class="nb-groups" id="tracker-content"></div>
         </section>
 
-        <!-- VIEW 3: Reception Check-in Mode (Laptop-first) -->
-        <section class="checkin-workspace" id="view-checkin" hidden aria-label="Reception guest check-in">
-          <div class="studio-panel checkin-panel">
-            <div class="checkin-hero">
-              <div>
-                <span class="panel-eyebrow">Reception Desk · Multi-Laptop Sync</span>
-                <h2 class="panel-title">Guest Check-in</h2>
-              </div>
-              <div class="checkin-progress-wrap">
-                <div class="checkin-progress-nums">
-                  <strong id="checkin-arrived-count">0</strong>
-                  <span>of <strong id="checkin-total-count">0</strong> arrived</span>
-                  <span class="checkin-pct" id="checkin-pct-label">0%</span>
-                </div>
-                <div class="checkin-bar">
-                  <div class="checkin-bar__fill" id="checkin-bar-fill" style="width: 0%"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="checkin-toolbar">
-              <div class="checkin-search-wrap">
-                <input
-                  type="search"
-                  id="checkin-search"
-                  class="panel-search checkin-search"
-                  placeholder="Type guest name, party, or table # (press / to focus)..."
-                  aria-label="Search guest to check in"
-                />
-              </div>
-              <div class="filter-pills" role="group" aria-label="Check-in status filter">
-                <button type="button" class="filter-pill is-active js-checkin-filter" data-filter="all">
-                  All
-                </button>
-                <button type="button" class="filter-pill js-checkin-filter" data-filter="pending">
-                  Not Arrived
-                </button>
-                <button type="button" class="filter-pill js-checkin-filter" data-filter="arrived">
-                  Arrived
-                </button>
-              </div>
-            </div>
-
-            <div class="checkin-list" id="checkin-list"></div>
+        <!-- VIEW 3: Check-in (A to Z name board) -->
+        <section class="nb-view" id="view-checkin" aria-labelledby="nb-checkin-title" hidden>
+          <div class="nb-head">
+            <h1 class="nb-title" id="nb-checkin-title">Who’s here?</h1>
+            <span class="nb-count"><span id="checkin-arrived-count">0</span> of <span id="checkin-total-count">0</span></span>
           </div>
+          <input type="search" id="checkin-search" class="nb-search" placeholder="Name or table number…" aria-label="Search by name or table number" autocomplete="off" />
+          <p class="nb-hint">Tap a name when they arrive. Tap again to undo.</p>
+          <div class="nb-board" id="checkin-list"></div>
         </section>
 
         <!-- VIEW 4: Wishes Wall Moderation -->
@@ -603,21 +449,21 @@
         <form id="add-party-form" class="modal-form">
           <div class="modal-grid">
             <div class="modal-field">
-              <label for="mp-group-name">Party / Family Name</label>
+              <label for="mp-group-name">Family name</label>
               <input type="text" id="mp-group-name" required placeholder="e.g. Uncle Tan Family" />
             </div>
             <div class="modal-field">
-              <label for="mp-contact">Contact (optional)</label>
+              <label for="mp-contact">Phone (optional)</label>
               <input type="text" id="mp-contact" placeholder="+65 9123 4567" />
             </div>
           </div>
 
           <div class="modal-grid">
             <div class="modal-field">
-              <label for="mp-status">Attendance</label>
+              <label for="mp-status">Coming?</label>
               <select id="mp-status">
-                <option value="yes">Joyfully Accepts</option>
-                <option value="no">Regretfully Declines</option>
+                <option value="yes">Yes, coming</option>
+                <option value="no">Can’t come</option>
               </select>
             </div>
             <div class="modal-field">
@@ -628,20 +474,29 @@
 
           <div class="modal-field">
             <div class="modal-guests-head">
-              <label>Guests in This Party</label>
-              <button type="button" class="btn-link" id="mp-add-guest-row">+ Add Guest</button>
+              <label>People</label>
+              <button type="button" class="btn-link" id="mp-add-guest-row">+ Add person</button>
             </div>
             <div class="mp-guest-rows" id="mp-guest-rows"></div>
           </div>
 
           <div class="modal-field">
-            <label for="mp-notes">Notes / Allergies</label>
+            <label for="mp-notes">Notes</label>
             <input type="text" id="mp-notes" placeholder="e.g. Needs baby chair, wheelchair access..." />
           </div>
 
           <div class="modal-actions">
             <button type="button" class="btn btn--outline js-close-modal">Cancel</button>
-            <button type="submit" class="btn btn--primary" id="add-party-submit-btn">Save Party</button>
+            <button type="submit" class="btn btn--primary" id="add-party-submit-btn">Save</button>
+          </div>
+
+          <div class="nb-remove" id="nb-remove" hidden>
+            <button type="button" class="nb-remove__ask" id="nb-remove-ask">Remove this family</button>
+            <div class="nb-remove__sure" id="nb-remove-sure" hidden>
+              <span id="nb-remove-text"></span>
+              <button type="button" class="nb-btn nb-btn--bad" id="nb-remove-yes">Yes, remove</button>
+              <button type="button" class="nb-btn nb-btn--line" id="nb-remove-no">Keep them</button>
+            </div>
           </div>
         </form>
       </div>
@@ -848,7 +703,7 @@
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="supabase-config.js"></script>
-    <script src="admin.js?v=28"></script>
+    <script src="admin.js?v=29"></script>
 
     <!-- Vercel Web Analytics -->
     <script>
