@@ -355,7 +355,11 @@
       "diet.halal": "Halal / No Pork, No Lard",
       "diet.seafood": "Seafood Allergy",
       "diet.kids": "Kids Meal / Baby Chair",
-      "diet.other": "Other (please specify in notes below)",
+      "diet.allergy": "Allergy (please specify)",
+      "diet.other": "Special Diet / Other (please specify)",
+      "diet.allergyPh": "Allergy to what? (e.g. peanuts, shellfish, dairy, alcohol)",
+      "diet.otherPh": "What kind of special diet? (e.g. vegan, gluten-free, no beef)",
+      "rsvp.errDietDetail": "Please specify the allergy or special diet details.",
       "wishes.eyebrow": "Digital Guestbook",
       "wishes.title": "Wishes for the Couple",
       "wishes.subtitle":
@@ -690,7 +694,11 @@
       "diet.halal": "清真 / 无猪肉无猪油（Halal / No Pork, No Lard）",
       "diet.seafood": "海鲜过敏（Seafood Allergy）",
       "diet.kids": "儿童餐 / 婴儿座椅",
-      "diet.other": "其他（请在下方备注说明）",
+      "diet.allergy": "食物过敏（请说明）",
+      "diet.other": "特别饮食 / 其他（请说明）",
+      "diet.allergyPh": "对什么过敏？（例如：花生、贝类、乳制品、酒精）",
+      "diet.otherPh": "请说明特别饮食需求（例如：纯素、无麸质、不吃牛肉）",
+      "rsvp.errDietDetail": "请说明具体的过敏源或特别饮食需求。",
       "wishes.eyebrow": "线上祝福册",
       "wishes.title": "新人祝福墙",
       "wishes.subtitle":
@@ -3315,6 +3323,52 @@
   const rsvpAddMemberBtn = document.getElementById("rsvp-add-member-btn");
   let lastSavedRsvp = null;
 
+  const rsvpDietarySelect = document.getElementById("rsvp-dietary");
+  const rsvpDietaryDetailInput = document.getElementById("rsvp-dietary-detail");
+
+  function parseDietaryValue(raw) {
+    const str = String(raw || "none").trim();
+    if (!str || str === "none") return { code: "none", detail: "" };
+    if (/^allergy\s*:/i.test(str)) {
+      return { code: "allergy", detail: str.replace(/^allergy\s*:\s*/i, "").trim() };
+    }
+    if (/^special diet\s*:/i.test(str)) {
+      return { code: "other", detail: str.replace(/^special diet\s*:\s*/i, "").trim() };
+    }
+    if (["vegetarian", "halal", "seafood", "kids", "allergy", "other"].indexOf(str) !== -1) {
+      return { code: str, detail: "" };
+    }
+    return { code: "other", detail: str };
+  }
+
+  function composeDietaryValue(code, detail) {
+    const c = String(code || "none").trim();
+    const d = String(detail || "").trim();
+    if (c === "allergy") return d ? "Allergy: " + d : "allergy";
+    if (c === "other") return d ? "Special Diet: " + d : "other";
+    return c || "none";
+  }
+
+  function syncDietDetailInput(selectEl, detailEl, shouldFocus) {
+    if (!selectEl || !detailEl) return;
+    const val = selectEl.value;
+    const needsDetail = val === "allergy" || val === "other";
+    detailEl.hidden = !needsDetail;
+    if (needsDetail) {
+      detailEl.placeholder = val === "allergy" ? t("diet.allergyPh") : t("diet.otherPh");
+      if (shouldFocus) detailEl.focus();
+    } else {
+      detailEl.value = "";
+    }
+  }
+
+  if (rsvpDietarySelect && rsvpDietaryDetailInput) {
+    rsvpDietarySelect.addEventListener("change", function () {
+      syncDietDetailInput(rsvpDietarySelect, rsvpDietaryDetailInput, true);
+    });
+    syncDietDetailInput(rsvpDietarySelect, rsvpDietaryDetailInput, false);
+  }
+
   function dietLabelForCode(code) {
     const map = {
       none: "diet.none",
@@ -3322,6 +3376,7 @@
       halal: "diet.halal",
       seafood: "diet.seafood",
       kids: "diet.kids",
+      allergy: "diet.allergy",
       other: "diet.other",
     };
     return map[code] ? t(map[code]) : code || t("diet.none");
@@ -3330,7 +3385,8 @@
   function createPartyMemberRow(nameVal, dietVal) {
     const row = document.createElement("div");
     row.className = "party-member-row";
-    const selDiet = dietVal || "none";
+    const parsedDiet = parseDietaryValue(dietVal);
+    const selDiet = parsedDiet.code;
     row.innerHTML =
       '<input class="form-input js-party-member-name" type="text" placeholder="' +
       escapeHtml(t("rsvp.memberNamePh")) +
@@ -3343,9 +3399,19 @@
       '<option value="halal"' + (selDiet === "halal" ? " selected" : "") + ">" + escapeHtml(t("diet.halal")) + "</option>" +
       '<option value="seafood"' + (selDiet === "seafood" ? " selected" : "") + ">" + escapeHtml(t("diet.seafood")) + "</option>" +
       '<option value="kids"' + (selDiet === "kids" ? " selected" : "") + ">" + escapeHtml(t("diet.kids")) + "</option>" +
+      '<option value="allergy"' + (selDiet === "allergy" ? " selected" : "") + ">" + escapeHtml(t("diet.allergy")) + "</option>" +
       '<option value="other"' + (selDiet === "other" ? " selected" : "") + ">" + escapeHtml(t("diet.other")) + "</option>" +
       "</select>" +
-      '<button type="button" class="party-remove-btn js-remove-party-member" aria-label="Remove guest">&times;</button>';
+      '<button type="button" class="party-remove-btn js-remove-party-member" aria-label="Remove guest">&times;</button>' +
+      '<input class="form-input js-party-member-diet-detail party-member-diet-detail" type="text" maxlength="140" value="' +
+      escapeHtml(parsedDiet.detail) +
+      '" hidden />';
+    const selEl = row.querySelector(".js-party-member-diet");
+    const detEl = row.querySelector(".js-party-member-diet-detail");
+    syncDietDetailInput(selEl, detEl, false);
+    selEl.addEventListener("change", function () {
+      syncDietDetailInput(selEl, detEl, true);
+    });
     return row;
   }
 
@@ -3472,7 +3538,12 @@
     document.getElementById("plus-one-yes").checked = hasMembers;
     document.getElementById("plus-one-no").checked = !hasMembers;
     if (rsvpGroupNameInput) rsvpGroupNameInput.value = data.groupName || "";
-    document.getElementById("rsvp-dietary").value = data.dietary || "none";
+    const parsedPrimaryDiet = parseDietaryValue(data.dietary);
+    document.getElementById("rsvp-dietary").value = parsedPrimaryDiet.code;
+    if (rsvpDietaryDetailInput) {
+      rsvpDietaryDetailInput.value = parsedPrimaryDiet.detail;
+      syncDietDetailInput(rsvpDietarySelect, rsvpDietaryDetailInput, false);
+    }
     document.getElementById("rsvp-note").value = data.note || "";
     if (rsvpPartyMembersEl) {
       rsvpPartyMembersEl.innerHTML = "";
@@ -3693,7 +3764,9 @@
       : "declining";
     const hasParty = document.getElementById("plus-one-yes").checked;
     const groupName = rsvpGroupNameInput ? rsvpGroupNameInput.value.trim() : "";
-    const dietary = document.getElementById("rsvp-dietary").value;
+    const dietaryCode = document.getElementById("rsvp-dietary").value;
+    const dietaryDetail = rsvpDietaryDetailInput ? rsvpDietaryDetailInput.value.trim() : "";
+    const dietary = composeDietaryValue(dietaryCode, dietaryDetail);
     const note = document.getElementById("rsvp-note").value.trim();
 
     if (!firstName || !lastName) {
@@ -3709,17 +3782,39 @@
       return;
     }
 
+    if (attendance === "attending" && (dietaryCode === "allergy" || dietaryCode === "other") && !dietaryDetail) {
+      rsvpError.textContent = t("rsvp.errDietDetail");
+      rsvpError.classList.add("is-visible");
+      if (rsvpDietaryDetailInput) rsvpDietaryDetailInput.focus();
+      return;
+    }
+
     const members = [];
+    let missingMemberDetailEl = null;
     if (attendance === "attending" && hasParty && rsvpPartyMembersEl) {
       Array.from(rsvpPartyMembersEl.querySelectorAll(".party-member-row")).forEach(function (row) {
         const mName = row.querySelector(".js-party-member-name").value.trim();
-        const mDiet = row.querySelector(".js-party-member-diet").value;
-        if (mName) members.push({ name: mName, dietary: mDiet || "none" });
+        const mDietCode = row.querySelector(".js-party-member-diet").value;
+        const mDetailEl = row.querySelector(".js-party-member-diet-detail");
+        const mDietDetail = mDetailEl ? mDetailEl.value.trim() : "";
+        if (mName) {
+          if ((mDietCode === "allergy" || mDietCode === "other") && !mDietDetail && !missingMemberDetailEl) {
+            missingMemberDetailEl = mDetailEl;
+          }
+          members.push({ name: mName, dietary: composeDietaryValue(mDietCode, mDietDetail) });
+        }
       });
 
       if (!members.length) {
         rsvpError.textContent = t("rsvp.errPartner");
         rsvpError.classList.add("is-visible");
+        return;
+      }
+
+      if (missingMemberDetailEl) {
+        rsvpError.textContent = t("rsvp.errDietDetail");
+        rsvpError.classList.add("is-visible");
+        missingMemberDetailEl.focus();
         return;
       }
     }

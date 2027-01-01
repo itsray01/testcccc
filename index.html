@@ -53,7 +53,7 @@
       crossorigin=""
     />
 
-    <link rel="stylesheet" href="styles.css?v=42" />
+    <link rel="stylesheet" href="styles.css?v=43" />
   </head>
   <body>
     <!-- Couture Porcelain & Antique-Gold Wax-Seal Envelope Reveal (plays once per session) -->
@@ -1210,8 +1210,18 @@
                     <option value="halal" data-i18n="diet.halal">Halal / No Pork, No Lard</option>
                     <option value="seafood" data-i18n="diet.seafood">Seafood Allergy</option>
                     <option value="kids" data-i18n="diet.kids">Kids Meal / Baby Chair</option>
-                    <option value="other" data-i18n="diet.other">Other (please specify in notes below)</option>
+                    <option value="allergy" data-i18n="diet.allergy">Allergy (please specify)</option>
+                    <option value="other" data-i18n="diet.other">Special Diet / Other (please specify)</option>
                   </select>
+                  <input
+                    class="form-input rsvp-diet-detail"
+                    type="text"
+                    id="rsvp-dietary-detail"
+                    name="dietary_detail"
+                    maxlength="140"
+                    placeholder="Allergy to what? (e.g. peanuts, shellfish, dairy, alcohol)"
+                    hidden
+                  />
                 </div>
               </div>
 
@@ -1496,7 +1506,7 @@
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=38"></script>
+    <script src="script.js?v=39"></script>
 
     <!-- Vercel Web Analytics -->
     <script>

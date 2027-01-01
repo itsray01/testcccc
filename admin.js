@@ -48,6 +48,7 @@
     halal: "Halal / No Pork",
     seafood: "Seafood Allergy",
     kids: "Kids Meal / Baby Chair",
+    allergy: "Allergy",
     other: "Special Diet",
   };
 
@@ -2295,11 +2296,35 @@
   // --------------------------------------------------------------------------
   // Add / Edit Party Modal Helpers
   // --------------------------------------------------------------------------
+  function parseAdminDietary(raw) {
+    const str = String(raw || "none").trim();
+    if (!str || str === "none") return { code: "none", detail: "" };
+    if (/^allergy\s*:/i.test(str)) {
+      return { code: "allergy", detail: str.replace(/^allergy\s*:\s*/i, "").trim() };
+    }
+    if (/^special diet\s*:/i.test(str)) {
+      return { code: "other", detail: str.replace(/^special diet\s*:\s*/i, "").trim() };
+    }
+    if (["vegetarian", "halal", "seafood", "kids", "allergy", "other"].indexOf(str) !== -1) {
+      return { code: str, detail: "" };
+    }
+    return { code: "other", detail: str };
+  }
+
+  function composeAdminDietary(code, detail) {
+    const c = String(code || "none").trim();
+    const d = String(detail || "").trim();
+    if (c === "allergy") return d ? "Allergy: " + d : "allergy";
+    if (c === "other") return d ? "Special Diet: " + d : "other";
+    return c || "none";
+  }
+
   function appendManualGuestRow(nameVal, dietaryVal, guestId, tableId) {
     const row = document.createElement("div");
     row.className = "mp-guest-row";
     if (guestId) row.setAttribute("data-guest-id", guestId);
     if (tableId) row.setAttribute("data-table-id", tableId);
+    const parsedDiet = parseAdminDietary(dietaryVal);
     row.innerHTML =
       '<input type="text" class="mp-guest-name" required placeholder="Guest full name" value="' +
       escapeHtml(nameVal || "") +
@@ -2310,13 +2335,34 @@
       '<option value="halal">Halal / No Pork</option>' +
       '<option value="seafood">Seafood Allergy</option>' +
       '<option value="kids">Kids Meal / Baby Chair</option>' +
-      '<option value="other">Other</option>' +
+      '<option value="allergy">Allergy (specify)</option>' +
+      '<option value="other">Special Diet / Other (specify)</option>' +
       "</select>" +
-      '<button type="button" class="unseat-btn js-remove-mp-row" aria-label="Remove guest">&times;</button>';
+      '<button type="button" class="unseat-btn js-remove-mp-row" aria-label="Remove guest">&times;</button>' +
+      '<input type="text" class="mp-guest-diet-detail" maxlength="140" value="' +
+      escapeHtml(parsedDiet.detail) +
+      '" hidden />';
     const dietSelect = row.querySelector(".mp-guest-diet");
-    if (dietSelect && dietaryVal) {
-      dietSelect.value = dietaryVal;
+    const dietDetail = row.querySelector(".mp-guest-diet-detail");
+    function syncDetail(shouldFocus) {
+      const v = dietSelect.value;
+      const show = v === "allergy" || v === "other";
+      dietDetail.hidden = !show;
+      if (show) {
+        dietDetail.placeholder =
+          v === "allergy"
+            ? "Allergy to what? (e.g. peanuts, shellfish, dairy)"
+            : "What kind of special diet? (e.g. vegan, gluten-free)";
+        if (shouldFocus) dietDetail.focus();
+      } else {
+        dietDetail.value = "";
+      }
     }
+    dietSelect.value = parsedDiet.code;
+    syncDetail(false);
+    dietSelect.addEventListener("change", function () {
+      syncDetail(true);
+    });
     mpGuestRows.appendChild(row);
   }
 
@@ -2769,7 +2815,9 @@
     const guestList = guestNodes
       .map(function (row) {
         const nm = row.querySelector(".mp-guest-name").value.trim();
-        const dt = row.querySelector(".mp-guest-diet").value;
+        const dtCode = row.querySelector(".mp-guest-diet").value;
+        const dtDetailEl = row.querySelector(".mp-guest-diet-detail");
+        const dt = composeAdminDietary(dtCode, dtDetailEl ? dtDetailEl.value : "");
         const existingId = row.getAttribute("data-guest-id") || "";
         const existingTable = row.getAttribute("data-table-id") || "";
         const resolvedTable = existingId ? existingTable || null : mpTable.value || null;
